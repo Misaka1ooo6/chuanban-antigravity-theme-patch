@@ -1,21 +1,24 @@
 {
   "enabled": true,
   "channel": "auto",
-  "preset": "high-contrast",
+  "preset": "morandi",
   "darkPreset": "claude-warm",
+  "installedLocale": "zh-CN",
   "contextLimit": 256000,
   "modules": {
     "i18n": true,
     "metrics": true,
+    "tokenAnalytics": true,
     "composerWaxSeal": true,
     "deadlockHealer": true,
     "coldBootHealer": true,
     "zoomShortcuts": true,
+    "cdpAutoRelaunch": true,
+    "updateCheck": true,
     "customCss": true,
     "customJs": true
   },
   "themeVars": {
-    "--ag-chat-font-size": "16px",
-    "--ag-wax-seal-hover": "#74221A"
+    "--ag-chat-font-size": "16px"
   }
 }

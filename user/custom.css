@@ -1,22 +1,23 @@
 /* ============================================================================
- * 墨韵暖灰 · Material Design 3 深邃乌金版 (适配 v5.4.1+ 原生 claude-warm 书卷按钮)
+ * 墨韵暖灰 · Material Design 3 深邃乌金版 (完整对齐 v6.0.7 & Antigravity 2.36.0)
  *
  * 架构说明：
- * 1. 所有深色规则严格绑定在 html[data-ag-dark-preset="claude-warm"] 作用域下：
- *    - 点击设置「📖 暖纸深色」按钮 -> 激活深邃乌金暖灰底 (#1B1A18) + M3 扁平色阶 + 暖纸代码高亮；
- *    - 点击设置「🌙 深色」按钮     -> 0ms 无损切回官方原生 onyx 冷碳黑 (#070708)，互不干扰。
- * 2. 注意：本文件位于源码仓库 ~/Projects/chuanban-antigravity-theme-patch/user/custom.css，
- *    手动修改后运行 `node install.mjs install --sync-user` 即可同步至运行时目录并热生效。
+ * 1. 所有深色规则严格绑定在 html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) 下：
+ *    - 点击设置「📖 暖纸深色」 -> 激活深邃乌金暖灰底 (#1B1A18) + M3 扁平色阶 + 暖纸代码高亮；
+ *    - 点击设置「🌙 深色」     -> 0ms 无损切回上游深海冷碳 (onyx)；
+ *    - 点击设置「A 原版配色」  -> 0ms 完整旁路还原 Antigravity 官方原版。
+ * 2. 已移除旧版 html:has(> body.dark) 高开销选择器，并适配 2.36.0 Tailwind v4
+ *    @layer base 变量接口 (--ag-bubble-inline-code-bg / --ag-bubble-code-surface-bg)
+ *    与 v6.0 单层 2px 同心输入框变量体系。
+ * 3. 本文件位于源码仓库 ~/Projects/chuanban-antigravity-theme-patch/user/custom.css，
+ *    修改后运行 `node install.mjs install --sync-user` 同步至运行时目录并热生效。
  * ============================================================================ */
 
-html[data-ag-dark-preset="claude-warm"][data-ag-theme-mode="dark"],
-html[data-ag-dark-preset="claude-warm"][data-ag-theme-mode="dark"] body,
-html[data-ag-dark-preset="claude-warm"]:has(> body.dark),
-html[data-ag-dark-preset="claude-warm"] body.dark,
-html[data-ag-dark-preset="claude-warm"] body.theme-dark,
-html[data-ag-dark-preset="claude-warm"] body[data-agy-theme].dark,
-html[data-ag-dark-preset="claude-warm"][data-ag-preset] body.dark,
-html[data-ag-dark-preset="claude-warm"][data-ag-preset] body[data-agy-theme].dark {
+html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"],
+html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body,
+html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark,
+html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark,
+html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body[data-agy-theme].dark {
   /* --- 1. M3 Tonal Surface 色阶容器（比上游 #242320 沉稳一档的乌金暖炭色阶） --- */
   --background: #1B1A18 !important;            /* M3 Surface: 乌金暖灰宣纸主画布 */
   --body-background: #1B1A18 !important;
@@ -39,32 +40,35 @@ html[data-ag-dark-preset="claude-warm"][data-ag-preset] body[data-agy-theme].dar
   --muted-foreground: #968F85 !important;
   --placeholder: #6E685F !important;
 
-  /* --- 2. M3 纯粹扁平化：去除顶部霓虹光晕、塑料内高光与厚重阴影 --- */
+  /* --- 2. M3 纯粹扁平化：去除顶部霓虹光晕、塑料内高光与厚重阴影（对齐 v6.0 单层 2px 输入框） --- */
   --home-glow: transparent !important;
   --glass-highlight: transparent !important;
 
   --ag-composer-tray-bg: #171614 !important;
+  --ag-composer-tray-divider: rgba(217, 119, 87, 0.20) !important;
   --ag-composer-card-bg: #23211E !important;
-  --ag-composer-card-border: rgba(234, 228, 220, 0.08) !important;
+  --ag-composer-card-border: transparent !important;
   --ag-composer-card-shadow: none !important;
-  --ag-composer-card-focus-border: rgba(217, 119, 87, 0.32) !important;
-  --ag-composer-card-focus-shadow: 0 2px 10px rgba(0, 0, 0, 0.22) !important;
+  --ag-composer-card-focus-border: transparent !important;
+  --ag-composer-card-focus-shadow: none !important;
 
-  --ag-seal-home-border: rgba(234, 228, 220, 0.11) !important;
-  --ag-seal-home-shadow: none !important;
-  --ag-seal-home-focus-shadow: 0 0 0 2px rgba(217, 119, 87, 0.14) !important;
-
-  --ag-seal-chat-border: rgba(217, 119, 87, 0.24) !important;
+  --ag-seal-chat-border: rgba(217, 119, 87, 0.28) !important;
+  --ag-seal-chat-hover-border: rgba(217, 119, 87, 0.54) !important;
   --ag-seal-chat-shadow: none !important;
-  --ag-dark-wax-seal-hover: rgba(217, 119, 87, 0.78) !important;
+  --ag-seal-chat-focus-border: #D97757 !important;
   --ag-seal-chat-focus-shadow: 0 0 0 2px rgba(217, 119, 87, 0.16) !important;
+  --ag-seal-off-border: rgba(234, 228, 220, 0.12) !important;
 
   --ag-send-btn-border: transparent !important;
   --ag-send-btn-shadow: none !important;
 
-  /* --- 3. Warm Paper Dark 代码语法高亮 (替换默认刺眼荧光 Monokai) --- */
+  /* --- 3. 2.36.0 Tailwind v4 气泡代码底色接口 & Warm Paper Dark 代码语法高亮 --- */
+  --ag-bubble-inline-code-bg: #2A2521 !important;
+  --ag-bubble-inline-code-border: 1px solid rgba(217, 119, 87, 0.22) !important;
+  --ag-bubble-code-surface-bg: #151412 !important;
   --editor-code-block-background: #151412 !important;
   --code-foreground: #EAB099 !important;
+
   --syntax-default-fg: #E6E0D6 !important;
   --syntax-comment: #7D766D !important;
   --syntax-punctuation: #BDB6AC !important;
@@ -87,12 +91,13 @@ html[data-ag-dark-preset="claude-warm"][data-ag-preset] body[data-agy-theme].dar
 }
 
 /* ============================================================================
- * 4. Material Design 3 组件几何与纸感排版细节（仅在 claude-warm 下生效）
+ * 4. Material Design 3 组件几何与纸感排版细节（仅在 claude-warm 非原版档生效）
  * ============================================================================ */
 
 /* 侧栏选中项：M3 Secondary Container 暖褐圆角胶囊，去除原版 inset 塑料高光 */
-html[data-ag-dark-preset="claude-warm"] body[data-agy-theme][data-newux-theme="onyx"].dark .agy-sidebar-row[data-selected="true"],
-:is(html[data-ag-dark-preset="claude-warm"][data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"] body.dark) :is(.agy-sidebar-row[data-selected="true"], [data-testid="conversation-row-sidebar"][data-selected="true"]) {
+html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body[data-agy-theme].dark .agy-sidebar-row[data-selected="true"],
+html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body[data-agy-theme][data-newux-theme="onyx"].dark .agy-sidebar-row[data-selected="true"],
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark) :is(.agy-sidebar-row[data-selected="true"], [data-testid="conversation-row-sidebar"][data-selected="true"]) {
   background-color: #312722 !important;
   --row-bg: #312722 !important;
   box-shadow: none !important;
@@ -100,29 +105,29 @@ html[data-ag-dark-preset="claude-warm"] body[data-agy-theme][data-newux-theme="o
 }
 
 /* 侧栏悬停态：M3 State Layer 柔和圆角过渡 */
-:is(html[data-ag-dark-preset="claude-warm"][data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"] body.dark) :is([data-testid="conversation-row-sidebar"], .agy-sidebar-row):not([data-selected="true"]):hover {
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark) :is([data-testid="conversation-row-sidebar"], .agy-sidebar-row):not([data-selected="true"]):hover {
   background-color: rgba(234, 228, 220, 0.055) !important;
   border-radius: 10px !important;
 }
 
 /* 用户提问气泡：M3 纯色暖石容器无阴影 */
-:is(html[data-ag-dark-preset="claude-warm"][data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"] body.dark, html[data-ag-dark-preset="claude-warm"] body.theme-dark) .agy-user-bubble {
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) .agy-user-bubble {
   background-color: #272420 !important;
   border: 1px solid rgba(234, 228, 220, 0.09) !important;
   box-shadow: none !important;
 }
 
 /* 对话正文与标题：象牙宣纸色调 */
-:is(html[data-ag-dark-preset="claude-warm"][data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"] body.dark, html[data-ag-dark-preset="claude-warm"] body.theme-dark) :is([data-markdown-root], [data-testid="user-message-content"], .select-text, .prose, .markdown) {
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) :is([data-markdown-root], [data-testid="user-message-content"], .select-text, .prose, .markdown) {
   color: #E8E2D9 !important;
 }
 
-:is(html[data-ag-dark-preset="claude-warm"][data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"] body.dark, html[data-ag-dark-preset="claude-warm"] body.theme-dark) :is([data-markdown-root], [data-testid="user-message-content"], .select-text, .prose, .markdown) :is(h1, h2, h3, h4, h5, h6, strong, b) {
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) :is([data-markdown-root], [data-testid="user-message-content"], .select-text, .prose, .markdown) :is(h1, h2, h3, h4, h5, h6, strong, b) {
   color: #F5F1E9 !important;
 }
 
 /* 行内代码：M3 Tonal Chip 暖陶胶囊标签 */
-:is(html[data-ag-dark-preset="claude-warm"][data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"] body.dark, html[data-ag-dark-preset="claude-warm"] body.theme-dark) :is([data-markdown-root], .select-text, .prose, .markdown) :not(pre) > code {
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) :is([data-markdown-root], .select-text, .prose, .markdown) :not(pre) > code {
   background-color: #2A2521 !important;
   border: 1px solid rgba(217, 119, 87, 0.22) !important;
   border-radius: 6px !important;
@@ -130,15 +135,22 @@ html[data-ag-dark-preset="claude-warm"] body[data-agy-theme][data-newux-theme="o
   color: #EAB099 !important;
 }
 
+/* 文件路径内嵌胶囊 (inline-pill)：暖石低对比 M3 胶囊 */
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) :is(a.inline-pill[href^="file:"], a.inline-pill[href^="vscode-"], .inline-pill[data-uri^="file:"], .inline-pill[data-uri^="vscode-"]) {
+  background-color: #272420 !important;
+  border-color: rgba(234, 228, 220, 0.12) !important;
+  color: #E5DED2 !important;
+}
+
 /* 代码块容器：比 #1B1A18 主画布再深一档的 #151412 砚黑内衬 + 1px 暖灰细描边 */
-:is(html[data-ag-dark-preset="claude-warm"][data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"] body.dark, html[data-ag-dark-preset="claude-warm"] body.theme-dark) :is(pre, [data-markdown-root] pre, .prose pre, .markdown pre) {
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) :is(pre, [data-markdown-root] pre, .prose pre, .markdown pre) {
   background-color: #151412 !important;
   border: 1px solid rgba(234, 228, 220, 0.085) !important;
   box-shadow: none !important;
 }
 
 /* 引用块 (Blockquote)：书卷赤陶左饰线 + 暖灰微底衬 */
-:is(html[data-ag-dark-preset="claude-warm"][data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"] body.dark, html[data-ag-dark-preset="claude-warm"] body.theme-dark) :is([data-markdown-root], .select-text, .prose, .markdown) blockquote {
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) :is([data-markdown-root], .select-text, .prose, .markdown) blockquote {
   border-left: 3px solid #D97757 !important;
   background-color: rgba(234, 228, 220, 0.03) !important;
   padding: 0.4em 0.9em !important;
