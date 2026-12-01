@@ -1,6 +1,6 @@
-# 船板的 Antigravity 主题、字体与汉化补丁 (v6.0.7)
+# 船板的 Antigravity 主题、字体与汉化补丁 (v6.1.4)
 
-[![Version](https://img.shields.io/badge/version-6.0.7-3D6470.svg)](https://github.com/Anarcadia/chuanban-antigravity-theme-patch)
+[![Version](https://img.shields.io/badge/version-6.1.4-3D6470.svg)](https://github.com/Anarcadia/chuanban-antigravity-theme-patch)
 [![Antigravity](https://img.shields.io/badge/Antigravity-2.36.0%2B-3F6E7A.svg)](https://github.com/Anarcadia/chuanban-antigravity-theme-patch)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.0.0%20(22.13%2B%20Full)-339933.svg)](https://nodejs.org/)
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey.svg)](https://github.com/Anarcadia/chuanban-antigravity-theme-patch)
@@ -18,46 +18,55 @@
 
 ## ✨ 核心特性
 
-- **多套打磨风格与系统日夜自动跟随**：内置温润耐看的**莫兰迪古典矿物风格**（默认）、深度打磨的**仿 Claude 书卷暖白风格（`Absolutely！`）**、护眼的**温润书卷夜间风格**与深海冷碳深色模式，提供独立的**「跟随系统」**自动日夜配对开关，并支持在设置面板一键切回**官方原版风格**（同步恢复官方原版字体）。
-- **母语级汉化与中英一键双切**：内置 **`2,371` 条**覆盖主界面、设置项、`/` 斜杠命令描述、编排器、Swarm 蜂群工作台与子 Agent 面板的自然中文汉化，严格隔离代码块、终端、凭据键名与文件名避免误翻；外观面板提供 **`[ EN | 中文 ]`** 独立按钮，可随时一键退回纯英文原版界面。
-- **字体美化与润墨感特效**：精选书卷衬线长文、现代无衬线界面与人文等宽代码字体组合，并在浅色纸面融入细腻的活字微润墨效果，柔化电子屏笔画生硬感，增加典雅温润的层次质感。
-- **精细中西文混排调校**：按界面 UI、对话正文、代码终端与输入框分层桥接中西文字重比例，消除中英文混排发虚与字重断层。
-- **极简美观的上下文信息胶囊**：在输入框底栏内嵌低干扰状态胶囊，支持主窗口、分屏、支线提问与子 Agent 独立显示生成速率、首字延迟与上下文占用圆环，悬停即可查看当轮与会话级精简指标。
-- **后台深度信息概括面板**：在系统设置中集成「Token 统计」面板，按时间趋势、模型与配额池、工作场景及父子会话维度直观概括历史消耗与缓存命中表现。
-- **纯粹克制与非侵入式低风险设计**：严格限定于纯前端视觉呈现与本地数据只读展示，不掺杂任何对话流自动化、网络拦截或凭据读取等累赘高危功能；不修改客户端安装包与系统签名（注：运行时渲染层注入仍属客户端条款灰区，并非绝对零风险，支持随时一键彻底卸载还原）。
-- **流畅不卡顿的渲染优化**：常驻隔离字库定义并精简样式匹配与 DOM 监听范围，切英文态自动休眠文本观察器，保证高频流式输出、长列表滚动与主题秒切丝滑无感。
+- **多套深度调教皮肤，绝非简单换色**：「草墨石砚」负责清新愉快，「莫兰迪古典矿物风格」负责典雅、书卷暖白风格「`Absolutely！`」负责Claude味儿、「温润书卷夜间风格」负责夜晚护眼，独立的 **「跟随系统」** 自动日夜配对开关，支持一键切回官方原版冰蓝色皮肤。
+- **母语级汉化与中英一键双切**：**`2,371` 条**自然中文汉化，提供 **`[ EN | 中文 ]`** 独立按钮，可随时一键退回英文。
+- **字体美化与润墨感特效**：精选书卷衬线长文、现代无衬线界面与人文等宽代码字体组合，并在浅色纸面融入细腻的活字微润墨效果。
+- **精细中西文混排调校**：分层桥接中西文字重比例，消除中英文混排发虚与字重断层。
+- **极简美观的上下文信息胶囊**：输入框底栏内嵌迷你信息胶囊，支持Token生成速率、首字延迟与上下文占用圆环，悬停可见详细信息。
+- **后台深度信息概括面板**：系统设置中集成「Token 统计」面板，按时间趋势、模型与配额池、工作场景及父子会话维度直观概括历史消耗与缓存命中表现。
+- **纯粹克制与非侵入式低风险设计**：仅通过本机回环（`127.0.0.1`）CDP 通道向前端渲染层注入 CSS 样式与静态汉化词条，不解包、不修改 `app.asar` 安装包，完整保留客户端官方数字签名与系统公证；内置的 Token 统计与指标胶囊仅离线只读解析本机已落盘的 SQLite 会话库，不读取系统钥匙串与 OAuth 凭据、不调用 Google 内部私有配额接口（如 `retrieveUserQuotaSummary`）、不伪造客户端身份标识（`User-Agent` / `clientInfo`），亦不涉及任何 CDP 对话流自动化操控、网络代理拦截、多账号切换或跨工具目录扫描等其他技术手段（注：纯前端运行时渲染层注入虽不涉及网络请求与鉴权凭据交互，但在客户端服务条款字面上仍属未显式授权的本地修改灰区，并非绝对零风险，支持随时一键彻底卸载并无损还原）。
+- **流畅不卡顿的渲染优化**
 - **本地只读增量解析**：基于 Node.js 原生 SQLite 接口对本地（及 WSL2）会话库做只读增量读取与本地索引缓存，快速响应且不阻塞主界面渲染。
-- **内核与配置分离的热重载架构**：通过单图标端口接力与轻量后台守护运行，只读内核 `core/` 与用户配置 `user/` 物理分离，日常调整配色或词条保存即热生效，版本升级不覆盖个人设置。
+- **内核与配置分离的热重载架构**：轻量后台守护运行，内核 `core/` 与用户配置 `user/` 分离，方便个性插件部署；自动一键更新补丁版本，升级也不会不覆盖个人设置。
 
 ---
 
-## 🎨 配色与主题体系
+## 🎨 配色体系与实机预览
 
-在「系统设置 → 外观界面」可直接通过五段式胶囊 **`[ A | ✳️ | MO | 📖 | 🌙 ]`** 切换全局风格，并可开启独立的 **「跟随系统」** 开关自动按系统昼夜切换你偏好的浅色/深色预设配对（点击相反极性预设可即时预览并自动退出跟随）：
+在「系统设置 → 外观界面」可直接通过七段式胶囊 **`[ A | ✳️ | MO | 🌱 | 🌲 | 📖 | 🌙 ]`** 秒切全局风格，并可开启独立的 **「跟随系统」** 开关自动按系统昼夜自由组合浅色/深色预设（点击相反极性预设可即时预览并自动退出跟随；点击下方缩略图可查看高清原图）：
 
-| 按钮 | 预设名称 | 风格定位 |
-| :---: | :--- | :--- |
-| **`MO`** *(默认)* | **莫兰迪色** (`morandi`) | **暖底冷器 · 耐看静物感**：暖宣纸浅灰画布搭配亚麻侧栏，输入框与主按钮采用沉稳醒目的烟岚石青单线收口。 |
-| **`✳️`** | **Absolutely！** (`absolutely`) | **仿 Claude 经典暖白**：微暖亮白纸面配暖燕麦侧栏，搭配信封火漆暖橙输入框与陶土橙按钮，对比鲜明。 |
-| **`📖`** | **暖纸深色** (`claude-warm`) | **温润书卷夜间**：仿 Claude 暖炭纸底配象牙白字色与陶土暖橙点缀，适合夜间长时间沉浸阅读与写作。 |
-| **`🌙`** | **深色** (`onyx`) | **深海冷碳夜间**：深海青黛暗底配石青点缀，冷静克制，适合代码审阅与暗光环境。 |
-| **`A`** | **原版配色** (`native`) | **官方原貌直通**：一键旁路补丁配色与自定义字体，回归客户端原生白/黑外观，同时保留汉化与统计组件可用。 |
-
----
-
-## 🖼️ 实机效果
-
-### 1. 默认标准主界面：莫兰迪风格（`MO`）与上下文信息胶囊详情卡
-![默认莫兰迪古典矿物主界面与遥测详情卡演示](assets/preview-morandi-workbench.png)
-
-### 2. 外观与语言切换面板：五段式皮肤选择 + `[ EN | 中文 ]` 一键双切
-![外观五段式皮肤预设与中英语言切换面板](assets/preview-theme-lang-switcher.png)
-
-### 3. `Absolutely！` 主题演示：仿 Claude 书卷暖白工作台与子 Agent 汉化副栏
-![Absolutely！主题主界面与子 Agent 汉化演示](assets/preview-absolutely-workbench.png)
-
-### 4. 夜间界面与代码审阅视图（支持 `📖 暖纸深色` / `🌙 深色` 切换）
-![黑夜模式与代码审阅视图](assets/preview-dark-workbench.png)
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top">
+      <a href="assets/preview-meadow-workbench.png"><img src="assets/preview-meadow-workbench.png" width="100%" alt="草墨石砚主界面与绿色遥测详情卡演示" /></a>
+      <p><b><code>🌱</code> 草墨石砚</b> (<code>meadow</code>) — <b>细磨石砚 · 清爽草木现代风</b><br/>极微细磨灰石画布配石砚青灰外框、森草绿 <code>1px</code> 扁平输入框与现代无衬线正文（macOS 开启活字润墨，Windows 严格零晕墨保持清脆），胶囊悬停展开全绿色系指标卡。</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="assets/preview-forest-night-workbench.png"><img src="assets/preview-forest-night-workbench.png" width="100%" alt="幽林深色夜间主界面演示" /></a>
+      <p><b><code>🌲</code> 幽林深色</b> (<code>forest-night</code>) — <b>暖松炭黑 · 草木扁平夜间</b><br/>深林松针炭底配苔藓实色浮层、翠草绿点缀与现代无衬线正文，100% 去除毛玻璃与荧光污染，可与任意浅色预设自由日夜配对。</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="assets/preview-morandi-workbench.png"><img src="assets/preview-morandi-workbench.png" width="100%" alt="默认莫兰迪古典矿物主界面与遥测详情卡演示" /></a>
+      <p><b><code>MO</code> 莫兰迪色</b> (<code>morandi</code> · <em>默认</em>) — <b>暖底冷器 · 耐看静物感</b><br/>暖宣纸浅灰画布搭配亚麻侧栏，对话采用书卷衬线体，输入框与主按钮采用沉稳醒目的烟岚石青单线收口，长时间读写温润不刺眼。</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="assets/preview-absolutely-workbench.png"><img src="assets/preview-absolutely-workbench.png" width="100%" alt="Absolutely！主题主界面与子 Agent 汉化演示" /></a>
+      <p><b><code>✳️</code> Absolutely！</b> (<code>absolutely</code>) — <b>仿 Claude 经典暖白</b><br/>微暖亮白纸面配暖燕麦侧栏，搭配信封火漆暖橙输入框与陶土橙按钮，明快鲜明，完整覆盖分屏与子 Agent 汉化副栏。</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="assets/preview-dark-workbench.png"><img src="assets/preview-dark-workbench.png" width="100%" alt="暖纸深色与深色夜间模式及代码审阅视图" /></a>
+      <p><b><code>📖</code> 暖纸深色</b> (<code>claude-warm</code>) / <b><code>🌙</code> 深色</b> (<code>onyx</code>) — <b>经典双夜间模式</b><br/><code>📖</code> 仿 Claude 暖炭纸底配象牙白字色与陶土暖橙点缀，适合夜间沉浸写作；<code>🌙</code> 深海青黛暗底配石青点缀，冷静克制，适合代码 Diff 审阅。</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="assets/preview-theme-lang-switcher.png"><img src="assets/preview-theme-lang-switcher.png" width="100%" alt="外观皮肤预设与中英语言切换面板" /></a>
+      <p><b><code>A</code> 原版配色</b> (<code>native</code>) &amp; <b>外观双切面板</b> — <b>官方直通与一键双切</b><br/><code>A</code> 键 <code>&lt;1ms</code> 旁路补丁配色与自定义字体回归官方原貌（保留汉化与统计可用）；同面板集成「跟随系统」开关、<code>[ EN | 中文 ]</code> 零重刷双切与一键原地热升级。</p>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -78,11 +87,11 @@
 > 4. 检查输出中的 `cdpStatus`（以及 Windows 新装字体后的 `restartAntigravityRequired`）：若为 `"missing_opt_in_flag"` 或 Windows 刚新装完字体，**如果你当前正在 Antigravity 内部对话中运行，请勿执行 `--force` 强行重启自断会话**，只需把空闲时执行的命令 `node ~/.gemini/antigravity/theme-patch/install.mjs relaunch`（Windows 为 `node "$HOME\.gemini\antigravity\theme-patch\install.mjs" relaunch`，或提示我手动退出重开一次客户端）发给我；如果你在外部独立终端运行且客户端空闲，请直接执行 `node install.mjs relaunch`。
 > 5. 在端口就绪后运行 `node install.mjs verify`，确认 `"ok": true`、`"hasStyle": true` 且 `fonts.allRequiredInstalled: true` 即完成验收。
 
-### 二、老用户升级至 v6.0.7（支持 `upgrade` 一键增量热升级）
+### 二、老用户升级至 v6.1.4（支持 `upgrade` 一键增量热升级）
 已部署包含 `upgrade` 能力的版本后，后续更新可直接点击「系统设置 → 外观界面」底部版本行的 **「立即热升级」** 或执行 **`node install.mjs upgrade`**（加 `--check` 可仅做只读检查）：安装器会从 Cloudflare R2 / GitHub Release 自动拉取 `~350 KB` 增量更新包并校验双重 SHA-256、备份旧版 `core/` 与保留 `user/` 配置后由新版脚本自举接管完成热重注（实机验活目标版本号不通过自动回滚，**绝不强杀重启客户端**）。若当前环境早于该机制、尚未内置 `upgrade` 子命令，首次接入仍按下方引导拉取仓库执行一次 `node install.mjs install` 即可启用：
 
 > **💬 复制发给 Agent（老用户无缝升级）**：  
-> 请帮我拉取最新的 `https://github.com/Anarcadia/chuanban-antigravity-theme-patch.git`（或读取最新解压目录），阅读其中的 `SKILL.md` 后直接运行 `node install.mjs install` 升级至 `v6.0.7`（若我此前使用的是早期单文件版脚本且有自定义字号/配色，请先迁移到 `~/.gemini/antigravity/theme-patch/user/`）。若安装后 `cdpStatus` 为 `"missing_opt_in_flag"` 且你正在 Antigravity 内部会话中运行，请勿直接中断当前对话，告诉我空闲时运行 `node ~/.gemini/antigravity/theme-patch/install.mjs relaunch`（或手动重开一次客户端）即可；端口已就绪则直接运行 `node install.mjs verify` 验收。
+> 请帮我拉取最新的 `https://github.com/Anarcadia/chuanban-antigravity-theme-patch.git`（或读取最新解压目录），阅读其中的 `SKILL.md` 后直接运行 `node install.mjs install` 升级至 `v6.1.4`（若我此前使用的是早期单文件版脚本且有自定义字号/配色，请先迁移到 `~/.gemini/antigravity/theme-patch/user/`）。若安装后 `cdpStatus` 为 `"missing_opt_in_flag"` 且你正在 Antigravity 内部会话中运行，请勿直接中断当前对话，告诉我空闲时运行 `node ~/.gemini/antigravity/theme-patch/install.mjs relaunch`（或手动重开一次客户端）即可；端口已就绪则直接运行 `node install.mjs verify` 验收。
 
 ### 三、日常定制与排障话术
 - **🎨 切换风格、语言或微调字号**：日常切换主题与中英文可直接在「系统设置 → 外观界面」点击对应按钮；如需修改扩展预设或字号，可让 Agent 按 `SKILL.md` 修改 `user/config.json`（如调大 `"--ag-chat-font-size"`）。

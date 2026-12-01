@@ -4,6 +4,77 @@
 
 ---
 
+## [v6.1.4] - 2026-11-30
+
+> **适用版本**：Antigravity `2.36.0+` / `2.35.x` / `2.34.0+`（macOS `2.36.0` & Insiders × Windows 11 `2.36.0+` × Linux）
+
+### Added & Refined
+- **「Token 消耗分析」新增官方 API 参考估价（方案 A）、竖长双行对齐胶囊、零特效实时跟随气泡与零网络被动统计说明（`core/runtime.js` / `core/theme.css` / `core/daemon.mjs`）**：
+  - **100% 离线官方 API 参考估价（`折算约 / $xxx`）**：内置 2026 年 Anthropic Claude（Opus 5.5/4.6、Sonnet 5.5/4.6、Haiku 5.5/4.5）、Google Gemini（Gemini 3 Pro / 2.5 Pro、3.8/3.5 Flash、Flash-Lite 及 Carbon/Neon/Argon/Hydrogen 同档公开参考费率）与 GPT-OSS 120B/20B（Vertex MaaS）单价映射表，支持通过 `user/config.json` 的 `tokenPricing` 自定义覆盖；首张主指标 KPI 卡片右上角采用双行竖长胶囊（`56×47px`，上沿与「等效成本」标题平齐、下沿与大号 Token 数字平齐，零悬停形变特效），并在「按模型统计 / 配额池」每行右侧（CSS `subgrid` 5/4 列对齐，`13:7` 黄金栏宽比兼顾双端 `1022px` 弹窗下全部长模型名与右侧中文场景名双侧零截断）及按日热力图同步展示估价明细，随时间窗与跨维筛选实时联动；
+  - **无特效零延迟实时跟随说明气泡（`#ag-ta-cursor-tip`）**：彻底替代偶发吞提示的 Electron 原生 `title`，采用灰黑底低透明极简气泡（`rgba(28, 29, 32, 0.94)`，零投影、零过渡动画、`display` 瞬显瞬隐 + 纯 `translate3d` 跟手移动，兼容面板 DOM 局部刷新不掉气泡）；
+  - **四栏指标切换通俗化改名与低风险被动统计副标题**：指标切换统一更新为 **`等效成本 ｜ 总 Token 数 ｜ 净增消耗 ｜ 调用次数`**（英文：`Equiv. Cost ｜ Total Tokens ｜ Net New ｜ Calls`），顶部副标题更新为面向普通用户的直白说明（`不主动查询官方接口，仅识别本地数据库进行离线被动计算，降低违规风险`）；
+  - **可选 `Amark` 插件零耦合静默联动（`core/daemon.mjs` / `core/runtime.js`）**：按需探测 `~/.gemini/config/plugins/amark/plugin.json`——仅当用户已安装 Amark 右侧栏插件时，在 `.md/.markdown` 文件胶囊右键菜单显示 `用 Amark 打开`（英文 `Open in Amark`）并监听 `_activated_chat.json` 完成会话反向聚焦（关闭/热卸载补丁时完整回收全局路由钩子）；未安装 Amark 的设备保持零监听、零全局变量、零菜单项。
+
+### Optimized & Fixed
+- **主页发起对话 / 开启分支对话弹出零迟滞优化 + CSS 选择器二期深挖减税（`core/theme.css` / `core/runtime.js`）**：
+  - **消除主页跳入对话页时的根级 `<html data-ag-page-type>` 翻转全树重算（弹出补丁开销 `-99.2%`）**：将主页输入框顶栏去分界线选择器由 `html[data-ag-page-type="home"]` 改为直接锚定 `div.agy-home`（保持 `(0,1,1)` 等价特异性并消除异步属性写入竞态），移除主窗口路由切换时对根级 `<html>` 的 `data-ag-page-type="home|chat"` 同步属性翻转；macOS `2.36.0` ABBA 实测主页发起对话弹出帧补丁额外耗时由 **`+17.23ms` 骤降至 `+0.13ms`**；
+  - **清零全部 `33` 处 `.select-text:not([role="dialog"] *)` 全祖先链回溯与 `29/32` 处 `[class*=]` 子串扫描（全树重算税再降 `-67.1%`）**：日常聊天态恢复纯 `.select-text`（激活 Blink 64-bit `SelectorFilter` 布隆过滤器快速剪枝），将 `[role="dialog"] .select-text` 的无衬线继承重置移入冷样式表 `#ag-ui-widgets-settings`（仅弹窗打开期激活）；将全表 Tailwind/UI `[class*=]` 子串匹配（仅保留 `3` 处限定 `code/pre[class*="language-"]`）精准替换为 `class_rules_` O(1) 原子类，并将输入框底栏 `:is(.agy-composer-footer, ...)` 拆分为独立正祖先选择器（Quarter 1 重算增量由 `+4.79ms` 降至 `+0.63ms`），`640` 项跨预设样式断言零意外回归；
+  - **分支对话滑出期让出动画帧与 `2.36.0` `[data-peek-surface]` 二段停顿轻量收敛（`modules.perfShield`）**：扩展 `isAuxSplitEl` 覆盖 `2.36.0` 新增 `[data-split-sized]` 与 `[data-peek-surface]` 过渡（`checkRouteAndMountMetrics` 在滑出动画期自动挂起、结束后单次补齐，`DEFAULT_EXCLUDE_I18N` 清除子串选择器并补齐 `FAST_EXCL_TAGS` O(1) 快筛）；在 `perfShield` 下将官方原版 `.agy-inset-shell [data-peek-surface] > *` 硬编码的 `330ms` 延迟空白期（导致 `200ms` 外框滑完后内容再停顿 `130ms` 才显现）平滑收敛为 `90ms / 65ms`，并将 `.agy-sidebar-row` 的 `transition: all` 收窄为纯色彩/阴影属性，零侵入消除新建会话插行引发的侧栏几何过渡；
+  - **修复 `🌱 草墨石砚 / 🌲 幽林深色` 输入 `/` 斜杠指令或 `@` 引用时输入框内光标下方出现空白方框的缺陷（`core/theme.css`）**：精准收窄实色菜单护盾选择器，将泛化的 `[role="listbox"]` 替换为 `[data-select-popup]` 与 `[data-mention-menu]:where([role="listbox"])` / `[data-chat-mention-menu]:where([role="listbox"])`，避免 Lexical `LexicalTypeaheadMenuPlugin` 挂载在光标下方的透明定位锚点 `#typeahead-menu[role="listbox"]`（以及下拉框内部滚动列表）被误赋予实色背景与 `1px` 边框。
+
+---
+
+## [v6.1.3] - 2026-11-30
+
+> **适用版本**：Antigravity `2.36.0+` / `2.35.x` / `2.34.0+`（macOS `2.36.0` & Insiders × Windows 11 `2.36.0+` × Linux）
+
+### Fixed & Hardened
+- **根治系统设置「对话管理 → 展开明细」偶发误跳至「Token 统计」的跨层级状态机抢占与 `2.36.0` Base UI 弹窗驻留缺陷（`core/runtime.js` / `core/theme.css`）**：
+  - **确立 DOM 单一事实源（Single Source of Truth）**：移除 `syncSettingsModal()` 末尾用闭包变量 `tabActive` 反向覆写 `modal[data-ag-token-tab-active="1"]` 的危险路径，仅允许显式导航动作（`setTokenTabActive(modal, true)` 或消费单次 `pendingOpenTokenTab`）开启面板；当 DOM 未挂载激活属性时自动回收悬空 `tabActive`，彻底阻断脏标志在后续任意局部重渲染中劫持设置页；
+  - **将原生设置右侧滚动容器 `[data-ag-native-settings-scroll="1"]` 纳入 `MODAL_FAST_SKIP_SEL` O(1) 快筛**：在非紧急挂载期直接跳过设置正文内部的局部节点增删（如「对话管理 → 自定义项 → 展开 N 项明细」树展开、表单折叠等），消除无意义的 `syncSettingsModal()` 重入；
+  - **修复 Antigravity `2.36.0` Base UI 弹窗 `data-closed` / `data-ending-style` / `inert` 驻留态漏判与全开关冷样式表休眠**：`findActiveSettingsModal()`、`syncSettingsAppearanceUpdateDot()` 与 `SETTINGS_SURFACE_SEL` 对齐 Base UI `Kcb()` 关闭态断言（排除 `[data-closed]` / `[data-ending-style]` / `[inert]` / `[hidden]`），`backdropObs` 与全局 `settingsSurfaceAttrObs` 同步监听关闭属性（含 `modules.tokenAnalytics: false` 纯外观模式），弹窗关闭时立即剥离残留 `[data-ag-token-tab-active]` 并回收 `#ag-ui-widgets-settings` 冷样式表，同时为后台隐藏窗口（`document.hidden`）补齐 `16ms` 定时器降级同步；
+  - **解耦全屏抽屉模式（`modalFullScreen`）与 `< 640px` 窄屏（`mobileLayout`）挂载生命周期**：允许在侧栏抽屉尚未展开时独立挂载 `#ag-token-analytics-panel` 并在侧栏挂载后补采基准导航项，点击抽屉内「Token 统计」或从「Token 统计」切回原 Redux 选中页（如 `Conversations -> Token 统计 -> Conversations`）时均自动精准收起 `.surface-opaque.absolute.bg-sidebar` 侧滑抽屉与黑底遮罩；当窗口处于窄屏栈式视图时自动清理悬空 `tabActive` 与 `pendingOpenTokenTab`；
+  - **消除陈旧 DOM 闭包引用、搜索过滤空基准盲区与无入口盲等窗口**：动态查询实时 `[data-testid="settings-sidebar"]` 与当前活动 `.settings-modal-container`（排除侧栏「展开全部」折叠按钮误退页；点击任意原生导航项无论 DOM 属性是否存在均强制归零 `tabActive`），修复搜索过滤态下 `__ag_ta_prev_active_nav === ''` 无法感知原生 Tab 切换的盲区，并在 `window.__ag_open_token_analytics_tab()` 中前置校验 `[data-testid="settings-button"]` 可达性（超时窗口由 `3500ms` 收紧至 `1200ms`）。
+
+---
+
+## [v6.1.2] - 2026-11-29
+
+> **适用版本**：Antigravity `2.36.0+` / `2.35.x` / `2.34.0+`（macOS `2.36.0` & Insiders × Windows 11 `2.36.0+` × Linux）
+
+### Optimized & Fixed
+- **双端（macOS × Windows）渲染管线减税重构：Blink 哈希分桶等价解包、跨平台死分支裁剪与六样式表冷热分片（`core/daemon.mjs` / `core/theme.css` / `core/runtime.js` / `install.mjs`）**：
+  - **Blink 哈希桶特异性恒等解包与平台专属裁剪**：新增 `optimizeCssForBlinkBuckets()` 构建期优化器（含前缀 `:where()` 特异性借位、`:is(*, ag-s#__ag_s.__ag_s)` 精确补位、展开后特异性恒等硬断言与组合器/伪元素守卫），将末尾无外层锚点的 `:is(...)` 安全展开至 `tag_rules_` / `class_rules_` / `attr_rules_` 哈希桶，并在 `darwin` / `win32` 自动剔除对侧 OS 专属分支；清理 `theme.css` 中 `:is(*, ...)` 通配写法（1.6 万节点会话下砍掉约 `38%~41%` 补丁样式重算税）；
+  - **修复 7 处 `html[data-ag-os="..."] :is(html[...])` 失效嵌套选择器与 `applyThemeVars` 变量覆盖**：修复 Windows 下 `meadow`（草墨石砚）/ `forest-night`（幽林深色）正文粗体 `600` 视觉字重规则与 macOS `forest-night` 微润光变量因 `html html` 死选择器未生效的缺陷，并移除 `[data-markdown-root] *` 全子树通配遍历；
+  - **六样式表生命周期冷热分片与回滚无残留清理**：将样式拆分为 `#ag-font-faces`、`#ag-custom-fonts`（浅色核心，`native` 模式首帧直接禁用防闪烁）、`#ag-custom-fonts-dark`（浅色态 `disabled = true`，暗色态微任务同步激活）、`#ag-ui-widgets`（热路径胶囊）、`#ag-ui-widgets-settings`（外观与 Token 统计 275 条冷规则，仅在 `[role="dialog"]` / `.settings-modal-container` 打开期激活）与 `#ag-ui-widgets-ctxmenu`（仅右键菜单打开期激活），并在 `install.mjs rollback` 前自动执行 `--cleanup-only` 清除新增样式标签；
+  - **零强制回流指标胶囊观测与路由/焦点优化**：`syncMetricsResizeObserver` 统一使用 border-box 口径缓存（`borderBoxSize[0].inlineSize` ↔ `offsetWidth`）与胶囊文本宽度缓存（随语言/预设/`themeVars` 切换自动失效），消除同步强制回流；`scheduleRouteCheck` 同帧同步更新 `data-ag-page-type`，`focusin` 采用 `WeakRef` + 会话/Tab 复合键短路过滤。
+- **新增 `modules.perfShield` 原版渲染瓶颈轻量护盾（默认开启，支持 `user/config.json` 关闭；实验性 `contain` 独立为默认关闭的 `modules.perfShieldContain: false`）**：隔离 `status-loading-spinner`（`contain: layout style`，不裁切光晕）并在隐藏窗口（`document.hidden`）暂停无限动画；在 `@media (prefers-reduced-motion: no-preference)` 下仅将右侧分支副栏 `aux-pane-split` 与 `margin-right` 的 `500ms` 逐帧宽度重排收敛为 `var(--ag-aux-slide-duration, 200ms)`（严格保留左侧栏 `margin-left` `500ms` 同步开合、不加菜单常驻 `will-change` 以保护 Windows ClearType 亚像素锐度、不摘除 `meadow` 纸纹防闪断），滑动期通过纯 JS 标志冻结胶囊搬移并在过渡结束后单帧补齐。
+
+---
+
+## [v6.1.1] - 2026-11-29
+
+> **适用版本**：Antigravity `2.36.0+` / `2.35.x` / `2.34.0+`（macOS `2.36.0` & Insiders × Windows 11 `2.36.0+` × Linux）
+
+### Fixed & Hardened
+- **根治热升级发行包时间戳漂移（#55）、CDN 旧缓存抢答与全量包自动回退（`install.mjs` / `core/daemon.mjs`）**：`buildManifest()` 改为内容无变更不改写磁盘 `mtime`，双平台 `packAndVerifyZip()` 统一归一化归档时间戳（`2026-01-01T00:00:00Z`，macOS/Linux `-X` 剥离扩展属性，Windows `.NET 4.8` `ZipArchiveMode::Create` 先设 `LastWriteTime` 再写流）并新增 `dist/latest.json` 落盘自检门禁，确保 `README.md`/`assets/` 更新重打时 `core-update` SHA-256 100% 比特级恒定；拉取 `latest.json` 追加分钟级防缓存参数并将 `firstTruthyAsync` 升级为双源 SemVer 2.0 最高版本择优仲裁（严格尊重 `--mirror`）；当增量包 `coreUpdateBundle` 校验失败时自动降级尝试 `fullBundle`。
+- **支持 SemVer 2.0 预发布版本号（`-rc.N`）严格隔离、热升级状态机防闪跳与回滚首帧报错加固（`install.mjs` / `core/daemon.mjs` / `core/runtime.js` / `core/theme.css`）**：全链路版本比较器支持 `6.1.1-rc.1 < 6.1.1-rc.2 < 6.1.1-rc.10 < 6.1.1`，测试候选包显式携带 `-rc.N` 后缀并在外观面板渲染琥珀色 `RC 测试版` 胶囊徽标，正式发版后自动激活 UI 热升级；阶段 B 实机窗口验活收紧为精确正则边界 `-v<ver>-(stable|insiders)-<hash>[-disabled]`；阶段 A `--once` 提交期锁定保持「正在热升级…」防假闪「已是最新」；全平台 `rollback` 补传 `--skip-service-restart`（先写 `last-upgrade-result.json` 后恢复守护）并将更新预载签名纳入 Bundle 缓存签名，确保失败回滚首帧即时呈现具体红字原因。
+
+---
+
+## [v6.1.0] - 2026-11-28
+
+> **适用版本**：Antigravity `2.36.0+` / `2.35.x` / `2.34.0+`（macOS `2.36.0` `CL=1031268331` & Insiders `CL=1031464033` × Windows 11 `2.36.0+` × Linux）
+
+### Added & Optimized
+- **新增「🌱 草墨石砚 (`meadow`)」与「🌲 幽林深色 (`forest-night`)」两套独立现代扁平草木皮肤，外观面板升级为七段式自由日夜配对（`core/theme.css` / `core/runtime.js` / `core/daemon.mjs` / `install.mjs`）**：
+  - **🌱 草墨石砚 (`meadow` · 独立浅色预设)**：主画布 `#FAFBF9` 铺设离线浏览器原生各向同性烘焙的 `256×256` 无损不透明（`alpha: false`）无缝细磨石灰石微肌理 WebP 位图（灰阶仅 `248..251`、`std = 0.50`，`0ms` 滤镜 CPU 开销、100% Opaque 合成层、彻底消除斜向摩尔干涉条纹），外框与侧边栏采用 `#E9EDE9` 石砚青灰自然拉开层次区分；搭配 `#386B4B` 折中森草绿主色、`#80C776` 亮草绿功能点缀与 `1px` 单层现代扁平输入框；
+  - **🌲 幽林深色 (`forest-night` · 独立暗色预设)**：暖松针炭黑画布 `#181B18` × 深苔外框侧栏 `#131614` × 实色浮层 `#202420` × 翠草绿主色 `#469155` / 亮草绿 `#74CF7B`，与浅色预设完全解耦，可在「跟随系统」开启时与 `草墨石砚`、`莫兰迪色` 或 `Absolutely！` 任意自由组合且零样式串染；全浮层菜单强制 `backdrop-filter: none` 100% 实色不透明，并彻底摒弃彩虹流光；
+  - **无衬线正文排版与 macOS / Windows 平台严格分层笔触**：两套新皮肤下对话正文统一切换为 `Google Sans Flex`（释放 `wdth: 100` 标准舒展字宽与 `slnt: -10` 真斜体轴）+ 更纱黑体现代无衬线栈，代码块与 `.inline-pill` 严格保留 `Anthropic Mono` 等宽；**macOS (`darwin`)** 开启细腻活字润墨（粗体 `575` 光学补偿），**Windows (`win32`)** 严格强制零晕墨（`--ag-ink-shadow-*: none !important; text-shadow: none !important;`）并将粗体还原为整数 `600` 精准匹配 `Sarasa UI SC SemiBold` 静态字重，确保 DirectWrite ClearType 边缘锐利清脆、零 `SuperTTC` 冻结；
+  - **七段式外观胶囊、宿主 `localStorage` 掩码与全绿色系遥测详情卡**：外观切换栏扩展为 `[ A | ✳️ | MO | 🌱 | 🌲 | 📖 | 🌙 ]`（窄弹窗自适应防溢出，支持中/英/日三语悬停提示与 `--preset meadow` / `--dark-preset forest-night` CLI 参数），同步适配 Windows `TitleBarOverlay`、`--custom-window-controls`、Swarm 子帧及 Token 统计面板；对 `forest-night` 写入宿主 `localStorage['theme-preset-dark']` 实施 `'Default Dark'` 原生枚举掩码保护（防卸载后宿主回退失灵），并为实时指标胶囊悬停详情卡 `#ag-live-metrics-tooltip` 定制全绿色系进度条与缓存徽标（`>= 90%` 极限阈值仍严格保留 `.ag-ctx-crit` 红色预警；底栏模型/权限触发器与思考步骤折叠行保持原装无框透明）。
+
+---
+
 ## [v6.0.7] - 2026-11-28
 
 > **适用版本**：Antigravity `2.36.0+` / `2.35.x` / `2.34.0+`（macOS `2.36.0` `CL=1031268331` × Windows 11 `2.36.0+` × Linux）  

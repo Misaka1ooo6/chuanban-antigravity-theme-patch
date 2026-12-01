@@ -1,14 +1,15 @@
 /* ============================================================================
- * 墨韵暖灰 · Material Design 3 深邃乌金版 (完整对齐 v6.0.7 & Antigravity 2.36.0)
+ * 墨韵暖灰 · Material Design 3 深邃乌金版 (完整对齐 v6.1.4 & Antigravity 2.36.0+)
  *
  * 架构说明：
  * 1. 所有深色规则严格绑定在 html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) 下：
  *    - 点击设置「📖 暖纸深色」 -> 激活深邃乌金暖灰底 (#1B1A18) + M3 扁平色阶 + 暖纸代码高亮；
+ *    - 点击设置「🌲 幽林深色」 -> 0ms 切入上游幽林深色 (forest-night)；
  *    - 点击设置「🌙 深色」     -> 0ms 无损切回上游深海冷碳 (onyx)；
  *    - 点击设置「A 原版配色」  -> 0ms 完整旁路还原 Antigravity 官方原版。
- * 2. 已移除旧版 html:has(> body.dark) 高开销选择器，并适配 2.36.0 Tailwind v4
- *    @layer base 变量接口 (--ag-bubble-inline-code-bg / --ag-bubble-code-surface-bg)
- *    与 v6.0 单层 2px 同心输入框变量体系。
+ * 2. 对齐 v6.1.2 / v6.1.4 Blink 哈希桶优化：全部右侧最末复合选择器均已展开为直落
+ *    class / attr / tag 哈希桶的独立分支（零 rightmost `:is()`、零 `:has()`），
+ *    同时适配 2.36.0 Tailwind v4 `@layer base` 变量接口与 v6.0 单层 2px 同心输入框体系。
  * 3. 本文件位于源码仓库 ~/Projects/chuanban-antigravity-theme-patch/user/custom.css，
  *    修改后运行 `node install.mjs install --sync-user` 同步至运行时目录并热生效。
  * ============================================================================ */
@@ -17,7 +18,9 @@ html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-t
 html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body,
 html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark,
 html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark,
-html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body[data-agy-theme].dark {
+html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body[data-agy-theme].dark,
+html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-preset] body.dark,
+html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-preset] body[data-agy-theme].dark {
   /* --- 1. M3 Tonal Surface 色阶容器（比上游 #242320 沉稳一档的乌金暖炭色阶） --- */
   --background: #1B1A18 !important;            /* M3 Surface: 乌金暖灰宣纸主画布 */
   --body-background: #1B1A18 !important;
@@ -91,13 +94,14 @@ html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body[data
 }
 
 /* ============================================================================
- * 4. Material Design 3 组件几何与纸感排版细节（仅在 claude-warm 非原版档生效）
+ * 4. Material Design 3 组件几何与纸感排版细节（仅在 claude-warm 非原版档生效，全量直落 Blink 哈希桶）
  * ============================================================================ */
 
 /* 侧栏选中项：M3 Secondary Container 暖褐圆角胶囊，去除原版 inset 塑料高光 */
 html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body[data-agy-theme].dark .agy-sidebar-row[data-selected="true"],
 html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body[data-agy-theme][data-newux-theme="onyx"].dark .agy-sidebar-row[data-selected="true"],
-:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark) :is(.agy-sidebar-row[data-selected="true"], [data-testid="conversation-row-sidebar"][data-selected="true"]) {
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark) .agy-sidebar-row[data-selected="true"],
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark) [data-testid="conversation-row-sidebar"][data-selected="true"] {
   background-color: #312722 !important;
   --row-bg: #312722 !important;
   box-shadow: none !important;
@@ -105,7 +109,8 @@ html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body[data
 }
 
 /* 侧栏悬停态：M3 State Layer 柔和圆角过渡 */
-:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark) :is([data-testid="conversation-row-sidebar"], .agy-sidebar-row):not([data-selected="true"]):hover {
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark) .agy-sidebar-row:not([data-selected="true"]):hover,
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark) [data-testid="conversation-row-sidebar"]:not([data-selected="true"]):hover {
   background-color: rgba(234, 228, 220, 0.055) !important;
   border-radius: 10px !important;
 }
@@ -118,11 +123,22 @@ html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body[data
 }
 
 /* 对话正文与标题：象牙宣纸色调 */
-:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) :is([data-markdown-root], [data-testid="user-message-content"], .select-text, .prose, .markdown) {
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) [data-markdown-root],
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) [data-testid="user-message-content"],
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) .select-text,
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) .prose,
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) .markdown {
   color: #E8E2D9 !important;
 }
 
-:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) :is([data-markdown-root], [data-testid="user-message-content"], .select-text, .prose, .markdown) :is(h1, h2, h3, h4, h5, h6, strong, b) {
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) :is([data-markdown-root], [data-testid="user-message-content"], .select-text, .prose, .markdown) h1,
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) :is([data-markdown-root], [data-testid="user-message-content"], .select-text, .prose, .markdown) h2,
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) :is([data-markdown-root], [data-testid="user-message-content"], .select-text, .prose, .markdown) h3,
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) :is([data-markdown-root], [data-testid="user-message-content"], .select-text, .prose, .markdown) h4,
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) :is([data-markdown-root], [data-testid="user-message-content"], .select-text, .prose, .markdown) h5,
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) :is([data-markdown-root], [data-testid="user-message-content"], .select-text, .prose, .markdown) h6,
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) :is([data-markdown-root], [data-testid="user-message-content"], .select-text, .prose, .markdown) strong,
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) :is([data-markdown-root], [data-testid="user-message-content"], .select-text, .prose, .markdown) b {
   color: #F5F1E9 !important;
 }
 
@@ -136,14 +152,20 @@ html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body[data
 }
 
 /* 文件路径内嵌胶囊 (inline-pill)：暖石低对比 M3 胶囊 */
-:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) :is(a.inline-pill[href^="file:"], a.inline-pill[href^="vscode-"], .inline-pill[data-uri^="file:"], .inline-pill[data-uri^="vscode-"]) {
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) a.inline-pill[href^="file:"],
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) a.inline-pill[href^="vscode-"],
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) .inline-pill[data-uri^="file:"],
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) .inline-pill[data-uri^="vscode-"] {
   background-color: #272420 !important;
   border-color: rgba(234, 228, 220, 0.12) !important;
   color: #E5DED2 !important;
 }
 
 /* 代码块容器：比 #1B1A18 主画布再深一档的 #151412 砚黑内衬 + 1px 暖灰细描边 */
-:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) :is(pre, [data-markdown-root] pre, .prose pre, .markdown pre) {
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) pre,
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) [data-markdown-root] pre,
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) .prose pre,
+:is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) .markdown pre {
   background-color: #151412 !important;
   border: 1px solid rgba(234, 228, 220, 0.085) !important;
   box-shadow: none !important;

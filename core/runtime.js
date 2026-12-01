@@ -106,7 +106,7 @@
     }
   }
 
-  const PATCH_VERSION = boot.version || '20261128-v6.0.7';
+  const PATCH_VERSION = boot.version || '20261130-v6.1.4';
   const DETECTED_OS =
     boot.platform || (/Win/i.test(navigator.platform || '') ? 'win32' : /Mac/i.test(navigator.platform || '') ? 'darwin' : 'linux');
   const ENABLED = boot.enabled !== false;
@@ -121,6 +121,8 @@
       tokenAnalytics: true,
       googleFonts: true,
       composerWaxSeal: true,
+      perfShield: true,
+      perfShieldContain: false,
       contextMenu: true,
       deadlockHealer: true,
       coldBootHealer: true,
@@ -132,8 +134,18 @@
     },
     boot.modules || {}
   );
-  let currentUpdateStatus =
-    !IS_SWARM_PLUGIN_FRAME && boot.updateStatus && typeof boot.updateStatus === 'object' ? boot.updateStatus : null;
+  let currentUpdateStatus = !IS_SWARM_PLUGIN_FRAME
+    ? boot.preserveUpdateUiDuringCommit &&
+      window.__ag_cached_update_status &&
+      typeof window.__ag_cached_update_status === 'object'
+      ? window.__ag_cached_update_status
+      : boot.updateStatus && typeof boot.updateStatus === 'object'
+        ? boot.updateStatus
+        : null
+    : null;
+  if (!IS_SWARM_PLUGIN_FRAME && currentUpdateStatus) {
+    window.__ag_cached_update_status = currentUpdateStatus;
+  }
   let updateChangelogOpen = false;
   let updateCopyTimer = null;
   let updateCopyDone = false;
@@ -158,6 +170,8 @@
         native: '原版配色',
         absolutely: 'Absolutely！',
         morandi: '莫兰迪色',
+        meadow: '草墨石砚',
+        forestNight: '幽林深色',
         pureWhite: '素绢浅雾',
         vintageDeep: '敦煌古壁',
         warmDark: '暖纸深色',
@@ -174,6 +188,7 @@
       followSystemTooltip: '随操作系统自动切换浅色与深色预设（点击反极性预设将立即切换预览并退出跟随）',
       updateRowLabel: '主题补丁版本',
       updateUpToDate: '已是最新',
+      updatePrereleaseBadge: 'RC 测试版',
       updateDismissedSuffix: '（已忽略）',
       updateNeedHostSuffix: '（需升级客户端）',
       updateNeedNodeSuffix: '（需升级 Node）',
@@ -206,6 +221,8 @@
         native: '純正テーマ',
         absolutely: 'Absolutely!',
         morandi: 'モランディ',
+        meadow: '草墨石硯',
+        forestNight: 'フォレストダーク',
         pureWhite: 'ピュアホワイト',
         vintageDeep: 'ヴィンテージ',
         warmDark: '暖色ダーク',
@@ -222,6 +239,7 @@
       followSystemTooltip: 'OSの設定に合わせてライト／ダークを自動切替（反対極性のプリセットを選ぶと追従を解除して即時切替）',
       updateRowLabel: 'パッチバージョン',
       updateUpToDate: '最新',
+      updatePrereleaseBadge: 'RC テスト版',
       updateDismissedSuffix: '（非表示中）',
       updateNeedHostSuffix: '（クライアント更新必要）',
       updateNeedNodeSuffix: '（Node 更新必要）',
@@ -253,6 +271,8 @@
       native: 'Original Theme',
       absolutely: 'Absolutely!',
       morandi: 'Morandi',
+      meadow: 'Meadow Inkstone',
+      forestNight: 'Forest Night',
       pureWhite: 'Pure White',
       vintageDeep: 'Vintage Deep',
       warmDark: 'Warm Dark',
@@ -269,6 +289,7 @@
     followSystemTooltip: 'Auto-switch light/dark presets with OS (clicking an opposite-polarity preset previews immediately and exits follow mode)',
     updateRowLabel: 'Patch Version',
     updateUpToDate: 'Up to date',
+    updatePrereleaseBadge: 'Pre-release',
     updateDismissedSuffix: ' (Ignored)',
     updateNeedHostSuffix: ' (Host update required)',
     updateNeedNodeSuffix: ' (Node update required)',
@@ -321,7 +342,7 @@
   }
 
   const DEFAULT_EXCLUDE_I18N =
-    'code, pre, kbd, samp, textarea, input, style, script, noscript, [contenteditable="true"], [data-markdown-root], [data-testid="user-message-content"], .agy-user-bubble, .monaco-editor, .monaco-diff-editor, .view-lines, .xterm, .code-line .line-content, .code-line .token, [class*="onyx-key"], .prose, .markdown, [class*="chat-message"], [class*="group/file-title"], [data-uri^="file:"], [data-uri^="vscode-"], a.inline-pill[href^="file:"], a.inline-pill[href^="vscode-"], [data-testid="conversation-row-sidebar"] a[href^="/c/"], [data-testid="conversation-row-sidebar"] span.truncate, [data-testid="conversation-row-history"] a[href^="/c/"], [data-testid="conversation-row-history"] span.truncate, [data-testid^="conversation-group-"], [data-testid^="conversation-project-"], [data-testid^="sidebar-agent-row-"] span.truncate, [data-testid="sidebar-agent-hover-card-title"], [data-testid="coordinator-hover-card-title"], [data-testid="coordinator-card-title"], [data-testid="coordinator-card-latest-line"], [data-testid="context-provider-hover-card-title"], [data-testid="ask-question-header-text"], [data-testid="ask-question-option-text"], [data-testid="doc-row-title"], [data-testid="conversation-navigator-turn"], [data-testid="side-question-followup-user"], [data-testid="comment-card-text"], [data-testid="automation-name"], [data-testid="automation-instructions-text"], [data-testid="step-plan-item"], [data-testid="live-transcript"], [data-testid="voice-transcript-summary-lead"], [data-testid="voice-transcript-summary-point"], [data-testid="project-header"] span.truncate, [data-testid^="credential-row-"] [data-testid="credential-scope-display"], [data-testid="credential-host-chips"], [data-testid="chat-credential-card-hosts"], [data-testid="chat-mention-chip"], [data-testid^="chat-mention-option-"], [data-testid="session-speaker-label"], [data-testid="session-ref-title"], .msg-body, #raw, [data-testid="swarm-raw"], #swarm-title, #ag-live-metrics-pill, .ag-live-metrics-pill, [data-ag-metrics-pill], #ag-live-metrics-tooltip, #ag-token-nav-section, #ag-token-analytics-panel, #ag-ta-tooltip, [data-ag-token-ui], [data-ag-lang-row="1"], [data-ag-sys-follow-row="1"], [data-ag-patch-update-row="1"], [data-ag-patch-update-drawer="1"], [data-ag-update-nav-dot="1"], [data-ag-no-i18n], [data-ag-plugin-ui], [data-ag-sb-ui], [data-ag-quota-ui], #ag-sb-recent-list-wrap, #ag-sb-kebab-menu, #ag-sb-kebab-submenu, #ag-sb-delete-backdrop';
+    'code, pre, kbd, samp, textarea, input, style, script, noscript, [contenteditable="true"], [data-markdown-root], [data-testid="user-message-content"], .agy-user-bubble, .monaco-editor, .monaco-diff-editor, .view-lines, .xterm, .code-line .line-content, .code-line .token, [class*="onyx-key"], .prose, .markdown, .group\\/file-title, [data-uri^="file:"], [data-uri^="vscode-"], a.inline-pill[href^="file:"], a.inline-pill[href^="vscode-"], [data-testid="conversation-row-sidebar"] a[href^="/c/"], [data-testid="conversation-row-sidebar"] span.truncate, [data-testid="conversation-row-history"] a[href^="/c/"], [data-testid="conversation-row-history"] span.truncate, [data-testid^="conversation-group-"], [data-testid^="conversation-project-"], [data-testid^="sidebar-agent-row-"] span.truncate, [data-testid="sidebar-agent-hover-card-title"], [data-testid="coordinator-hover-card-title"], [data-testid="coordinator-card-title"], [data-testid="coordinator-card-latest-line"], [data-testid="context-provider-hover-card-title"], [data-testid="ask-question-header-text"], [data-testid="ask-question-option-text"], [data-testid="doc-row-title"], [data-testid="conversation-navigator-turn"], [data-testid="side-question-followup-user"], [data-testid="comment-card-text"], [data-testid="automation-name"], [data-testid="automation-instructions-text"], [data-testid="step-plan-item"], [data-testid="live-transcript"], [data-testid="voice-transcript-summary-lead"], [data-testid="voice-transcript-summary-point"], [data-testid="project-header"] span.truncate, [data-testid^="credential-row-"] [data-testid="credential-scope-display"], [data-testid="credential-host-chips"], [data-testid="chat-credential-card-hosts"], [data-testid="chat-mention-chip"], [data-testid^="chat-mention-option-"], [data-testid="session-speaker-label"], [data-testid="session-ref-title"], .msg-body, #raw, [data-testid="swarm-raw"], #swarm-title, #ag-live-metrics-pill, .ag-live-metrics-pill, [data-ag-metrics-pill], #ag-live-metrics-tooltip, #ag-token-nav-section, #ag-token-analytics-panel, #ag-ta-tooltip, [data-ag-token-ui], [data-ag-lang-row="1"], [data-ag-sys-follow-row="1"], [data-ag-patch-update-row="1"], [data-ag-patch-update-drawer="1"], [data-ag-update-nav-dot="1"], [data-ag-no-i18n], [data-ag-plugin-ui], [data-ag-sb-ui], [data-ag-quota-ui], #ag-sb-recent-list-wrap, #ag-sb-kebab-menu, #ag-sb-kebab-submenu, #ag-sb-delete-backdrop';
 
   function cleanupTokenAnalyticsDom() {
     try {
@@ -346,6 +367,8 @@
       window.__ag_ta_last_panel_el = null;
       const hmTip = document.getElementById('ag-ta-tooltip');
       if (hmTip) hmTip.remove();
+      const curTip = document.getElementById('ag-ta-cursor-tip');
+      if (curTip) curTip.remove();
     } catch (e) {}
     try {
       delete window.__ag_on_token_analytics;
@@ -585,6 +608,14 @@
           `html[data-ag-os][data-ag-wax-seal]:not([data-ag-disabled])[data-ag-theme-mode="dark"], html[data-ag-os][data-ag-wax-seal]:not([data-ag-disabled])[data-ag-theme-mode="dark"] body, html[data-ag-os][data-ag-wax-seal]:not([data-ag-disabled]) body.dark { ${darkDecls.join(' ')} }`
         );
       }
+      // 常态主防线位于 theme.css；此处仅在存在用户自定义 themeVars/darkThemeVars 时作为后置 #ag-user-theme-vars 同表尾部纵深兜底
+      if (DETECTED_OS === 'win32') {
+        const winZeroInk =
+          '--ag-ink-shadow-xs: none !important; --ag-ink-shadow-sm: none !important; --ag-ink-shadow-md: none !important; --ag-ink-shadow-prose: none !important; --ag-ink-shadow-prose-bold: none !important;';
+        blocks.push(
+          `html[data-ag-os="win32"][data-ag-os="win32"]:not([data-ag-disabled])[data-ag-preset="meadow"]:not([data-ag-theme-mode="dark"]), html[data-ag-os="win32"][data-ag-os="win32"]:not([data-ag-disabled])[data-ag-preset="meadow"]:not([data-ag-theme-mode="dark"]) body:not(.dark):not(.theme-dark), html[data-ag-os="win32"][data-ag-os="win32"]:not([data-ag-disabled])[data-ag-dark-preset="forest-night"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"], html[data-ag-os="win32"][data-ag-os="win32"]:not([data-ag-disabled])[data-ag-dark-preset="forest-night"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-os="win32"][data-ag-os="win32"]:not([data-ag-disabled])[data-ag-dark-preset="forest-night"]:not([data-ag-preset="native"]) body.dark, html[data-ag-os="win32"][data-ag-os="win32"]:not([data-ag-disabled])[data-ag-dark-preset="forest-night"]:not([data-ag-preset="native"]) body.theme-dark { ${winZeroInk} }`
+        );
+      }
       const nextCss = blocks.join('\n');
       if (varStyle.textContent !== nextCss) {
         varStyle.textContent = nextCss;
@@ -596,6 +627,11 @@
       document.documentElement.setAttribute('data-ag-custom-font-size', 'true');
     } else {
       document.documentElement.removeAttribute('data-ag-custom-font-size');
+    }
+    if (typeof document.querySelectorAll === 'function') {
+      document.querySelectorAll('.ag-live-metrics-pill').forEach((p) => {
+        p.__ag_cached_needed_w = 0;
+      });
     }
   }
 
@@ -722,25 +758,41 @@
       const defaultLightBg =
         curPreset === 'native'
           ? '#FAFAFA'
-          : curPreset === 'absolutely'
-            ? '#F7F5F0'
-            : curPreset === 'vintage-deep'
-              ? '#E3D9C8'
-              : curPreset === 'claude-desktop-purewhite'
-                ? '#EFECE5'
-                : '#E8E3D9';
+          : curPreset === 'meadow'
+            ? '#E9EDE9'
+            : curPreset === 'absolutely'
+              ? '#F7F5F0'
+              : curPreset === 'vintage-deep'
+                ? '#E3D9C8'
+                : curPreset === 'claude-desktop-purewhite'
+                  ? '#EFECE5'
+                  : '#E8E3D9';
       const defaultDarkBg =
-        curPreset === 'native' ? '#18181A' : curDarkPreset === 'claude-warm' ? '#1B1A18' : '#101417';
+        curPreset === 'native'
+          ? '#18181A'
+          : curDarkPreset === 'claude-warm'
+            ? '#1B1A18'
+            : curDarkPreset === 'forest-night'
+              ? '#131614'
+              : '#101417';
       const defaultLightFg =
         curPreset === 'native'
           ? '#0A0A0C'
-          : curPreset === 'absolutely' || curPreset === 'claude-desktop-purewhite'
-            ? '#1F1E1D'
-            : curPreset === 'vintage-deep'
-              ? '#26221C'
-              : '#24221F';
+          : curPreset === 'meadow'
+            ? '#141614'
+            : curPreset === 'absolutely' || curPreset === 'claude-desktop-purewhite'
+              ? '#1F1E1D'
+              : curPreset === 'vintage-deep'
+                ? '#26221C'
+                : '#24221F';
       const defaultDarkFg =
-        curPreset === 'native' ? '#FAFAFA' : curDarkPreset === 'claude-warm' ? '#F3F0E4' : '#E4E8E9';
+        curPreset === 'native'
+          ? '#FAFAFA'
+          : curDarkPreset === 'claude-warm'
+            ? '#F3F0E4'
+            : curDarkPreset === 'forest-night'
+              ? '#EAEFEA'
+              : '#E4E8E9';
       const fbBg = (customFallbacks && customFallbacks.bg) || (isDark ? defaultDarkBg : defaultLightBg);
       const fbFg = (customFallbacks && customFallbacks.fg) || (isDark ? defaultDarkFg : defaultLightFg);
       // 优先读取不参与 CSS transition 插值的自定义属性 --sidebar / --foreground，从根源避开切换瞬间 2.4%~60% 半过渡色帧（Issue #42）
@@ -792,20 +844,21 @@
 
   // 若用户在 user/config.json 中将 enabled 设为 false，执行无损卸载还原
   if (!ENABLED) {
-    const s0f = document.getElementById('ag-font-faces');
-    if (s0f) s0f.remove();
-    const s1 = document.getElementById('ag-custom-fonts');
-    if (s1) s1.remove();
-    const s1w = document.getElementById('ag-ui-widgets');
-    if (s1w) s1w.remove();
-    const s1v = document.getElementById('ag-user-theme-vars');
-    if (s1v) s1v.remove();
-    const s2 = document.getElementById('antigravity-user-custom-style');
-    if (s2) s2.remove();
-    const sSwarmFont = document.getElementById('ag-swarm-google-fonts');
-    if (sSwarmFont) sSwarmFont.remove();
-    const sGsfFont = document.getElementById('ag-google-sans-flex-fonts');
-    if (sGsfFont) sGsfFont.remove();
+    for (const rmId of [
+      'ag-font-faces',
+      'ag-custom-fonts',
+      'ag-custom-fonts-dark',
+      'ag-ui-widgets',
+      'ag-ui-widgets-settings',
+      'ag-ui-widgets-ctxmenu',
+      'ag-user-theme-vars',
+      'antigravity-user-custom-style',
+      'ag-swarm-google-fonts',
+      'ag-google-sans-flex-fonts'
+    ]) {
+      const el = document.getElementById(rmId);
+      if (el) el.remove();
+    }
     try {
       document.querySelectorAll('#ag-live-metrics-pill, .ag-live-metrics-pill, [data-ag-metrics-pill]').forEach((el) => el.remove());
       document.querySelectorAll('[data-ag-row-mode]').forEach((el) => el.removeAttribute('data-ag-row-mode'));
@@ -861,6 +914,12 @@
       document.querySelectorAll('[data-ag-lang-row="1"]').forEach((el) => el.remove());
       document.querySelectorAll('[data-ag-patch-update-row="1"], [data-ag-patch-update-drawer="1"], [data-ag-update-nav-dot="1"]').forEach((el) => el.remove());
       window.__ag_on_update_status = null;
+      window.__ag_cached_update_status = null;
+      try {
+        delete window.__ag_navigate_to_conversation;
+      } catch (e) {
+        window.__ag_navigate_to_conversation = undefined;
+      }
       if (window.__ag_cm_translate_listener) {
         try {
           document.removeEventListener('__ag_cm_req', window.__ag_cm_translate_listener);
@@ -872,7 +931,7 @@
       if (document.documentElement) {
         document.documentElement.removeAttribute('data-ag-lang');
       }
-      document.querySelectorAll('button[data-ag-warm-night-btn], button[data-ag-morandi-btn]').forEach((el) => el.remove());
+      document.querySelectorAll('button[data-ag-warm-night-btn], button[data-ag-morandi-btn], button[data-ag-meadow-btn], button[data-ag-forest-night-btn]').forEach((el) => el.remove());
       document.querySelectorAll('svg[data-ag-agy-logo="1"], svg[data-ag-claude-spark="1"]').forEach((el) => el.remove());
       document.querySelectorAll('button[data-ag-native-theme-slot="system"]').forEach((btn) => {
         btn.removeAttribute('data-ag-grad-id');
@@ -1038,6 +1097,10 @@
     document.documentElement.removeAttribute('data-ag-theme-mode');
     document.documentElement.removeAttribute('data-ag-page-type');
     document.documentElement.removeAttribute('data-ag-wax-seal');
+    document.documentElement.removeAttribute('data-ag-perf-shield');
+    document.documentElement.removeAttribute('data-ag-window-hidden');
+    document.documentElement.removeAttribute('data-ag-pane-animating');
+    window.__ag_is_pane_animating = false;
     document.documentElement.removeAttribute('data-ag-suppress-native-tt');
     document.documentElement.removeAttribute('data-ag-os');
     const restoreNativeSurfaces = () => {
@@ -1173,16 +1236,26 @@
     } catch (e) {}
   }
 
-  // 三段式物理隔离：
-  // 1) #ag-font-faces（纯 @font-face 注册表，常驻永不 disabled，杜绝切换时销毁重建 CSSFontFace / Skia 字形纹理缓存引发的缺字空白）
-  // 2) #ag-custom-fonts（纯主题色彩与字体选择器规则，点「原版配色」时一键 disabled=true 零开销退回原版）
-  // 3) #ag-ui-widgets（五段式胶囊按钮、底部圆环小胶囊、Token 统计面板，常驻在线）
+  // 多层按需生命周期物理隔离（消除未激活深色/设置弹窗/统计面板/右键菜单对日常会话 Style Recalc 的全树扫描税）：
+  // 1) #ag-font-faces（纯 @font-face 注册表，常驻永不 disabled，保护 Skia 字形纹理缓存）
+  // 2) #ag-custom-fonts（全局共享排版 + 浅色预设 + 性能加速护盾，点「原版配色」时一键 disabled=true）
+  // 3) #ag-custom-fonts-dark（PART III 独立黑夜模式 600 行规则，浅色模式下 disabled=true 零匹配开销）
+  // 4) #ag-ui-widgets（常驻轻量核心挂件：自绘窗口控制按钮 + 底部实时指标胶囊）
+  // 5) #ag-ui-widgets-settings（设置弹窗专属：七段式胶囊 + 更新抽屉 + Token 统计面板，仅在 [role="dialog"] 打开期间激活，微任务级零闪烁）
+  // 6) #ag-ui-widgets-ctxmenu（自绘右键菜单卡片，仅在右键菜单打开期间激活）
   const THEME_RULES_SPLIT_MARKER = '/* __AG_THEME_RULES_START__ */';
+  const DARK_RULES_SPLIT_MARKER = '/* __AG_DARK_RULES_START__ */';
   const WIDGETS_CSS_SPLIT_MARKER = '/* __AG_WIDGETS_CSS_START__ */';
+  const CORE_WIDGETS_SPLIT_MARKER = '/* __AG_CORE_WIDGETS_CSS_START__ */';
+  const TA_CSS_START_MARKER = '/* __AG_TOKEN_ANALYTICS_CSS_START__ */';
+  const TA_CSS_END_MARKER = '/* __AG_TOKEN_ANALYTICS_CSS_END__ */';
+  const CM_CSS_START_MARKER = '/* __AG_CONTEXT_MENU_CSS_START__ */';
+  const CM_CSS_END_MARKER = '/* __AG_CONTEXT_MENU_CSS_END__ */';
+
   const rulesSplitIdx = CSS_TEXT.indexOf(THEME_RULES_SPLIT_MARKER);
   const widgetsSplitIdx = CSS_TEXT.indexOf(WIDGETS_CSS_SPLIT_MARKER);
   const FONT_FACES_ONLY_CSS = rulesSplitIdx >= 0 ? CSS_TEXT.slice(0, rulesSplitIdx) : '';
-  const THEME_ONLY_CSS =
+  const FULL_THEME_CSS =
     rulesSplitIdx >= 0
       ? widgetsSplitIdx >= 0
         ? CSS_TEXT.slice(rulesSplitIdx, widgetsSplitIdx)
@@ -1190,51 +1263,272 @@
       : widgetsSplitIdx >= 0
         ? CSS_TEXT.slice(0, widgetsSplitIdx)
         : CSS_TEXT;
-  const WIDGETS_ONLY_CSS = widgetsSplitIdx >= 0 ? CSS_TEXT.slice(widgetsSplitIdx) : '';
+  const darkSplitIdx = FULL_THEME_CSS.indexOf(DARK_RULES_SPLIT_MARKER);
+  const THEME_ONLY_CSS = darkSplitIdx >= 0 ? FULL_THEME_CSS.slice(0, darkSplitIdx) : FULL_THEME_CSS;
+  const THEME_DARK_ONLY_CSS = darkSplitIdx >= 0 ? FULL_THEME_CSS.slice(darkSplitIdx) : '';
 
-  if (FONT_FACES_ONLY_CSS) {
-    let ffStyle = document.getElementById('ag-font-faces');
-    if (!ffStyle) {
-      ffStyle = document.createElement('style');
-      ffStyle.id = 'ag-font-faces';
-      if (headTarget) headTarget.appendChild(ffStyle);
+  const FULL_WIDGETS_CSS = widgetsSplitIdx >= 0 ? CSS_TEXT.slice(widgetsSplitIdx) : '';
+  let WIDGETS_CORE_CSS = FULL_WIDGETS_CSS;
+  let WIDGETS_SETTINGS_CSS = '';
+  let WIDGETS_CTXMENU_CSS = '';
+  if (FULL_WIDGETS_CSS && !IS_SWARM_PLUGIN_FRAME) {
+    const coreIdx = FULL_WIDGETS_CSS.indexOf(CORE_WIDGETS_SPLIT_MARKER);
+    const appearancePart = coreIdx >= 0 ? FULL_WIDGETS_CSS.slice(0, coreIdx) : '';
+    let restWidgets = coreIdx >= 0 ? FULL_WIDGETS_CSS.slice(coreIdx) : FULL_WIDGETS_CSS;
+
+    const cmStart = restWidgets.indexOf(CM_CSS_START_MARKER);
+    const cmEnd = restWidgets.indexOf(CM_CSS_END_MARKER);
+    if (cmStart >= 0 && cmEnd > cmStart) {
+      WIDGETS_CTXMENU_CSS = restWidgets.slice(cmStart, cmEnd + CM_CSS_END_MARKER.length);
+      restWidgets = restWidgets.slice(0, cmStart) + restWidgets.slice(cmEnd + CM_CSS_END_MARKER.length);
     }
-    if (ffStyle.textContent !== FONT_FACES_ONLY_CSS) {
-      ffStyle.textContent = FONT_FACES_ONLY_CSS;
+
+    const taStart = restWidgets.indexOf(TA_CSS_START_MARKER);
+    const taEnd = restWidgets.indexOf(TA_CSS_END_MARKER);
+    let taPart = '';
+    if (taStart >= 0 && taEnd > taStart) {
+      taPart = restWidgets.slice(taStart, taEnd + TA_CSS_END_MARKER.length);
+      restWidgets = restWidgets.slice(0, taStart) + restWidgets.slice(taEnd + TA_CSS_END_MARKER.length);
     }
-    if (ffStyle.disabled) ffStyle.disabled = false;
+
+    WIDGETS_CORE_CSS = restWidgets.trim();
+    WIDGETS_SETTINGS_CSS = (appearancePart + '\n' + taPart).trim();
   }
 
-  let style = document.getElementById('ag-custom-fonts');
-  if (!style) {
-    style = document.createElement('style');
-    style.id = 'ag-custom-fonts';
-    if (headTarget) headTarget.appendChild(style);
-  }
-  if (style && style.textContent !== THEME_ONLY_CSS) {
-    style.textContent = THEME_ONLY_CSS;
-    window.__ag_style_rev = (window.__ag_style_rev || 0) + 1;
+  function setStyleSheetDisabledState(el, off) {
+    if (!el) return;
+    const flag = !!off;
+    if (el.disabled !== flag) el.disabled = flag;
+    if (el.sheet && el.sheet.disabled !== flag) {
+      try {
+        el.sheet.disabled = flag;
+      } catch (e) {}
+    }
   }
 
-  let widgetStyle = document.getElementById('ag-ui-widgets');
-  if (WIDGETS_ONLY_CSS) {
-    if (!widgetStyle) {
-      widgetStyle = document.createElement('style');
-      widgetStyle.id = 'ag-ui-widgets';
-      if (headTarget) headTarget.appendChild(widgetStyle);
+  function mountOrUpdateStyleTag(id, cssContent, initialDisabled = false) {
+    let el = document.getElementById(id);
+    if (!cssContent) {
+      if (el) el.remove();
+      return null;
     }
-    if (widgetStyle.textContent !== WIDGETS_ONLY_CSS) {
-      widgetStyle.textContent = WIDGETS_ONLY_CSS;
+    if (!el) {
+      el = document.createElement('style');
+      el.id = id;
+      if (headTarget) headTarget.appendChild(el);
+    }
+    if (el.textContent !== cssContent) {
+      el.textContent = cssContent;
       window.__ag_style_rev = (window.__ag_style_rev || 0) + 1;
     }
-  } else if (widgetStyle) {
-    widgetStyle.remove();
+    setStyleSheetDisabledState(el, initialDisabled);
+    return el;
   }
 
+  if (FONT_FACES_ONLY_CSS) {
+    mountOrUpdateStyleTag('ag-font-faces', FONT_FACES_ONLY_CSS, false);
+  }
+
+  const SETTINGS_OPEN_MODAL_SEL =
+    '.settings-modal-container:not([data-closed]):not([data-ending-style]):not([inert]):not([aria-hidden="true"]):not([hidden])';
+  const SETTINGS_SURFACE_SEL =
+    '[role="dialog"]:not([data-closed]):not([data-ending-style]):not([inert]):not([aria-hidden="true"]):not([hidden]), ' +
+    SETTINGS_OPEN_MODAL_SEL +
+    ', #ag-token-analytics-panel:not([hidden])';
+  const initialIsNative =
+    document.documentElement.getAttribute('data-ag-preset') === 'native' ||
+    String(boot.preset || '').trim().toLowerCase() === 'native';
+  const style = mountOrUpdateStyleTag('ag-custom-fonts', THEME_ONLY_CSS, initialIsNative);
+  const initialIsDark =
+    !initialIsNative &&
+    (document.documentElement.getAttribute('data-ag-theme-mode') === 'dark' ||
+      document.documentElement.classList.contains('dark') ||
+      Boolean(document.body && (document.body.classList.contains('dark') || document.body.classList.contains('theme-dark'))));
+  mountOrUpdateStyleTag('ag-custom-fonts-dark', THEME_DARK_ONLY_CSS, !initialIsDark);
+  mountOrUpdateStyleTag('ag-ui-widgets', WIDGETS_CORE_CSS, false);
+
+  const initialHasSettingsModal = Boolean(
+    !IS_SWARM_PLUGIN_FRAME && document.body && document.querySelector(SETTINGS_SURFACE_SEL)
+  );
+  mountOrUpdateStyleTag('ag-ui-widgets-settings', WIDGETS_SETTINGS_CSS, !initialHasSettingsModal);
+
+  const initialHasCtxMenu = Boolean(
+    !IS_SWARM_PLUGIN_FRAME && document.getElementById('ag-custom-context-menu')
+  );
+  mountOrUpdateStyleTag('ag-ui-widgets-ctxmenu', WIDGETS_CTXMENU_CSS, !initialHasCtxMenu);
+
+  let settingsStyleOffTimer = 0;
+  const observedSettingsSurfaceEls = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
+  const settingsSurfaceAttrObs =
+    !IS_SWARM_PLUGIN_FRAME && typeof MutationObserver !== 'undefined'
+      ? new MutationObserver(() => {
+          if (
+            typeof window.__ag_set_settings_style_active === 'function' &&
+            !document.querySelector(SETTINGS_SURFACE_SEL)
+          ) {
+            window.__ag_set_settings_style_active(false);
+          }
+        })
+      : null;
+  function observeSettingsSurfaceCloseAttrs() {
+    if (!settingsSurfaceAttrObs || !observedSettingsSurfaceEls) return;
+    const els = document.querySelectorAll('[role="dialog"], .settings-modal-container, .settings-modal-backdrop');
+    for (let i = 0; i < els.length; i++) {
+      const targetEl = els[i];
+      if (!observedSettingsSurfaceEls.has(targetEl)) {
+        observedSettingsSurfaceEls.add(targetEl);
+        settingsSurfaceAttrObs.observe(targetEl, {
+          attributes: true,
+          attributeFilter: ['data-open', 'data-closed', 'data-ending-style', 'inert', 'aria-hidden', 'hidden']
+        });
+      }
+    }
+  }
+  if (initialHasSettingsModal) {
+    observeSettingsSurfaceCloseAttrs();
+  }
+  window.__ag_set_settings_style_active = (active) => {
+    if (IS_SWARM_PLUGIN_FRAME) return;
+    if (settingsStyleOffTimer) {
+      clearTimeout(settingsStyleOffTimer);
+      settingsStyleOffTimer = 0;
+    }
+    const el = document.getElementById('ag-ui-widgets-settings');
+    if (!el) return;
+    if (active) {
+      setStyleSheetDisabledState(el, false);
+      observeSettingsSurfaceCloseAttrs();
+    } else {
+      settingsStyleOffTimer = setTimeout(() => {
+        settingsStyleOffTimer = 0;
+        if (!document.querySelector(SETTINGS_SURFACE_SEL)) {
+          setStyleSheetDisabledState(document.getElementById('ag-ui-widgets-settings'), true);
+        }
+      }, 220);
+    }
+  };
+
+  let ctxMenuStyleOffTimer = 0;
+  window.__ag_set_ctxmenu_style_active = (active) => {
+    if (IS_SWARM_PLUGIN_FRAME) return;
+    if (ctxMenuStyleOffTimer) {
+      clearTimeout(ctxMenuStyleOffTimer);
+      ctxMenuStyleOffTimer = 0;
+    }
+    const el = document.getElementById('ag-ui-widgets-ctxmenu');
+    if (!el) return;
+    if (active) {
+      setStyleSheetDisabledState(el, false);
+    } else {
+      ctxMenuStyleOffTimer = setTimeout(() => {
+        ctxMenuStyleOffTimer = 0;
+        if (!document.getElementById('ag-custom-context-menu')) {
+          setStyleSheetDisabledState(document.getElementById('ag-ui-widgets-ctxmenu'), true);
+        }
+      }, 150);
+    }
+  };
+
+  window.__ag_cleanup_fns.push(() => {
+    if (settingsStyleOffTimer) {
+      clearTimeout(settingsStyleOffTimer);
+      settingsStyleOffTimer = 0;
+    }
+    if (ctxMenuStyleOffTimer) {
+      clearTimeout(ctxMenuStyleOffTimer);
+      ctxMenuStyleOffTimer = 0;
+    }
+    if (settingsSurfaceAttrObs) {
+      try {
+        settingsSurfaceAttrObs.disconnect();
+      } catch (e) {}
+    }
+    window.__ag_set_settings_style_active = null;
+    window.__ag_set_ctxmenu_style_active = null;
+  });
+
   document.documentElement.setAttribute('data-ag-wax-seal', MODULES.composerWaxSeal === false ? 'off' : 'on');
+  document.documentElement.setAttribute('data-ag-perf-shield', MODULES.perfShield === false ? 'off' : 'on');
+  if (document.hidden) {
+    document.documentElement.setAttribute('data-ag-window-hidden', '1');
+  } else {
+    document.documentElement.removeAttribute('data-ag-window-hidden');
+  }
   const detectedOs = DETECTED_OS;
   document.documentElement.setAttribute('data-ag-os', detectedOs);
   applyThemeVars(THEME_VARS, DARK_THEME_VARS);
+
+  // 分支对话抽屉（aux-pane-split）滑出过渡帧标记守护：用纯 JS 布尔标志（零 DOM 属性变更失效）冻结底栏胶囊搬移
+  window.__ag_is_pane_animating = false;
+  document.documentElement.removeAttribute('data-ag-pane-animating');
+  if (!IS_SWARM_PLUGIN_FRAME && MODULES.perfShield !== false && typeof document.addEventListener === 'function') {
+    let paneAnimClearTimer = 0;
+    const clearPaneAnimating = () => {
+      if (paneAnimClearTimer) {
+        clearTimeout(paneAnimClearTimer);
+        paneAnimClearTimer = 0;
+      }
+      if (window.__ag_is_pane_animating) {
+        window.__ag_is_pane_animating = false;
+        if (typeof window.__ag_flush_deferred_pill_after_pane_anim === 'function') {
+          window.__ag_flush_deferred_pill_after_pane_anim();
+        }
+      }
+    };
+    const isAuxSplitEl = (t) => {
+      if (!t || t.nodeType !== 1) return false;
+      if (
+        t.hasAttribute('data-main-content-body') ||
+        t.hasAttribute('data-split-sized') ||
+        t.hasAttribute('data-peek-surface')
+      ) {
+        return true;
+      }
+      const p = t.parentElement;
+      return Boolean(
+        p &&
+          p.getAttribute &&
+          (p.getAttribute('data-testid') === 'aux-pane-split' || p.hasAttribute('data-peek-surface'))
+      );
+    };
+    const isSplitAnimProp = (prop) =>
+      prop === 'width' ||
+      prop === 'height' ||
+      prop === 'margin-right' ||
+      prop === 'left' ||
+      prop === 'right' ||
+      prop === 'clip-path';
+    const onSplitTransitionRun = (ev) => {
+      if (!ev || !isSplitAnimProp(ev.propertyName)) {
+        return;
+      }
+      if (!isAuxSplitEl(ev.target)) return;
+      window.__ag_is_pane_animating = true;
+      if (paneAnimClearTimer) clearTimeout(paneAnimClearTimer);
+      paneAnimClearTimer = setTimeout(clearPaneAnimating, 280);
+    };
+    const onSplitTransitionEnd = (ev) => {
+      if (!ev || !isSplitAnimProp(ev.propertyName)) {
+        return;
+      }
+      if (!isAuxSplitEl(ev.target)) return;
+      if (paneAnimClearTimer) clearTimeout(paneAnimClearTimer);
+      paneAnimClearTimer = setTimeout(clearPaneAnimating, 24);
+    };
+    document.addEventListener('transitionrun', onSplitTransitionRun, true);
+    document.addEventListener('transitionend', onSplitTransitionEnd, true);
+    document.addEventListener('transitioncancel', onSplitTransitionEnd, true);
+    window.__ag_cleanup_fns.push(() => {
+      document.removeEventListener('transitionrun', onSplitTransitionRun, true);
+      document.removeEventListener('transitionend', onSplitTransitionEnd, true);
+      document.removeEventListener('transitioncancel', onSplitTransitionEnd, true);
+      if (paneAnimClearTimer) {
+        clearTimeout(paneAnimClearTimer);
+        paneAnimClearTimer = 0;
+      }
+      window.__ag_is_pane_animating = false;
+    });
+  }
 
   let userStyle = document.getElementById('antigravity-user-custom-style');
   if (MODULES.customCss && CUSTOM_CSS_TEXT.trim()) {
@@ -1252,19 +1546,18 @@
     window.__ag_style_rev = (window.__ag_style_rev || 0) + 1;
   }
 
-  function syncThemeStyleSheetEnabled(isNative) {
+  function syncThemeStyleSheetEnabled(isNative, isDarkModeOverride = undefined) {
     const off = !!isNative;
-    const sheetIds = ['ag-custom-fonts', 'ag-user-theme-vars', 'antigravity-user-custom-style'];
-    for (let i = 0; i < sheetIds.length; i++) {
-      const el = document.getElementById(sheetIds[i]);
-      if (!el) continue;
-      if (el.disabled !== off) el.disabled = off;
-      if (el.sheet && el.sheet.disabled !== off) {
-        try {
-          el.sheet.disabled = off;
-        } catch (e) {}
-      }
+    const isDarkNow =
+      typeof isDarkModeOverride === 'boolean'
+        ? isDarkModeOverride
+        : document.documentElement.getAttribute('data-ag-theme-mode') === 'dark' ||
+          document.documentElement.classList.contains('dark') ||
+          Boolean(document.body && (document.body.classList.contains('dark') || document.body.classList.contains('theme-dark')));
+    for (const id of ['ag-custom-fonts', 'ag-user-theme-vars', 'antigravity-user-custom-style']) {
+      setStyleSheetDisabledState(document.getElementById(id), off);
     }
+    setStyleSheetDisabledState(document.getElementById('ag-custom-fonts-dark'), off || !isDarkNow);
     // 始终保持 Google Sans Flex 字体定义常驻，切勿翻转 @font-face 样式表的 disabled 状态以防清空 Skia 字形纹理缓存
     const gsfFallback = document.getElementById('ag-google-sans-flex-fonts');
     if (gsfFallback && gsfFallback.disabled) {
@@ -1281,6 +1574,17 @@
     }
   }
 
+  const MANAGED_TAIL_STYLE_IDS = [
+    'ag-custom-fonts',
+    'ag-custom-fonts-dark',
+    'ag-ui-widgets',
+    'ag-ui-widgets-settings',
+    'ag-ui-widgets-ctxmenu',
+    'ag-user-theme-vars',
+    'antigravity-user-custom-style'
+  ];
+  const MANAGED_STYLE_ID_SET = new Set(['ag-font-faces', ...MANAGED_TAIL_STYLE_IDS]);
+
   function ensureStylesAtEndOfHead() {
     dedupFallbackGoogleFontsLink();
     const h = document.head || document.getElementsByTagName('head')[0];
@@ -1290,26 +1594,24 @@
     let needsMove = base.parentNode !== h;
     if (!needsMove) {
       for (let sib = base.nextElementSibling; sib; sib = sib.nextElementSibling) {
-        if (
-          sib.id !== 'ag-font-faces' &&
-          sib.id !== 'ag-ui-widgets' &&
-          sib.id !== 'ag-user-theme-vars' &&
-          sib.id !== 'antigravity-user-custom-style' &&
-          (sib.tagName === 'LINK' || sib.tagName === 'STYLE')
-        ) {
+        if (!MANAGED_STYLE_ID_SET.has(sib.id) && (sib.tagName === 'LINK' || sib.tagName === 'STYLE')) {
           needsMove = true;
           break;
         }
       }
     }
     if (needsMove) {
+      const settingsWasDisabled = document.getElementById('ag-ui-widgets-settings')?.disabled ?? true;
+      const ctxWasDisabled = document.getElementById('ag-ui-widgets-ctxmenu')?.disabled ?? true;
       // 注意：切勿移动常驻的 #ag-font-faces，防止重建 CSSFontFace 实例
-      for (const id of ['ag-custom-fonts', 'ag-ui-widgets', 'ag-user-theme-vars', 'antigravity-user-custom-style']) {
+      for (const id of MANAGED_TAIL_STYLE_IDS) {
         const el = document.getElementById(id);
         if (el) h.appendChild(el);
       }
-      // 节点移动会触发 Chromium 重建 CSSStyleSheet 实例并重置 disabled=false，立即回锁状态
+      // 节点移动会触发 Chromium 重建 CSSStyleSheet 实例并重置 disabled=false，立即回锁各分表状态
       syncThemeStyleSheetEnabled(document.documentElement.getAttribute('data-ag-preset') === 'native');
+      setStyleSheetDisabledState(document.getElementById('ag-ui-widgets-settings'), settingsWasDisabled);
+      setStyleSheetDisabledState(document.getElementById('ag-ui-widgets-ctxmenu'), ctxWasDisabled);
     }
   }
   ensureStylesAtEndOfHead();
@@ -1840,6 +2142,7 @@
     NATIVE: 'native',
     MORANDI: 'morandi',
     ABSOLUTELY: 'absolutely',
+    MEADOW: 'meadow',
     HIGH_CONTRAST: 'high-contrast',
     CLAUDE_PUREWHITE: 'claude-desktop-purewhite',
     VINTAGE_DEEP: 'vintage-deep',
@@ -1850,10 +2153,22 @@
 
   const DARK_PRESETS = {
     ONYX: 'onyx',
-    CLAUDE_WARM: 'claude-warm'
+    CLAUDE_WARM: 'claude-warm',
+    FOREST_NIGHT: 'forest-night'
   };
 
   const ALL_CUSTOM_PRESET_NAMES = new Set(Object.values(PRESETS));
+  const CUSTOM_DARK_PRESET_NAMES = new Set([DARK_PRESETS.CLAUDE_WARM, DARK_PRESETS.FOREST_NIGHT]);
+  window.__ag_custom_light_preset_set = ALL_CUSTOM_PRESET_NAMES;
+  window.__ag_custom_dark_preset_set = CUSTOM_DARK_PRESET_NAMES;
+
+  function isKnownDarkPreset(val) {
+    return (
+      val === DARK_PRESETS.CLAUDE_WARM ||
+      val === DARK_PRESETS.ONYX ||
+      val === DARK_PRESETS.FOREST_NIGHT
+    );
+  }
 
   function resolveNormalizedLightPreset(rawVal) {
     const s = String(rawVal || '').trim().toLowerCase();
@@ -1862,6 +2177,16 @@
     }
     if (s === PRESETS.ABSOLUTELY || s === 'claude-orange' || s === 'absolutely!' || s === 'absolutely！') {
       return PRESETS.ABSOLUTELY;
+    }
+    if (
+      s === PRESETS.MEADOW ||
+      s === 'qoder' ||
+      s === 'qoder-light' ||
+      s === 'grass-green' ||
+      s === '草墨石砚' ||
+      s === '清野草绿'
+    ) {
+      return PRESETS.MEADOW;
     }
     if (s === PRESETS.CLAUDE_PUREWHITE || s === PRESETS.LEGACY_OFFICIAL || s === 'claudedesktop 净白') {
       return PRESETS.CLAUDE_PUREWHITE;
@@ -1906,10 +2231,9 @@
     } catch (e) {}
   }
   const effectiveBootDarkPreset =
-    IS_SWARM_PLUGIN_FRAME &&
-    (window.__ag_host_dark_preset === DARK_PRESETS.CLAUDE_WARM || window.__ag_host_dark_preset === DARK_PRESETS.ONYX)
+    IS_SWARM_PLUGIN_FRAME && isKnownDarkPreset(window.__ag_host_dark_preset)
       ? window.__ag_host_dark_preset
-      : DEFAULT_DARK_PRESET;
+      : resolveNormalizedDarkPreset(DEFAULT_DARK_PRESET);
   if (!hasPendingDarkPersist && effectiveBootDarkPreset && window.__ag_last_boot_dark_preset !== effectiveBootDarkPreset) {
     window.__ag_last_boot_dark_preset = effectiveBootDarkPreset;
     window.__ag_runtime_dark_preset = effectiveBootDarkPreset;
@@ -1928,6 +2252,14 @@
     ) {
       return DARK_PRESETS.CLAUDE_WARM;
     }
+    if (
+      s === DARK_PRESETS.FOREST_NIGHT ||
+      s === 'qoder-dark' ||
+      s === 'forest-dark' ||
+      s === '幽林深色'
+    ) {
+      return DARK_PRESETS.FOREST_NIGHT;
+    }
     return DARK_PRESETS.ONYX;
   }
 
@@ -1944,7 +2276,7 @@
         } catch (e) {}
       }
       const storedDark = Storage.prototype.getItem.call(localStorage, 'theme-preset-dark');
-      if (ALL_CUSTOM_PRESET_NAMES.has(storedDark)) {
+      if (CUSTOM_DARK_PRESET_NAMES.has(storedDark) || ALL_CUSTOM_PRESET_NAMES.has(storedDark)) {
         try {
           Storage.prototype.setItem.call(localStorage, 'theme-preset-dark', 'Default Dark');
         } catch (e) {}
@@ -1981,9 +2313,7 @@
         storedDarkFlavor = Storage.prototype.getItem.call(localStorage, 'theme-dark-flavor');
       } catch (e) {}
       const liveHostDarkPreset =
-        IS_SWARM_PLUGIN_FRAME &&
-        (window.__ag_host_dark_preset === DARK_PRESETS.CLAUDE_WARM ||
-          window.__ag_host_dark_preset === DARK_PRESETS.ONYX)
+        IS_SWARM_PLUGIN_FRAME && isKnownDarkPreset(window.__ag_host_dark_preset)
           ? window.__ag_host_dark_preset
           : null;
       const targetDarkPreset = resolveNormalizedDarkPreset(
@@ -2047,11 +2377,15 @@
           const PATCH_SWARM_BGS = new Set([
             '#F4F1EA',
             '#FCFCFB',
+            '#FAFBF9',
+            '#E9EDE9',
             '#EFE8DC',
             '#F8F6F1',
             '#F3EAD8',
             '#F8F7F4',
             '#15191C',
+            '#181B18',
+            '#131614',
             '#242320',
             '#21201D',
             '#1B1A18'
@@ -2159,6 +2493,7 @@
       if (prevMode !== targetMode || prevPreset !== targetPreset || darkPresetChanged) {
         document.documentElement.setAttribute('data-ag-theme-mode', targetMode);
       }
+      syncThemeStyleSheetEnabled(targetPreset === 'native', isDark);
       window.__ag_resolved_theme_mode = targetMode;
       dedupFallbackGoogleFontsLink();
       if (IS_SWARM_PLUGIN_FRAME && document.documentElement) {
@@ -2217,6 +2552,11 @@
       }
       if (typeof window.__ag_sync_warm_night_btn_fn === 'function') {
         window.__ag_sync_warm_night_btn_fn();
+      }
+      if (typeof document.querySelectorAll === 'function') {
+        document.querySelectorAll('.ag-live-metrics-pill').forEach((p) => {
+          p.__ag_cached_needed_w = 0;
+        });
       }
     } catch (e) {}
   }
@@ -2295,37 +2635,48 @@
   window.__ag_on_update_status = (nextStatus) => {
     if (IS_SWARM_PLUGIN_FRAME || !nextStatus || typeof nextStatus !== 'object') return;
     currentUpdateStatus = nextStatus;
+    window.__ag_cached_update_status = nextStatus;
     try {
       if (typeof window.__ag_sync_warm_night_btn_fn === 'function') {
         window.__ag_sync_warm_night_btn_fn();
       }
+      if (typeof document.querySelectorAll === 'function') {
+        document.querySelectorAll('.ag-live-metrics-pill').forEach((p) => {
+          p.__ag_cached_needed_w = 0;
+        });
+      }
     } catch (e) {}
   };
 
-  if (!window.__ag_preset_hook_installed) {
+  if (!window.__ag_preset_hook_installed_v2) {
+    window.__ag_preset_hook_installed_v2 = true;
     window.__ag_preset_hook_installed = true;
     try {
-      const origGetItem = localStorage.getItem.bind(localStorage);
+      const rawGetItem = Storage.prototype.getItem.bind(localStorage);
       localStorage.getItem = function (key) {
-        const val = origGetItem(key);
-        if (key === 'theme-preset-light' && ALL_CUSTOM_PRESET_NAMES.has(val)) {
+        const val = rawGetItem(key);
+        const lightSet = window.__ag_custom_light_preset_set || ALL_CUSTOM_PRESET_NAMES;
+        const darkSet = window.__ag_custom_dark_preset_set || CUSTOM_DARK_PRESET_NAMES;
+        if (key === 'theme-preset-light' && lightSet.has(val)) {
           return 'Default Light';
         }
-        if (key === 'theme-preset-dark' && ALL_CUSTOM_PRESET_NAMES.has(val)) {
+        if (key === 'theme-preset-dark' && (darkSet.has(val) || lightSet.has(val))) {
           return 'Default Dark';
         }
         return val;
       };
 
-      const origSetItem = localStorage.setItem.bind(localStorage);
+      const rawSetItem = Storage.prototype.setItem.bind(localStorage);
       localStorage.setItem = function (key, val) {
-        if (key === 'theme-preset-light' && ALL_CUSTOM_PRESET_NAMES.has(val)) {
+        const lightSet = window.__ag_custom_light_preset_set || ALL_CUSTOM_PRESET_NAMES;
+        const darkSet = window.__ag_custom_dark_preset_set || CUSTOM_DARK_PRESET_NAMES;
+        if (key === 'theme-preset-light' && lightSet.has(val)) {
           val = 'Default Light';
         }
-        if (key === 'theme-preset-dark' && ALL_CUSTOM_PRESET_NAMES.has(val)) {
+        if (key === 'theme-preset-dark' && (darkSet.has(val) || lightSet.has(val))) {
           val = 'Default Dark';
         }
-        origSetItem(key, val);
+        rawSetItem(key, val);
         if (
           key === 'theme-preset-light' ||
           key === 'theme-preset-dark' ||
@@ -2361,6 +2712,15 @@
   if (typeof MutationObserver !== 'undefined') {
     try {
       const scheduleModeSync = () => {
+        if (
+          document.documentElement &&
+          document.documentElement.getAttribute('data-ag-preset') !== 'native' &&
+          (document.documentElement.getAttribute('data-ag-theme-mode') === 'dark' ||
+            document.documentElement.classList.contains('dark') ||
+            Boolean(document.body && (document.body.classList.contains('dark') || document.body.classList.contains('theme-dark'))))
+        ) {
+          setStyleSheetDisabledState(document.getElementById('ag-custom-fonts-dark'), false);
+        }
         if (document.hidden || typeof requestAnimationFrame !== 'function') {
           if (!window.__ag_mode_obs_timer) {
             window.__ag_mode_obs_timer = setTimeout(() => {
@@ -2562,6 +2922,11 @@
     }
 
     function refreshSelfOwnedUiLang() {
+      if (typeof document.querySelectorAll === 'function') {
+        document.querySelectorAll('.ag-live-metrics-pill').forEach((p) => {
+          p.__ag_cached_needed_w = 0;
+        });
+      }
       if (typeof window.__ag_sync_warm_night_btn_fn === 'function') {
         window.__ag_sync_warm_night_btn_fn();
       }
@@ -2636,6 +3001,11 @@
       'M1.35 12.45V3.55h1.9l2.75 5.35 2.75-5.35h1.9v8.9H9.0V6.5L6.52 11.3H5.48L3.0 6.5v5.95H1.35Z';
     const MO_BADGE_PATH_O =
       'M16.55 3.4c2.48 0 4.18 1.9 4.18 4.6s-1.7 4.6-4.18 4.6-4.18-1.9-4.18-4.6 1.7-4.6 4.18-4.6Zm0 1.6c-1.42 0-2.42 1.2-2.42 3.0s1.0 3.0 2.42 3.0 2.42-1.2 2.42-3.0-1.0-3.0-2.42-3.0Z';
+    const MEADOW_LEAF_OUTLINE_PATH =
+      'M19.5 4.5C13.2 4.5 7.5 8.1 6.2 14.3C5.9 15.8 6.1 17.2 6.7 18.3C7.8 18.9 9.2 19.1 10.7 18.8C16.9 17.5 20.5 11.8 20.5 5.5C20.5 4.95 20.05 4.5 19.5 4.5Z';
+    const MEADOW_LEAF_VEIN_PATH = 'M4.5 20.5L13.5 11.5';
+    const FOREST_PINE_CROWN_PATH = 'M12 3L6.2 10.5H9.6L5 16.8H19L14.4 10.5H17.8L12 3Z';
+    const FOREST_PINE_TRUNK_PATH = 'M12 16.8V21';
 
     function identifyNativeThemeButtons(group) {
       if (!group || group.nodeType !== 1) return null;
@@ -2646,7 +3016,9 @@
           ch &&
           ch.tagName === 'BUTTON' &&
           !ch.hasAttribute('data-ag-warm-night-btn') &&
-          !ch.hasAttribute('data-ag-morandi-btn')
+          !ch.hasAttribute('data-ag-morandi-btn') &&
+          !ch.hasAttribute('data-ag-meadow-btn') &&
+          !ch.hasAttribute('data-ag-forest-night-btn')
         ) {
           nativeBtns.push(ch);
         }
@@ -2719,13 +3091,19 @@
       let lightName = uiStr.themeTooltips.morandi;
       if (currentPreset === PRESETS.ABSOLUTELY) {
         lightName = uiStr.themeTooltips.absolutely;
+      } else if (currentPreset === PRESETS.MEADOW) {
+        lightName = uiStr.themeTooltips.meadow;
       } else if (currentPreset === PRESETS.CLAUDE_PUREWHITE) {
         lightName = uiStr.themeTooltips.pureWhite;
       } else if (currentPreset === PRESETS.VINTAGE_DEEP) {
         lightName = uiStr.themeTooltips.vintageDeep;
       }
       const darkName =
-        currentDarkPreset === DARK_PRESETS.CLAUDE_WARM ? uiStr.themeTooltips.warmDark : uiStr.themeTooltips.onyx;
+        currentDarkPreset === DARK_PRESETS.CLAUDE_WARM
+          ? uiStr.themeTooltips.warmDark
+          : currentDarkPreset === DARK_PRESETS.FOREST_NIGHT
+            ? uiStr.themeTooltips.forestNight
+            : uiStr.themeTooltips.onyx;
       return `${uiStr.followSystemLightPrefix}${lightName}${uiStr.followSystemPairSep}${uiStr.followSystemDarkPrefix}${darkName}`;
     }
 
@@ -2734,16 +3112,26 @@
       const currentDarkPreset = document.documentElement.getAttribute('data-ag-dark-preset') || DEFAULT_DARK_PRESET;
       const isNativePreset = currentPreset === PRESETS.NATIVE;
       const isWarmNight = currentDarkPreset === DARK_PRESETS.CLAUDE_WARM;
+      const isForestNight = currentDarkPreset === DARK_PRESETS.FOREST_NIGHT;
       const isDarkNow = isCurrentThemeModeDark();
 
-      // 单一真值源：5 选 1 互斥穷举，从根源上消除双高亮或全灭
+      // 单一真值源：7 选 1 互斥穷举，从根源上消除双高亮或全灭
       let activeSlot = PRESETS.MORANDI;
       if (isNativePreset) {
         activeSlot = PRESETS.NATIVE;
       } else if (isDarkNow) {
-        activeSlot = isWarmNight ? DARK_PRESETS.CLAUDE_WARM : DARK_PRESETS.ONYX;
+        activeSlot = isWarmNight
+          ? DARK_PRESETS.CLAUDE_WARM
+          : isForestNight
+            ? DARK_PRESETS.FOREST_NIGHT
+            : DARK_PRESETS.ONYX;
       } else {
-        activeSlot = currentPreset === PRESETS.ABSOLUTELY ? PRESETS.ABSOLUTELY : PRESETS.MORANDI;
+        activeSlot =
+          currentPreset === PRESETS.ABSOLUTELY
+            ? PRESETS.ABSOLUTELY
+            : currentPreset === PRESETS.MEADOW
+              ? PRESETS.MEADOW
+              : PRESETS.MORANDI;
       }
 
       const uiStr = getSelfUiStrings();
@@ -2759,6 +3147,8 @@
           anyFollowSystem = true;
         }
         const morandiBtn = group.querySelector('button[data-ag-morandi-btn="1"]');
+        const meadowBtn = group.querySelector('button[data-ag-meadow-btn="1"]');
+        const forestNightBtn = group.querySelector('button[data-ag-forest-night-btn="1"]');
         const bookBtn = group.querySelector('button[data-ag-warm-night-btn="1"]');
 
         if (morandiBtn) {
@@ -2769,6 +3159,28 @@
           } else {
             if (morandiBtn.hasAttribute('data-pressed')) morandiBtn.removeAttribute('data-pressed');
             if (morandiBtn.getAttribute('aria-pressed') !== 'false') morandiBtn.setAttribute('aria-pressed', 'false');
+          }
+        }
+
+        if (meadowBtn) {
+          const mdOn = activeSlot === PRESETS.MEADOW;
+          if (mdOn) {
+            if (!meadowBtn.hasAttribute('data-pressed')) meadowBtn.setAttribute('data-pressed', '');
+            if (meadowBtn.getAttribute('aria-pressed') !== 'true') meadowBtn.setAttribute('aria-pressed', 'true');
+          } else {
+            if (meadowBtn.hasAttribute('data-pressed')) meadowBtn.removeAttribute('data-pressed');
+            if (meadowBtn.getAttribute('aria-pressed') !== 'false') meadowBtn.setAttribute('aria-pressed', 'false');
+          }
+        }
+
+        if (forestNightBtn) {
+          const fnOn = activeSlot === DARK_PRESETS.FOREST_NIGHT;
+          if (fnOn) {
+            if (!forestNightBtn.hasAttribute('data-pressed')) forestNightBtn.setAttribute('data-pressed', '');
+            if (forestNightBtn.getAttribute('aria-pressed') !== 'true') forestNightBtn.setAttribute('aria-pressed', 'true');
+          } else {
+            if (forestNightBtn.hasAttribute('data-pressed')) forestNightBtn.removeAttribute('data-pressed');
+            if (forestNightBtn.getAttribute('aria-pressed') !== 'false') forestNightBtn.setAttribute('aria-pressed', 'false');
           }
         }
 
@@ -2808,6 +3220,18 @@
           const wantMoAria = uiStr.themeTooltips.morandi;
           if (morandiBtn.getAttribute('aria-label') !== wantMoAria) {
             morandiBtn.setAttribute('aria-label', wantMoAria);
+          }
+        }
+        if (meadowBtn) {
+          const wantMdAria = uiStr.themeTooltips.meadow;
+          if (meadowBtn.getAttribute('aria-label') !== wantMdAria) {
+            meadowBtn.setAttribute('aria-label', wantMdAria);
+          }
+        }
+        if (forestNightBtn) {
+          const wantFnAria = uiStr.themeTooltips.forestNight;
+          if (forestNightBtn.getAttribute('aria-label') !== wantFnAria) {
+            forestNightBtn.setAttribute('aria-label', wantFnAria);
           }
         }
         if (bookBtn) {
@@ -3022,8 +3446,8 @@
       const isFollowSystem = isThemeBtnPressed(sysBtn);
       const isDarkNow = isCurrentThemeModeDark();
 
-      if (kind === PRESETS.MORANDI) {
-        setRuntimeLightPreset(PRESETS.MORANDI, true);
+      if (kind === PRESETS.MORANDI || kind === PRESETS.MEADOW) {
+        setRuntimeLightPreset(kind, true);
         const liveLightBtn = group.querySelector('button[data-ag-native-theme-slot="light"]');
         const sunPressed = isThemeBtnPressed(liveLightBtn);
         if (liveLightBtn && !sunPressed && !(isFollowSystem && !isDarkNow)) {
@@ -3034,11 +3458,11 @@
             window.__ag_internal_sun_click = false;
           }
         }
-      } else if (kind === DARK_PRESETS.CLAUDE_WARM) {
+      } else if (kind === DARK_PRESETS.CLAUDE_WARM || kind === DARK_PRESETS.FOREST_NIGHT) {
         if (document.documentElement.getAttribute('data-ag-preset') === PRESETS.NATIVE) {
           setRuntimeLightPreset(window.__ag_last_non_native_light || PRESETS.MORANDI, true);
         }
-        setRuntimeDarkPreset(DARK_PRESETS.CLAUDE_WARM, true);
+        setRuntimeDarkPreset(kind, true);
         const liveDarkBtn = group.querySelector('button[data-ag-native-theme-slot="dark"]');
         const moonPressed = isThemeBtnPressed(liveDarkBtn);
         if (liveDarkBtn && !moonPressed && !(isFollowSystem && isDarkNow)) {
@@ -3255,7 +3679,107 @@
         group.appendChild(morandiBtn);
       }
 
-      // 第 4 格：书卷「暖纸深色」按钮
+      // 第 4 格：「草墨石砚（meadow）」浅色独立皮肤按钮（单叶新芽线性图标）
+      let meadowBtn = group.querySelector('button[data-ag-meadow-btn="1"]');
+      if (!meadowBtn) {
+        meadowBtn = document.createElement('button');
+        meadowBtn.type = 'button';
+        meadowBtn.setAttribute('data-ag-meadow-btn', '1');
+        meadowBtn.setAttribute('aria-label', getSelfUiStrings().themeTooltips.meadow);
+        meadowBtn.setAttribute('aria-pressed', 'false');
+        meadowBtn.className = lightBtn.className;
+
+        const mdSpan = document.createElement('span');
+        mdSpan.className = 'shrink-0 flex items-center';
+        const mdSvg = document.createElementNS(svgNS, 'svg');
+        mdSvg.setAttribute('xmlns', svgNS);
+        mdSvg.setAttribute('width', '16');
+        mdSvg.setAttribute('height', '16');
+        mdSvg.setAttribute('viewBox', '0 0 24 24');
+        mdSvg.setAttribute('fill', 'none');
+        mdSvg.setAttribute('aria-hidden', 'true');
+        const leafPath = document.createElementNS(svgNS, 'path');
+        leafPath.setAttribute('d', MEADOW_LEAF_OUTLINE_PATH);
+        leafPath.setAttribute('stroke', 'currentColor');
+        leafPath.setAttribute('stroke-width', '1.9');
+        leafPath.setAttribute('stroke-linecap', 'round');
+        leafPath.setAttribute('stroke-linejoin', 'round');
+        const veinPath = document.createElementNS(svgNS, 'path');
+        veinPath.setAttribute('d', MEADOW_LEAF_VEIN_PATH);
+        veinPath.setAttribute('stroke', 'currentColor');
+        veinPath.setAttribute('stroke-width', '1.9');
+        veinPath.setAttribute('stroke-linecap', 'round');
+        mdSvg.appendChild(leafPath);
+        mdSvg.appendChild(veinPath);
+        mdSpan.appendChild(mdSvg);
+        meadowBtn.appendChild(mdSpan);
+
+        meadowBtn.addEventListener('mouseenter', () => {
+          scheduleThemeBtnTooltip(meadowBtn, getSelfUiStrings().themeTooltips.meadow, false);
+        });
+        meadowBtn.addEventListener('mouseleave', hideThemeBtnTooltip);
+        meadowBtn.addEventListener('focus', () => {
+          scheduleThemeBtnTooltip(meadowBtn, getSelfUiStrings().themeTooltips.meadow, false);
+        });
+        meadowBtn.addEventListener('blur', hideThemeBtnTooltip);
+        meadowBtn.addEventListener('click', (ev) => {
+          window.__ag_handle_custom_theme_btn_click?.(ev, group, PRESETS.MEADOW);
+        });
+
+        group.appendChild(meadowBtn);
+      }
+
+      // 第 5 格：「幽林深色（forest-night）」深色独立皮肤按钮（双层松林线性图标）
+      let forestNightBtn = group.querySelector('button[data-ag-forest-night-btn="1"]');
+      if (!forestNightBtn) {
+        forestNightBtn = document.createElement('button');
+        forestNightBtn.type = 'button';
+        forestNightBtn.setAttribute('data-ag-forest-night-btn', '1');
+        forestNightBtn.setAttribute('aria-label', getSelfUiStrings().themeTooltips.forestNight);
+        forestNightBtn.setAttribute('aria-pressed', 'false');
+        forestNightBtn.className = lightBtn.className;
+
+        const fnSpan = document.createElement('span');
+        fnSpan.className = 'shrink-0 flex items-center';
+        const fnSvg = document.createElementNS(svgNS, 'svg');
+        fnSvg.setAttribute('xmlns', svgNS);
+        fnSvg.setAttribute('width', '16');
+        fnSvg.setAttribute('height', '16');
+        fnSvg.setAttribute('viewBox', '0 0 24 24');
+        fnSvg.setAttribute('fill', 'none');
+        fnSvg.setAttribute('aria-hidden', 'true');
+        const crownPath = document.createElementNS(svgNS, 'path');
+        crownPath.setAttribute('d', FOREST_PINE_CROWN_PATH);
+        crownPath.setAttribute('stroke', 'currentColor');
+        crownPath.setAttribute('stroke-width', '1.85');
+        crownPath.setAttribute('stroke-linecap', 'round');
+        crownPath.setAttribute('stroke-linejoin', 'round');
+        const trunkPath = document.createElementNS(svgNS, 'path');
+        trunkPath.setAttribute('d', FOREST_PINE_TRUNK_PATH);
+        trunkPath.setAttribute('stroke', 'currentColor');
+        trunkPath.setAttribute('stroke-width', '1.85');
+        trunkPath.setAttribute('stroke-linecap', 'round');
+        fnSvg.appendChild(crownPath);
+        fnSvg.appendChild(trunkPath);
+        fnSpan.appendChild(fnSvg);
+        forestNightBtn.appendChild(fnSpan);
+
+        forestNightBtn.addEventListener('mouseenter', () => {
+          scheduleThemeBtnTooltip(forestNightBtn, getSelfUiStrings().themeTooltips.forestNight, false);
+        });
+        forestNightBtn.addEventListener('mouseleave', hideThemeBtnTooltip);
+        forestNightBtn.addEventListener('focus', () => {
+          scheduleThemeBtnTooltip(forestNightBtn, getSelfUiStrings().themeTooltips.forestNight, false);
+        });
+        forestNightBtn.addEventListener('blur', hideThemeBtnTooltip);
+        forestNightBtn.addEventListener('click', (ev) => {
+          window.__ag_handle_custom_theme_btn_click?.(ev, group, DARK_PRESETS.FOREST_NIGHT);
+        });
+
+        group.appendChild(forestNightBtn);
+      }
+
+      // 第 6 格：书卷「暖纸深色」按钮
       let bookBtn = group.querySelector('button[data-ag-warm-night-btn="1"]');
       if (!bookBtn) {
         bookBtn = document.createElement('button');
@@ -3496,7 +4020,7 @@
 
     function syncSettingsAppearanceUpdateDot() {
       if (IS_SWARM_PLUGIN_FRAME) return;
-      const modal = document.querySelector('.settings-modal-container');
+      const modal = document.querySelector(SETTINGS_OPEN_MODAL_SEL);
       if (!modal) return;
       const showDot = Boolean(
         MODULES.updateCheck !== false &&
@@ -3597,8 +4121,16 @@
       drawer.innerHTML = '';
       drawer.hidden = !(hasActiveUpdate && hasChangelog && updateChangelogOpen);
 
-      const curVer = st.currentVersion || '6.0.7';
+      const curVer = st.currentVersion || '6.1.4';
       const latVer = st.latestVersion || curVer;
+      const isCurPrerelease = /-(?:rc|beta|alpha)(?:[0-9A-Za-z.-]*)/i.test(curVer);
+      const appendPrereleasePill = (container) => {
+        if (!isCurPrerelease) return;
+        const prePill = document.createElement('span');
+        prePill.className = 'ag-patch-ver-badge is-prerelease';
+        prePill.textContent = uiStr.updatePrereleaseBadge || 'RC';
+        container.appendChild(prePill);
+      };
       const checkedTime = formatUpdateCheckedTime(st.checkedAt);
       const sizeText = formatUpdateBundleBytes(st.bundleBytes);
 
@@ -3617,6 +4149,7 @@
         badge.textContent = `v${curVer} → v${latVer}`;
         titleWrap.appendChild(lbl);
         titleWrap.appendChild(badge);
+        appendPrereleasePill(titleWrap);
         head.appendChild(titleWrap);
 
         const dismissBtn = document.createElement('button');
@@ -3772,6 +4305,7 @@
         }
         titleWrap.appendChild(lbl);
         titleWrap.appendChild(badge);
+        appendPrereleasePill(titleWrap);
         leftCol.appendChild(titleWrap);
 
         const desc = document.createElement('div');
@@ -3792,6 +4326,13 @@
           desc.textContent = checkedTime ? `${uiStr.updateCheckedPrefix}${checkedTime}` : uiStr.updateNotChecked;
         }
         leftCol.appendChild(desc);
+
+        if (st.upgradeError) {
+          const errLine = document.createElement('div');
+          errLine.className = 'ag-patch-update-error';
+          errLine.textContent = `${uiStr.updateErrorPrefix}${st.upgradeError}`;
+          leftCol.appendChild(errLine);
+        }
 
         const rightCol = document.createElement('div');
         rightCol.className = 'ag-patch-update-right shrink-0 flex items-center gap-1.5';
@@ -3924,18 +4465,41 @@
         }
       };
       window.__ag_appearance_toggle_observer = new MutationObserver((mutations) => {
+        let shouldScan = false;
+        let sawRemoved = false;
         for (let i = 0; i < mutations.length; i++) {
           const m = mutations[i];
-          if (m.type !== 'childList' || m.addedNodes.length === 0) continue;
+          if (m.type !== 'childList') continue;
           const targetEl = m.target && m.target.nodeType === 1 ? m.target : null;
           if (targetEl && targetEl.closest && targetEl.closest(APPEARANCE_SKIP_SELECTOR)) continue;
-          for (let j = 0; j < m.addedNodes.length; j++) {
-            const n = m.addedNodes[j];
-            if (!n || n.nodeType !== 1) continue;
-            if (n.matches && n.matches(APPEARANCE_SKIP_SELECTOR)) continue;
-            scheduleAppearanceGroupScan();
-            return;
+          if (!shouldScan && m.addedNodes.length > 0) {
+            for (let j = 0; j < m.addedNodes.length; j++) {
+              const n = m.addedNodes[j];
+              if (!n || n.nodeType !== 1) continue;
+              if (n.matches && n.matches(APPEARANCE_SKIP_SELECTOR)) continue;
+              shouldScan = true;
+              break;
+            }
           }
+          if (!sawRemoved && m.removedNodes.length > 0) {
+            for (let k = 0; k < m.removedNodes.length; k++) {
+              const rn = m.removedNodes[k];
+              if (rn && rn.nodeType === 1) {
+                sawRemoved = true;
+                break;
+              }
+            }
+          }
+        }
+        if (typeof window.__ag_set_settings_style_active === 'function') {
+          if (shouldScan && document.querySelector(SETTINGS_SURFACE_SEL)) {
+            window.__ag_set_settings_style_active(true);
+          } else if (sawRemoved && !document.querySelector(SETTINGS_SURFACE_SEL)) {
+            window.__ag_set_settings_style_active(false);
+          }
+        }
+        if (shouldScan) {
+          scheduleAppearanceGroupScan();
         }
       });
       if (document.body) {
@@ -3981,6 +4545,7 @@
   const activeMetricsRafs = new Set();
   const metricsRouteTimers = new Set();
   const pendingPillLayoutBoxes = new Set();
+  const deferredAnimBoxes = new Set();
   let pillLayoutRafId = 0;
   let routeCheckRafId = 0;
 
@@ -3998,6 +4563,10 @@
 
   function scheduleDeferredPillLayout(box) {
     if (!box || IS_SWARM_PLUGIN_FRAME || !MODULES.metrics) return;
+    if (MODULES.perfShield !== false && window.__ag_is_pane_animating === true) {
+      deferredAnimBoxes.add(box);
+      return;
+    }
     pendingPillLayoutBoxes.add(box);
     if (pillLayoutRafId) return;
     pillLayoutRafId = scheduleTrackedHandle(activeMetricsRafs, requestAnimationFrame, () => {
@@ -4013,6 +4582,25 @@
       }
     });
   }
+
+  let deferredRouteMountAfterAnim = false;
+  window.__ag_flush_deferred_pill_after_pane_anim = () => {
+    const needRouteMount = deferredRouteMountAfterAnim;
+    deferredRouteMountAfterAnim = false;
+    if (deferredAnimBoxes.size > 0) {
+      const queued = Array.from(deferredAnimBoxes);
+      deferredAnimBoxes.clear();
+      for (let i = 0; i < queued.length; i++) {
+        const b = queued[i];
+        if (b && b.isConnected) {
+          scheduleDeferredPillLayout(b);
+        }
+      }
+    }
+    if (needRouteMount && typeof window.__ag_check_route_fn === 'function') {
+      window.__ag_check_route_fn();
+    }
+  };
 
   if (!window.__ag_metrics_by_id || window.__ag_metrics_cache_ver !== PATCH_VERSION) {
     window.__ag_metrics_by_id = Object.create(null);
@@ -4044,6 +4632,7 @@
     metricsDomCheckRafId = 0;
     metricsDomObserverStarted = false;
     pendingPillLayoutBoxes.clear();
+    deferredAnimBoxes.clear();
     for (const tid of metricsRouteTimers) {
       try {
         clearTimeout(tid);
@@ -4053,6 +4642,9 @@
     window.__ag_metrics_focusin_fn = null;
     window.__ag_metrics_click_fn = null;
     window.__ag_trigger_route_check_fn = null;
+    window.__ag_flush_deferred_pill_after_pane_anim = null;
+    window.__ag_sync_page_type_immediate_fn = null;
+    window.__ag_sync_visibility_fn = null;
   });
 
   function isPillNode(el) {
@@ -4365,12 +4957,16 @@
     return box.querySelector('[data-ag-metrics-pill="1"], .ag-live-metrics-pill, #ag-live-metrics-pill');
   }
 
-  function measureNaturalLeftWidth(leftGroup) {
+  function measureNaturalLeftWidth(leftGroup, cachedBorderW) {
     let w = 0;
     for (let i = 0; i < leftGroup.children.length; i++) {
       const ch = leftGroup.children[i];
       if (isPillNode(ch)) continue;
-      const cw = Math.max(ch.offsetWidth || 0, ch.scrollWidth || 0);
+      let cw = cachedBorderW ? cachedBorderW.get(ch) : undefined;
+      if (typeof cw !== 'number' || cw <= 0) {
+        cw = Math.max(ch.offsetWidth || 0, ch.scrollWidth || 0);
+        if (cachedBorderW && cw > 0) cachedBorderW.set(ch, cw);
+      }
       if (cw > 0) w += cw;
     }
     return w;
@@ -4378,9 +4974,16 @@
 
   function computeNeededPillWidth(pill) {
     if (!pill || pill.style.display === 'none') return 0;
+    if (typeof pill.__ag_cached_needed_w === 'number' && pill.__ag_cached_needed_w > 0) {
+      return pill.__ag_cached_needed_w;
+    }
     const textEl = getPillTextEl(pill);
     const textScrollW = textEl ? textEl.scrollWidth || 0 : 0;
-    return textScrollW > 0 ? Math.ceil(textScrollW + 12) : 0;
+    const needed = textScrollW > 0 ? Math.ceil(textScrollW + 12) : 0;
+    if (needed > 0) {
+      pill.__ag_cached_needed_w = needed;
+    }
+    return needed;
   }
 
   function syncMetricsResizeObserver(box, bottomRow, leftGroup, rightGroup) {
@@ -4402,12 +5005,33 @@
       state = {
         ver: PATCH_VERSION,
         observed: new WeakSet(),
+        cachedBorderW: new WeakMap(),
+        cachedContentW: new WeakMap(),
         rafId: 0,
         lastSig: '',
         lastRowW: 0,
         ro: null
       };
-      const ro = new ResizeObserver(() => {
+      const ro = new ResizeObserver((entries) => {
+        if (entries && entries.length) {
+          for (let i = 0; i < entries.length; i++) {
+            const ent = entries[i];
+            if (!ent || !ent.target) continue;
+            const cw = ent.contentRect ? Math.round(ent.contentRect.width) : 0;
+            if (cw > 0) state.cachedContentW.set(ent.target, cw);
+            let bw = 0;
+            if (ent.borderBoxSize && ent.borderBoxSize[0] && typeof ent.borderBoxSize[0].inlineSize === 'number') {
+              bw = Math.round(ent.borderBoxSize[0].inlineSize);
+            } else if (cw > 0) {
+              bw = cw;
+            }
+            if (bw > 0) state.cachedBorderW.set(ent.target, bw);
+          }
+        }
+        if (MODULES.perfShield !== false && window.__ag_is_pane_animating === true) {
+          deferredAnimBoxes.add(box);
+          return;
+        }
         if (state.rafId) return;
         state.rafId = scheduleTrackedHandle(activeMetricsRafs, requestAnimationFrame, () => {
           state.rafId = 0;
@@ -4418,13 +5042,20 @@
             activeMetricsObservers.delete(ro);
             return;
           }
+          if (MODULES.perfShield !== false && window.__ag_is_pane_animating === true) {
+            deferredAnimBoxes.add(box);
+            return;
+          }
           const curLeft = bottomRow.children[0];
           if (!curLeft) return;
           const curRight = bottomRow.children[1] || null;
-          const rw = bottomRow.clientWidth || 0;
+          const rw = state.cachedBorderW.get(bottomRow) || bottomRow.offsetWidth || 0;
           if (rw <= 0) return;
-          const lw = measureNaturalLeftWidth(curLeft);
-          const rgw = curRight ? curRight.offsetWidth || 0 : 0;
+          const lw = measureNaturalLeftWidth(curLeft, state.cachedBorderW);
+          let rgw = 0;
+          if (curRight) {
+            rgw = state.cachedBorderW.get(curRight) || curRight.offsetWidth || 0;
+          }
           const curPill = findPillInBox(box);
           const nw = computeNeededPillWidth(curPill);
           const sig = rw + ':' + lw + ':' + rgw + ':' + nw;
@@ -4567,20 +5198,35 @@
 
     const rowState = syncMetricsResizeObserver(box, bottomRow, leftGroup, rightGroup);
 
-    const rowW = bottomRow.clientWidth || 0;
+    const isMountedHere =
+      pill.parentElement === leftGroup || (bottomRow.parentElement && pill.parentElement === bottomRow.parentElement);
+    if (!forceLayout && !resetHysteresis && !isNewPill && isMountedHere && rowState && rowState.lastSig) {
+      return pill;
+    }
+    if (
+      MODULES.perfShield !== false &&
+      !isNewPill &&
+      isMountedHere &&
+      window.__ag_is_pane_animating === true
+    ) {
+      deferredAnimBoxes.add(box);
+      return pill;
+    }
+
+    const rowW = (rowState && rowState.cachedBorderW.get(bottomRow)) || bottomRow.offsetWidth || 0;
     if (rowW <= 0) {
-      if (pill.parentElement !== leftGroup && !(bottomRow.parentElement && pill.parentElement === bottomRow.parentElement)) {
+      if (!isMountedHere) {
         leftGroup.appendChild(pill);
       }
       return pill;
     }
-    const leftW = measureNaturalLeftWidth(leftGroup);
-    const rightW = rightGroup ? rightGroup.offsetWidth || 0 : 0;
+    const leftW = measureNaturalLeftWidth(leftGroup, rowState ? rowState.cachedBorderW : null);
+    const rightW = rightGroup
+      ? (rowState && rowState.cachedBorderW.get(rightGroup)) || rightGroup.offsetWidth || 0
+      : 0;
     const neededPillW = computeNeededPillWidth(pill);
     const curLayoutSig = rowW + ':' + leftW + ':' + rightW + ':' + neededPillW;
 
-    const isMountedHere =
-      pill.parentElement === leftGroup || (bottomRow.parentElement && pill.parentElement === bottomRow.parentElement);
     if (!forceLayout && !isNewPill && isMountedHere && rowState && rowState.lastSig === curLayoutSig) {
       return pill;
     }
@@ -4725,10 +5371,12 @@
     const textChanged = !!(textEl && textEl.innerHTML !== nextHtml);
     if (textEl && textChanged) {
       textEl.innerHTML = nextHtml;
+      pill.__ag_cached_needed_w = 0;
     }
     const wasHidden = pill.style.display !== 'inline-flex';
     if (wasHidden) {
       pill.style.display = 'inline-flex';
+      pill.__ag_cached_needed_w = 0;
     }
     if (wasHidden || textChanged) {
       scheduleDeferredPillLayout(box);
@@ -4742,6 +5390,7 @@
     if (!payload || !payload.hasData) {
       pill.removeAttribute('data-ag-rendered-cid');
       pill.removeAttribute('data-ag-pending');
+      pill.__ag_cached_needed_w = 0;
       if (textEl && textEl.innerHTML !== '') {
         textEl.innerHTML = '';
       }
@@ -4781,10 +5430,12 @@
     const textChanged = !!(textEl && textEl.innerHTML !== nextHtml);
     if (textEl && textChanged) {
       textEl.innerHTML = nextHtml;
+      pill.__ag_cached_needed_w = 0;
     }
     const wasHidden = pill.style.display !== 'inline-flex';
     if (wasHidden) {
       pill.style.display = 'inline-flex';
+      pill.__ag_cached_needed_w = 0;
     }
     if (wasHidden || textChanged) {
       scheduleDeferredPillLayout(box);
@@ -4905,15 +5556,23 @@
     }
   }
 
+  if (!IS_SWARM_PLUGIN_FRAME && document.documentElement) {
+    document.documentElement.removeAttribute('data-ag-page-type');
+  }
+
   function checkRouteAndMountMetrics() {
     try {
       if (IS_SWARM_PLUGIN_FRAME) {
         if (document.documentElement.getAttribute('data-ag-page-type') !== 'plugin') {
           document.documentElement.setAttribute('data-ag-page-type', 'plugin');
         }
-        return;
+        return true;
       }
-      if (document.hidden) return;
+      if (document.hidden) return false;
+      if (window.__ag_is_pane_animating) {
+        deferredRouteMountAfterAnim = true;
+        return false;
+      }
       const boxes = getAllInputBoxes();
       const totalBoxes = boxes.length;
       const paneCids = [];
@@ -4931,21 +5590,13 @@
       const pathname = window.location.pathname;
       const isChatRoute = pathname.startsWith('/c/');
       const primaryCid = extractFocusedOrPrimaryCascadeId() || activeIds[0] || '';
-      const isHome =
-        pathname === '/' ||
-        (!isChatRoute && !primaryCid && activeIds.length === 0) ||
-        (!isChatRoute && !!document.querySelector(SELECTORS.homeGreeting));
-      const pageType = isHome ? 'home' : 'chat';
-      if (document.documentElement.getAttribute('data-ag-page-type') !== pageType) {
-        document.documentElement.setAttribute('data-ag-page-type', pageType);
-      }
 
       if (!MODULES.metrics) {
         document.querySelectorAll('#ag-live-metrics-pill, .ag-live-metrics-pill, [data-ag-metrics-pill]').forEach((el) => {
           if (el.style.display !== 'none') el.style.display = 'none';
         });
         hideMetricsTooltipIfOwner(null);
-        return;
+        return true;
       }
 
       for (let i = 0; i < boxes.length; i++) {
@@ -4981,8 +5632,51 @@
     } catch (e) {}
   }
 
+  function syncPageTypeAttrImmediate() {
+    if (IS_SWARM_PLUGIN_FRAME && document.documentElement) {
+      if (document.documentElement.getAttribute('data-ag-page-type') !== 'plugin') {
+        document.documentElement.setAttribute('data-ag-page-type', 'plugin');
+      }
+    }
+  }
+
+  function syncWindowHiddenAttr() {
+    if (IS_SWARM_PLUGIN_FRAME || !document.documentElement) return;
+    if (MODULES.perfShield !== false && document.hidden) {
+      if (!document.documentElement.hasAttribute('data-ag-window-hidden')) {
+        document.documentElement.setAttribute('data-ag-window-hidden', '1');
+      }
+    } else if (document.documentElement.hasAttribute('data-ag-window-hidden')) {
+      document.documentElement.removeAttribute('data-ag-window-hidden');
+    }
+  }
+
+  window.__ag_sync_page_type_immediate_fn = syncPageTypeAttrImmediate;
+  window.__ag_sync_visibility_fn = syncWindowHiddenAttr;
+  syncWindowHiddenAttr();
+
+  if (!IS_SWARM_PLUGIN_FRAME && typeof document.addEventListener === 'function') {
+    const onPerfVisChange = () => {
+      syncWindowHiddenAttr();
+    };
+    document.addEventListener('visibilitychange', onPerfVisChange);
+    window.__ag_cleanup_fns.push(() => {
+      document.removeEventListener('visibilitychange', onPerfVisChange);
+      if (document.documentElement) {
+        document.documentElement.removeAttribute('data-ag-window-hidden');
+      }
+    });
+  }
+
   function scheduleRouteCheck() {
     if (IS_SWARM_PLUGIN_FRAME) return;
+    if (metricsDomCheckRafId) {
+      try {
+        cancelAnimationFrame(metricsDomCheckRafId);
+      } catch (e) {}
+      activeMetricsRafs.delete(metricsDomCheckRafId);
+      metricsDomCheckRafId = 0;
+    }
     if (routeCheckRafId) {
       try {
         cancelAnimationFrame(routeCheckRafId);
@@ -4998,18 +5692,27 @@
       }
       metricsRouteTimers.clear();
     }
-    const runCheck = () => {
+    const runCheck = (isLateFallback = false) => {
+      if (
+        isLateFallback &&
+        Array.isArray(window.__ag_watched_cascade_ids) &&
+        window.__ag_watched_cascade_ids.length > 0 &&
+        document.getElementById('ag-live-metrics-pill')
+      ) {
+        return;
+      }
       if (typeof window.__ag_check_route_fn === 'function') window.__ag_check_route_fn();
     };
     routeCheckRafId = scheduleTrackedHandle(activeMetricsRafs, requestAnimationFrame, () => {
       routeCheckRafId = 0;
-      scheduleTrackedHandle(metricsRouteTimers, (cb) => setTimeout(cb, 0), runCheck);
+      scheduleTrackedHandle(metricsRouteTimers, (cb) => setTimeout(cb, 0), () => runCheck(false));
     });
-    for (const delay of [120, 400]) {
-      scheduleTrackedHandle(metricsRouteTimers, (cb) => setTimeout(cb, delay), runCheck);
-    }
+    scheduleTrackedHandle(metricsRouteTimers, (cb) => setTimeout(cb, 140), () => runCheck(false));
+    scheduleTrackedHandle(metricsRouteTimers, (cb) => setTimeout(cb, 400), () => runCheck(true));
   }
 
+  let lastFocusedPaneRef = null;
+  let lastFocusedKey = '';
   window.__ag_trigger_route_check_fn = scheduleRouteCheck;
   window.__ag_metrics_focusin_fn = (e) => {
     const t = e && e.target;
@@ -5018,7 +5721,31 @@
     const baseSel =
       '[data-pane-id], [data-testid="conversation-view"], [data-testid="side-question-tab-content"], [data-media-drop-scope="subpane"], [data-side-panel-strip]';
     const matchSel = rawId ? `${baseSel}, [id="${rawId}"]` : baseSel;
-    if (t.closest(matchSel)) {
+    const matched = t.closest(matchSel);
+    if (matched) {
+      const paneScope =
+        t.closest('[data-pane-id], [data-testid="side-question-tab-content"], [data-media-drop-scope="subpane"], [data-testid="conversation-view"]') ||
+        matched;
+      const fallbackCid =
+        (paneScope.getAttribute && paneScope.getAttribute('data-quotable-fallback-cascade-id')) ||
+        (paneScope.closest &&
+          paneScope
+            .closest('[data-quotable-fallback-cascade-id]')
+            ?.getAttribute('data-quotable-fallback-cascade-id')) ||
+        '';
+      const activeTabEl = document.querySelector('[data-side-panel-strip] [data-tab-id][data-active="true"], [data-side-panel-strip] [data-tab-id][aria-selected="true"]');
+      const activeTabId = activeTabEl ? activeTabEl.getAttribute('data-tab-id') || '' : '';
+      const curKey = `${window.location.pathname || ''}|${fallbackCid}|${activeTabId}`;
+      const prevPane = lastFocusedPaneRef && typeof lastFocusedPaneRef.deref === 'function' ? lastFocusedPaneRef.deref() : null;
+      if (
+        prevPane === paneScope &&
+        curKey === lastFocusedKey &&
+        document.getElementById('ag-live-metrics-pill')
+      ) {
+        return;
+      }
+      lastFocusedPaneRef = typeof WeakRef === 'function' ? new WeakRef(paneScope) : null;
+      lastFocusedKey = curKey;
       scheduleRouteCheck();
     }
   };
@@ -5779,8 +6506,22 @@
       return '更新于 ' + datePart.trim() + ' ' + timePart.trim();
     }
 
+    const FAST_EXCL_TAGS = new Set([
+      'CODE',
+      'PRE',
+      'KBD',
+      'SAMP',
+      'TEXTAREA',
+      'INPUT',
+      'STYLE',
+      'SCRIPT',
+      'NOSCRIPT',
+      'SVG'
+    ]);
+
     function isExcludedElement(el, batchSafeSet) {
       if (!el || el.nodeType !== 1) return true;
+      if (FAST_EXCL_TAGS.has(el.tagName)) return true;
       if (immutableTextExclCache.get(el) === true) return true;
       if (batchSafeSet && batchSafeSet.has(el)) return false;
       if (el.closest(TEXT_IMMUTABLE_EXCLUDE_SELECTOR)) {
@@ -7995,6 +8736,134 @@
         });
       }
 
+      const taPricingMemo = new Map();
+      const taUserPricingEntries = (() => {
+        const raw = boot.tokenPricing;
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return [];
+        const out = [];
+        for (const [k, v] of Object.entries(raw)) {
+          const keyNorm = String(k || '').trim().toLowerCase();
+          if (!keyNorm || !v) continue;
+          const inR = Number(Array.isArray(v) ? v[0] : v.in ?? v.input);
+          const cacheR = Number(Array.isArray(v) ? v[1] : v.cache ?? v.cacheRead);
+          const outR = Number(Array.isArray(v) ? v[2] : v.out ?? v.output);
+          if (Number.isFinite(inR) && Number.isFinite(outR)) {
+            out.push({
+              keyNorm,
+              rate: {
+                in: Math.max(0, inR),
+                cache: Number.isFinite(cacheR) ? Math.max(0, cacheR) : Math.max(0, inR * 0.1),
+                out: Math.max(0, outR),
+                approx: Boolean(v.approx),
+                custom: true
+              }
+            });
+          }
+        }
+        return out;
+      })();
+
+      function taResolveModelPricing(modelName, poolName) {
+        const mRaw = String(modelName || '').trim();
+        const pRaw = String(poolName || '').trim();
+        const memoKey = `${mRaw}\t${pRaw}`;
+        const hit = taPricingMemo.get(memoKey);
+        if (hit) return hit;
+
+        const s = mRaw.toLowerCase();
+        for (const entry of taUserPricingEntries) {
+          if (s === entry.keyNorm || s.includes(entry.keyNorm)) {
+            taPricingMemo.set(memoKey, entry.rate);
+            return entry.rate;
+          }
+        }
+
+        let rate;
+        if (s.includes('opus 5') || s.includes('opus-5')) {
+          rate = { in: 4.0, cache: 0.2, out: 20.0, approx: false };
+        } else if (s.includes('opus')) {
+          rate = { in: 5.0, cache: 0.5, out: 25.0, approx: false };
+        } else if (s.includes('sonnet 5') || s.includes('sonnet-5')) {
+          rate = { in: 2.0, cache: 0.1, out: 10.0, approx: false };
+        } else if (s.includes('sonnet')) {
+          rate = { in: 3.0, cache: 0.3, out: 15.0, approx: false };
+        } else if (s.includes('haiku 5') || s.includes('haiku-5')) {
+          rate = { in: 0.1, cache: 0.01, out: 0.5, approx: false };
+        } else if (s.includes('haiku')) {
+          rate = { in: 1.0, cache: 0.1, out: 5.0, approx: false };
+        } else if (s.includes('gpt-oss 120b') || s.includes('gpt-oss-120b')) {
+          rate = { in: 0.15, cache: 0.04, out: 0.6, approx: false };
+        } else if (s.includes('gpt-oss 20b') || s.includes('gpt-oss-20b') || s.includes('gpt-oss')) {
+          rate = { in: 0.075, cache: 0.02, out: 0.3, approx: false };
+        } else if (s.includes('hydrogen')) {
+          rate = { in: 0.75, cache: 0.075, out: 3.75, approx: true };
+        } else if (s.includes('3.8 flash') || s.includes('3.8-flash')) {
+          rate = { in: 0.75, cache: 0.075, out: 3.75, approx: false };
+        } else if (s.includes('3.7 flash') || s.includes('3.7-flash') || s.includes('3.6 flash')) {
+          rate = { in: 0.75, cache: 0.075, out: 3.75, approx: true };
+        } else if (s.includes('flash lite') || s.includes('flash-lite')) {
+          rate = { in: 0.3, cache: 0.03, out: 2.5, approx: false };
+        } else if (s.includes('flash')) {
+          rate = { in: 0.3, cache: 0.03, out: 2.5, approx: false };
+        } else if (s.includes('2.5 pro') || s.includes('2.5-pro')) {
+          rate = { in: 1.25, cache: 0.125, out: 10.0, approx: false };
+        } else if (s.includes('3 pro') || s.includes('3.1 pro') || s.includes('3-pro') || s.includes('3.1-pro')) {
+          rate = { in: 2.0, cache: 0.2, out: 12.0, approx: false };
+        } else if (
+          s.includes('carbon') ||
+          s.includes('neon') ||
+          s.includes('argon') ||
+          s.includes('orchestrator') ||
+          s.includes('gemini 4')
+        ) {
+          rate = { in: 2.0, cache: 0.2, out: 12.0, approx: true };
+        } else if (pRaw === 'Claude') {
+          rate = { in: 2.0, cache: 0.1, out: 10.0, approx: true };
+        } else {
+          rate = { in: 2.0, cache: 0.2, out: 12.0, approx: true };
+        }
+        taPricingMemo.set(memoKey, rate);
+        return rate;
+      }
+
+      function taEstimateFactCost(f) {
+        if (f && f._cost) return f._cost;
+        const rate = taResolveModelPricing(f?.model, f?.pool);
+        const inCostUsd = ((f?.inTok || 0) / 1e6) * rate.in;
+        const cacheCostUsd = ((f?.cacheRead || 0) / 1e6) * rate.cache;
+        const outCostUsd = ((f?.outTok || 0) / 1e6) * rate.out;
+        const costObj = {
+          inCostUsd,
+          cacheCostUsd,
+          outCostUsd,
+          costUsd: inCostUsd + cacheCostUsd + outCostUsd,
+          approx: Boolean(rate.approx)
+        };
+        if (f && typeof f === 'object') f._cost = costObj;
+        return costObj;
+      }
+
+      function taFormatUsd(usd, { mode = 'cell' } = {}) {
+        if (typeof usd !== 'number' || !Number.isFinite(usd) || usd <= 0) {
+          return mode === 'cell' ? '$0' : '$0.00';
+        }
+        if (usd < 0.01) return '<$0.01';
+        if (mode === 'exact') {
+          return `$${usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+        if (mode === 'pill') {
+          if (usd >= 10000) return `$${(usd / 1000).toFixed(1)}k`;
+          if (usd >= 1000) return `$${Math.round(usd).toLocaleString('en-US')}`;
+          if (usd >= 100) return `$${Math.round(usd)}`;
+          if (usd >= 10) return `$${usd.toFixed(1)}`;
+          return `$${usd.toFixed(2)}`;
+        }
+        if (usd >= 1000) return `$${(usd / 1000).toFixed(usd >= 10000 ? 1 : 2).replace(/\.0+$/, '')}k`;
+        if (usd >= 100) return `$${Math.round(usd)}`;
+        if (usd >= 10) return `$${usd.toFixed(1)}`;
+        return `$${usd.toFixed(2)}`;
+      }
+
       function taMakeEmptyTotals() {
         return {
           calls: 0,
@@ -8005,7 +8874,12 @@
           respTok: 0,
           total: 0,
           weighted: 0,
-          billable: 0
+          billable: 0,
+          inCostUsd: 0,
+          cacheCostUsd: 0,
+          outCostUsd: 0,
+          costUsd: 0,
+          hasApproxCost: false
         };
       }
 
@@ -8019,6 +8893,12 @@
         acc.total += f.total || 0;
         acc.weighted += f.weighted || 0;
         acc.billable += f.billable || 0;
+        const c = f.costUsd !== undefined ? f : taEstimateFactCost(f);
+        acc.inCostUsd += c.inCostUsd || 0;
+        acc.cacheCostUsd += c.cacheCostUsd || 0;
+        acc.outCostUsd += c.outCostUsd || 0;
+        acc.costUsd += c.costUsd || 0;
+        if (c.approx || c.hasApproxCost) acc.hasApproxCost = true;
       }
 
       function taBuildHeatmapGrid(dailyMap, { weeks = 26, nowSec, metric = 'weighted', rangeDays = 30, selectedDate = null, rangeBounds = undefined } = {}) {
@@ -8054,6 +8934,7 @@
             total: rec?.total || 0,
             weighted: rec?.weighted || 0,
             billable: rec?.billable || 0,
+            costUsd: rec?.costUsd || 0,
             topProject: rec?.topProject || '',
             inRange: taIsDateInRange(date, rangeDays, effectiveSec, bounds),
             selected: selectedDate === date,
@@ -8546,13 +9427,51 @@
         }
       }
 
+      function isModalContainerClosed(container) {
+        if (!container || !container.isConnected) return true;
+        if (
+          container.hasAttribute('data-closed') ||
+          container.hasAttribute('data-ending-style') ||
+          container.hasAttribute('inert') ||
+          container.hasAttribute('hidden') ||
+          container.getAttribute('aria-hidden') === 'true' ||
+          container.classList.contains('animate-modalScaleOut')
+        ) {
+          return true;
+        }
+        const backdrop = container.closest('.settings-modal-backdrop');
+        if (
+          backdrop &&
+          (backdrop.hasAttribute('data-closed') ||
+            backdrop.hasAttribute('data-ending-style') ||
+            backdrop.hasAttribute('inert') ||
+            backdrop.hasAttribute('hidden') ||
+            backdrop.getAttribute('aria-hidden') === 'true' ||
+            backdrop.classList.contains('animate-modalFadeOut'))
+        ) {
+          return true;
+        }
+        return false;
+      }
+
+      function findMobileSettingsDrawer(el) {
+        const drawer = el?.closest?.('.surface-opaque.absolute.bg-sidebar');
+        return drawer && drawer.querySelector('[data-testid="settings-sidebar"]') ? drawer : null;
+      }
+
+      function closeMobileSettingsDrawerDeferred(drawer) {
+        if (!drawer) return;
+        queueMicrotask(() => {
+          if (drawer.isConnected) {
+            drawer.firstElementChild?.querySelector('button')?.click();
+          }
+        });
+      }
+
       function findActiveSettingsModal() {
         const containers = document.querySelectorAll('.settings-modal-container');
         for (const container of containers) {
-          const backdrop = container.closest('.settings-modal-backdrop');
-          if (backdrop && backdrop.getAttribute('aria-hidden') === 'true') continue;
-          if (backdrop && backdrop.classList.contains('animate-modalFadeOut')) continue;
-          if (container.classList.contains('animate-modalScaleOut')) continue;
+          if (isModalContainerClosed(container)) continue;
           const r = container.getBoundingClientRect();
           if (r.width > 200 && r.height > 200) return container;
         }
@@ -8592,23 +9511,89 @@
         return tip;
       }
 
+      const CURSOR_TIP_ID = 'ag-ta-cursor-tip';
+      let cursorTipVisible = false;
+      let activeCursorAnchor = null;
+      let cursorTipW = 240;
+      let cursorTipH = 90;
+      let lastCursorX = 0;
+      let lastCursorY = 0;
+
+      function ensureCursorTip() {
+        let tip = document.getElementById(CURSOR_TIP_ID);
+        if (!tip && document.body) {
+          tip = document.createElement('div');
+          tip.id = CURSOR_TIP_ID;
+          tip.setAttribute('data-ag-token-ui', '1');
+          document.body.appendChild(tip);
+        }
+        return tip;
+      }
+
+      function placeCursorTip(cx, cy) {
+        if (Number.isFinite(cx) && Number.isFinite(cy)) {
+          lastCursorX = cx;
+          lastCursorY = cy;
+        }
+        const tip = document.getElementById(CURSOR_TIP_ID);
+        if (!tip || !cursorTipVisible) return;
+        const pad = 8;
+        let x = lastCursorX + 14;
+        let y = lastCursorY + 16;
+        if (x + cursorTipW + pad > window.innerWidth) {
+          x = Math.max(pad, lastCursorX - cursorTipW - 10);
+        }
+        if (y + cursorTipH + pad > window.innerHeight) {
+          y = Math.max(pad, lastCursorY - cursorTipH - 10);
+        }
+        tip.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+      }
+
+      function hideCursorTip() {
+        if (!cursorTipVisible && !activeCursorAnchor) return;
+        cursorTipVisible = false;
+        activeCursorAnchor = null;
+        const tip = document.getElementById(CURSOR_TIP_ID);
+        if (tip && tip.style.display !== 'none') {
+          tip.style.display = 'none';
+        }
+        if (!hmTooltipVisible) unbindHmGlobalListeners();
+      }
+
       function onGlobalDismiss() {
         if (hmTooltipVisible) hideHmTooltip();
+        if (cursorTipVisible) hideCursorTip();
       }
       function onGlobalPointerMove(ev) {
-        if (!hmTooltipVisible) return;
-        if (!tabActive || !activeHmCell || !activeHmCell.isConnected) {
-          hideHmTooltip();
-          return;
+        if (Number.isFinite(ev.clientX) && Number.isFinite(ev.clientY)) {
+          lastCursorX = ev.clientX;
+          lastCursorY = ev.clientY;
         }
-        const t = ev.target;
-        if (!(t instanceof Element) || !t.closest('.ag-ta-hm-cell')) {
-          hideHmTooltip();
+        const t = ev.target instanceof Element ? ev.target : null;
+        if (cursorTipVisible) {
+          if (!tabActive || !activeCursorAnchor || !activeCursorAnchor.isConnected || !t) {
+            hideCursorTip();
+          } else {
+            const richAnchor = t.closest('[data-ag-tip-kind]');
+            if (!richAnchor) {
+              hideCursorTip();
+            } else if (richAnchor !== activeCursorAnchor) {
+              showPanelRichTooltip(richAnchor, ev.clientX, ev.clientY);
+            } else {
+              placeCursorTip(ev.clientX, ev.clientY);
+            }
+          }
+        }
+        if (hmTooltipVisible) {
+          if (!tabActive || !activeHmCell || !activeHmCell.isConnected || !t || !t.closest('.ag-ta-hm-cell')) {
+            hideHmTooltip();
+          }
         }
       }
       function onGlobalKeyDown(ev) {
-        if (hmTooltipVisible && ev.key === 'Escape') {
-          hideHmTooltip();
+        if (ev.key === 'Escape') {
+          if (hmTooltipVisible) hideHmTooltip();
+          if (cursorTipVisible) hideCursorTip();
         }
       }
       function bindHmGlobalListeners() {
@@ -8619,6 +9604,7 @@
         window.addEventListener('resize', onGlobalDismiss, { passive: true });
         window.addEventListener('blur', onGlobalDismiss);
         document.addEventListener('pointermove', onGlobalPointerMove, { passive: true });
+        document.addEventListener('mousemove', onGlobalPointerMove, { passive: true });
         document.addEventListener('keydown', onGlobalKeyDown, true);
       }
       function unbindHmGlobalListeners() {
@@ -8629,12 +9615,19 @@
         window.removeEventListener('resize', onGlobalDismiss);
         window.removeEventListener('blur', onGlobalDismiss);
         document.removeEventListener('pointermove', onGlobalPointerMove);
+        document.removeEventListener('mousemove', onGlobalPointerMove);
         document.removeEventListener('keydown', onGlobalKeyDown, true);
       }
 
       function hideHmTooltip() {
         hmTooltipVisible = false;
         activeHmCell = null;
+        if (cursorTipVisible) {
+          cursorTipVisible = false;
+          activeCursorAnchor = null;
+          const cTip = document.getElementById(CURSOR_TIP_ID);
+          if (cTip && cTip.style.display !== 'none') cTip.style.display = 'none';
+        }
         unbindHmGlobalListeners();
         const tip = document.getElementById(HM_TOOLTIP_ID);
         if (tip && tip.getAttribute('data-visible') !== '0') {
@@ -8652,8 +9645,10 @@
           hideHmTooltip();
           return;
         }
+        tip.style.left = '0px';
+        tip.style.top = '0px';
         const tipRect = tip.getBoundingClientRect();
-        const tw = tipRect.width || 225;
+        const tw = tipRect.width || 235;
         const th = tipRect.height || 120;
         const x = Math.max(8, Math.min(window.innerWidth - tw - 8, rect.left + rect.width / 2 - tw / 2));
         let y = rect.top - th - 8;
@@ -8662,6 +9657,111 @@
         }
         tip.style.left = `${Math.round(x)}px`;
         tip.style.top = `${Math.round(y)}px`;
+      }
+
+      function formatCursorCostText(obj, { en = false, headerTitle = '', modelName = '', poolName = '', isModelRow = false } = {}) {
+        const exactTotal = taFormatUsd(obj?.costUsd || 0, { mode: 'exact' });
+        const exactIn = taFormatUsd(obj?.inCostUsd || 0, { mode: 'exact' });
+        const exactCache = taFormatUsd(obj?.cacheCostUsd || 0, { mode: 'exact' });
+        const exactOut = taFormatUsd(obj?.outCostUsd || 0, { mode: 'exact' });
+        const rate = isModelRow ? taResolveModelPricing(modelName, poolName) : null;
+        const hdr = headerTitle || (en ? 'Est. Public API Cost' : '参考官方 API 估价');
+        let note = '';
+        if (rate?.custom) {
+          note = en
+            ? 'Custom tokenPricing override active (reference only).'
+            : '已应用 user/config.json 自定义单价（仅供参考）';
+        } else if (obj?.hasApproxCost) {
+          note = en
+            ? 'Internal codenames use equivalent Pro/Flash public rates. Reference only.'
+            : '内部代号模型按同档旗舰/Flash公开费率近似折算；订阅制无需按量付费，仅供参考';
+        } else {
+          note = en
+            ? 'Offline estimate from standard public API rates. Reference only.'
+            : '按官方公开 API 标准单价离线被动折算；订阅制无需按量付费，仅供参考';
+        }
+        const lines = [
+          `${hdr}：≈ ${exactTotal}`,
+          `${en ? 'Uncached In' : '新输入'} (${taFormatCompact(obj?.inTok || 0)})：${exactIn}`,
+          `${en ? 'Cache Read' : '缓存读取'} (${taFormatCompact(obj?.cacheRead || 0)})：${exactCache}`,
+          `${en ? 'Output (+Think)' : '输出含思考'} (${taFormatCompact(obj?.outTok || 0)})：${exactOut}`
+        ];
+        if (rate) {
+          lines.push(`${en ? 'Rate ($/1M)' : '单价 ($/百万)'}：$${rate.in} / $${rate.cache} / $${rate.out}`);
+        }
+        lines.push(note);
+        return lines.join('\n');
+      }
+
+      function showPanelRichTooltip(anchor, clientX, clientY) {
+        if (!anchor || !anchor.isConnected || !tabActive) return;
+        const kind = anchor.getAttribute('data-ag-tip-kind') || '';
+        if (!kind) return;
+        const tip = ensureCursorTip();
+        if (!tip) return;
+        if (hmTooltipVisible) {
+          hmTooltipVisible = false;
+          activeHmCell = null;
+          const hmTip = document.getElementById(HM_TOOLTIP_ID);
+          if (hmTip && hmTip.getAttribute('data-visible') !== '0') hmTip.setAttribute('data-visible', '0');
+        }
+        const en = isUiEnglish();
+        let text = '';
+        if (kind === 'kpi-cost') {
+          const vm = getOrComputeViewModel();
+          if (!vm?.kpi) return;
+          text = formatCursorCostText(vm.kpi, { en });
+        } else if (kind === 'model-cost') {
+          const key = anchor.getAttribute('data-ag-tip-key') || '';
+          const vm = getOrComputeViewModel();
+          const m = vm?.models?.find((x) => x.key === key);
+          if (!m) return;
+          const isModelGroup = uiState.modelGroup === 'model';
+          const dispName = !isModelGroup && m.key === 'Claude' ? 'Claude & GPT' : m.key;
+          text = formatCursorCostText(m, {
+            en,
+            headerTitle: dispName,
+            modelName: m.key,
+            poolName: m.pool,
+            isModelRow: isModelGroup
+          });
+        } else if (kind === 'metric') {
+          const mKey = anchor.getAttribute('data-metric') || 'weighted';
+          const metaMap = en
+            ? {
+                weighted: ['Equiv. Cost (Default)', 'Uncached In × 1 + Cache Read × 0.1 + Output (+Think) × 6', 'Weights cache savings (0.1×) and expensive generation (6×) to reflect true compute pressure.'],
+                total: ['Total Tokens', 'Uncached In + Cache Read + Output (+Think)', 'Gross token throughput processed across all turns including cached context.'],
+                billable: ['Net New Usage', 'Uncached In + Output (+Think)', 'Excludes reused prompt cache hits, showing strictly newly sent & generated tokens.'],
+                calls: ['API Calls', 'Total LLM inference requests', 'Includes multi-step tool loops and background subagent turns.']
+              }
+            : {
+                weighted: ['等效成本（默认主指标）', '新输入 × 1 + 缓存读取 × 0.1 + 输出(含思考) × 6', '综合折算缓存省钱（0.1倍）与生成昂贵（6倍），最贴近真实额度压力。'],
+                total: ['总 Token 数', '新输入 + 缓存读取 + 输出(含思考)', '模型单轮吞吐的全部上下文与回复账面总字数（含历史缓存重读）。'],
+                billable: ['净增消耗', '新输入 + 输出(含思考)', '剔除缓存命中复用后，真正新喂给模型与新生成的内容净增量。'],
+                calls: ['调用次数', '大模型实际推理请求轮数', '每次工具调用往返或子 Agent 思考均计为独立推理调用。']
+              };
+          const [tHdr, tFormula, tDesc] = metaMap[mKey] || metaMap.weighted;
+          text = `${tHdr}\n${tFormula}\n${tDesc}`;
+        } else {
+          return;
+        }
+        if (tip.textContent !== text) {
+          tip.textContent = text;
+        }
+        activeCursorAnchor = anchor;
+        cursorTipVisible = true;
+        if (tip.style.display !== 'block') {
+          tip.style.display = 'block';
+        }
+        cursorTipW = tip.offsetWidth || 240;
+        cursorTipH = tip.offsetHeight || 90;
+        bindHmGlobalListeners();
+        if (!Number.isFinite(clientX) && lastCursorX === 0 && lastCursorY === 0) {
+          const r = anchor.getBoundingClientRect();
+          placeCursorTip(r.left + r.width / 2, r.bottom);
+        } else {
+          placeCursorTip(clientX, clientY);
+        }
       }
 
       function showHmTooltipForCell(cell) {
@@ -8680,8 +9780,9 @@
           `  <span style="color:var(--ag-ta-primary);">${esc(taFormatMetricVal(d, uiState.metric))}</span>` +
           `</div>` +
           (d.calls > 0
-            ? `<div class="ag-ta-tt-row"><span>${en ? 'Weighted' : '加权等效'}</span><strong class="ag-ta-mono">${taFormatCompact(d.weighted)}</strong></div>` +
-              `<div class="ag-ta-tt-row"><span>${en ? 'Total Tokens' : '总 Tokens'}</span><strong class="ag-ta-mono">${taFormatCompact(d.total)}</strong></div>` +
+            ? `<div class="ag-ta-tt-row"><span>${en ? 'Equiv. Cost' : '等效成本'}</span><strong class="ag-ta-mono">${taFormatCompact(d.weighted)}</strong></div>` +
+              `<div class="ag-ta-tt-row"><span>${en ? 'Total Tokens' : '总 Token 数'}</span><strong class="ag-ta-mono">${taFormatCompact(d.total)}</strong></div>` +
+              `<div class="ag-ta-tt-row"><span>${en ? 'Est. API Cost' : '参考 API 估价'}</span><strong class="ag-ta-mono" style="color:var(--ag-ta-primary);">≈ ${taFormatUsd(d.costUsd || 0, { mode: 'pill' })}</strong></div>` +
               `<div class="ag-ta-tt-row"><span>${en ? 'Uncached / Cache / Out' : '新入 / 缓读 / 出'}</span><strong class="ag-ta-mono">${taFormatCompact(d.inTok)} / ${taFormatCompact(d.cacheRead)} / ${taFormatCompact(d.outTok)}</strong></div>` +
               `<div class="ag-ta-tt-row"><span>${en ? 'Calls / Cache Hit' : '调用 / 缓存命中'}</span><strong class="ag-ta-mono">${en ? d.calls : `${d.calls} 次`} · ${cRateStr}</strong></div>` +
               (d.topProject
@@ -8709,18 +9810,22 @@
               <h1 class="ag-ta-h1">${en ? 'Token Usage Analytics' : 'Token 消耗分析'}</h1>
               <span id="ag-ta-header-badge" class="ag-ta-pill-meta ag-ta-mono">${en ? 'Pending' : '待同步'}</span>
             </div>
-            <p class="ag-ta-sub">${
+            <p class="ag-ta-sub" title="${
               en
-                ? 'Incremental attribution from local <span class="ag-ta-mono">conversations/*.db</span> &amp; <span class="ag-ta-mono">conversation_summaries.db</span> (default metric: Weighted)'
-                : '基于本机 <span class="ag-ta-mono">conversations/*.db</span> 与 <span class="ag-ta-mono">conversation_summaries.db</span> 增量归因（默认主指标：加权等效）'
+                ? 'Read-only scan of local ~/.gemini/antigravity/conversations/*.db &amp; conversation_summaries.db with zero external network requests'
+                : '数据源：只读扫描本机 ~/.gemini/antigravity/conversations/*.db 与 conversation_summaries.db，零外部网络请求'
+            }">${
+              en
+                ? 'No active official API queries — passively computed offline from local databases to minimize account risk'
+                : '不主动查询官方接口，仅识别本地数据库进行离线被动计算，降低违规风险'
             }</p>
           </div>
           <div class="ag-ta-controls">
             <div class="ag-ta-seg" id="ag-ta-metric-sw">
-              <button type="button" class="ag-ta-seg-btn active" data-metric="weighted">${en ? 'Weighted' : '加权等效'}</button>
-              <button type="button" class="ag-ta-seg-btn" data-metric="total">${en ? 'Total' : '总 Tokens'}</button>
-              <button type="button" class="ag-ta-seg-btn" data-metric="billable">${en ? 'Net New' : '净新消耗'}</button>
-              <button type="button" class="ag-ta-seg-btn" data-metric="calls">${en ? 'Calls' : '调用次数'}</button>
+              <button type="button" class="ag-ta-seg-btn active" data-metric="weighted" data-ag-tip-kind="metric">${en ? 'Equiv. Cost' : '等效成本'}</button>
+              <button type="button" class="ag-ta-seg-btn" data-metric="total" data-ag-tip-kind="metric">${en ? 'Total Tokens' : '总 Token 数'}</button>
+              <button type="button" class="ag-ta-seg-btn" data-metric="billable" data-ag-tip-kind="metric">${en ? 'Net New' : '净增消耗'}</button>
+              <button type="button" class="ag-ta-seg-btn" data-metric="calls" data-ag-tip-kind="metric">${en ? 'Calls' : '调用次数'}</button>
             </div>
             <div class="ag-ta-seg" id="ag-ta-range-sw">
               <button type="button" class="ag-ta-seg-btn" data-range="1">${en ? 'Today' : '今日'}</button>
@@ -8811,7 +9916,7 @@
               <div>
                 <h2 class="ag-ta-card-h2">${en ? 'By Model' : '按模型统计'}</h2>
                 <p id="ag-ta-model-desc" class="ag-ta-card-desc">${
-                  en ? 'Calls / Cache Hit / Usage / Share / Quota Pool' : '调用次数/缓存命中/消耗量/占比/配额池'
+                  en ? 'Calls / Cache Hit / Usage / Est. API $ / Share / Pool' : '调用次数/缓存命中/消耗量/参考API价/占比/配额池'
                 }</p>
               </div>
               <div class="ag-ta-seg" id="ag-ta-model-sw">
@@ -8880,8 +9985,8 @@
             </div>
             <select id="ag-ta-sort-select" class="ag-ta-select">
               <option value="metric">${en ? 'Sort: Active Metric' : '排序：按当前指标'}</option>
-              <option value="weighted">${en ? 'Sort: Weighted' : '排序：加权等效'}</option>
-              <option value="total">${en ? 'Sort: Total Tokens' : '排序：总 Tokens'}</option>
+              <option value="weighted">${en ? 'Sort: Equiv. Cost' : '排序：等效成本'}</option>
+              <option value="total">${en ? 'Sort: Total Tokens' : '排序：总 Token 数'}</option>
               <option value="inTok">${en ? 'Sort: Uncached Input' : '排序：未缓存输入'}</option>
               <option value="outTok">${en ? 'Sort: Output Tokens' : '排序：输出 Tokens'}</option>
               <option value="calls">${en ? 'Sort: API Calls' : '排序：调用次数'}</option>
@@ -8979,13 +10084,38 @@
         panel.addEventListener('scroll', hideHmTooltip, { passive: true });
         panel.addEventListener('wheel', hideHmTooltip, { passive: true });
         panel.querySelector('#ag-ta-hm-wrap')?.addEventListener('scroll', hideHmTooltip, { passive: true });
+        const handlePanelTipHover = (ev) => {
+          const t = ev.target instanceof Element ? ev.target : null;
+          if (!t) return;
+          const richEl = t.closest('[data-ag-tip-kind]');
+          if (richEl && panel.contains(richEl)) {
+            showPanelRichTooltip(richEl, ev.clientX, ev.clientY);
+            return;
+          }
+          const cell = t.closest('.ag-ta-hm-cell');
+          if (cell && panel.contains(cell)) {
+            showHmTooltipForCell(cell);
+          }
+        };
+        const handlePanelTipOut = (ev) => {
+          if (!cursorTipVisible || !activeCursorAnchor) return;
+          const rel = ev.relatedTarget instanceof Element ? ev.relatedTarget : null;
+          if (!rel || !activeCursorAnchor.contains(rel)) {
+            const nextRich = rel ? rel.closest('[data-ag-tip-kind]') : null;
+            if (nextRich && panel.contains(nextRich)) {
+              showPanelRichTooltip(nextRich, ev.clientX, ev.clientY);
+            } else {
+              hideCursorTip();
+            }
+          }
+        };
+        panel.addEventListener('pointerover', handlePanelTipHover);
+        panel.addEventListener('mouseover', handlePanelTipHover);
+        panel.addEventListener('pointerout', handlePanelTipOut);
+        panel.addEventListener('mouseout', handlePanelTipOut);
+        panel.addEventListener('mouseleave', hideHmTooltip);
         const hmGrid = panel.querySelector('#ag-ta-hm-grid');
         if (hmGrid) {
-          hmGrid.addEventListener('pointerover', (ev) => {
-            const cell = ev.target instanceof Element ? ev.target.closest('.ag-ta-hm-cell') : null;
-            if (cell) showHmTooltipForCell(cell);
-            else hideHmTooltip();
-          });
           hmGrid.addEventListener('pointerleave', hideHmTooltip);
           hmGrid.addEventListener('mouseleave', hideHmTooltip);
           hmGrid.addEventListener('click', (ev) => {
@@ -9045,11 +10175,11 @@
           modelDescEl.textContent =
             uiState.modelGroup === 'pool'
               ? en
-                ? 'Calls / Cache Hit / Usage / Share'
-                : '调用次数/缓存命中/消耗量/占比'
+                ? 'Calls / Cache Hit / Usage / Est. API $ / Share'
+                : '调用次数/缓存命中/消耗量/参考API价/占比'
               : en
-                ? 'Calls / Cache Hit / Usage / Share / Quota Pool'
-                : '调用次数/缓存命中/消耗量/占比/配额池';
+                ? 'Calls / Cache Hit / Usage / Est. API $ / Share / Pool'
+                : '调用次数/缓存命中/消耗量/参考API价/占比/配额池';
         }
         panel.querySelectorAll('#ag-ta-explorer-sw .ag-ta-seg-btn').forEach((b) => {
           b.classList.toggle('active', b.getAttribute('data-emode') === uiState.explorerMode);
@@ -9369,29 +10499,46 @@
         const kpi = vm.kpi;
         const metricLabels = en
           ? {
-              weighted: 'Weighted Equivalent (Primary)',
+              weighted: 'Equiv. Cost',
               total: 'Total Tokens',
-              billable: 'Net Uncached Tokens',
-              calls: 'Total API Calls'
+              billable: 'Net New Usage',
+              calls: 'API Calls'
             }
           : {
-              weighted: '加权等效消耗（主指标）',
-              total: '总消耗 Tokens',
-              billable: '净新消耗（非缓存）',
-              calls: 'LLM 总调用次数'
+              weighted: '等效成本',
+              total: '总 Token 数',
+              billable: '净增消耗',
+              calls: '调用次数'
             };
         const ratePct = kpi.cacheRate !== null ? (kpi.cacheRate * 100).toFixed(1) : '--';
         const rateTone = kpi.cacheRate !== null ? (kpi.cacheRate >= 0.8 ? 'ok' : 'warn') : '';
         const peakText = kpi.peakDay
           ? `${kpi.peakDay.date.slice(5)} (${taFormatMetricVal(kpi.peakDay, uiState.metric)})`
           : '--';
+        const prevTipSpec =
+          cursorTipVisible && activeCursorAnchor
+            ? {
+                kind: activeCursorAnchor.getAttribute('data-ag-tip-kind') || '',
+                key: activeCursorAnchor.getAttribute('data-ag-tip-key') || '',
+                metric: activeCursorAnchor.getAttribute('data-metric') || ''
+              }
+            : null;
+        const kpiCostValStr = taFormatUsd(kpi.costUsd || 0, { mode: 'pill' });
 
         const kpiEl = panel.querySelector('#ag-ta-kpi-grid');
         if (kpiEl) {
           kpiEl.innerHTML =
             `<div class="ag-ta-card">` +
-            `  <div class="ag-ta-kpi-lbl">${esc(metricLabels[uiState.metric])}</div>` +
-            `  <div class="ag-ta-kpi-val ag-ta-mono">${esc(taFormatMetricVal(kpi, uiState.metric))}</div>` +
+            `  <div class="ag-ta-kpi-top">` +
+            `    <div class="ag-ta-kpi-main">` +
+            `      <div class="ag-ta-kpi-lbl">${esc(metricLabels[uiState.metric])}</div>` +
+            `      <div class="ag-ta-kpi-val ag-ta-mono">${esc(taFormatMetricVal(kpi, uiState.metric))}</div>` +
+            `    </div>` +
+            `    <div class="ag-ta-cost-pill" data-ag-tip-kind="kpi-cost">` +
+            `      <span class="ag-ta-cost-pill-lbl">${en ? '≈ API' : '折算约'}</span>` +
+            `      <span class="ag-ta-cost-pill-val ag-ta-mono">${esc(kpiCostValStr)}</span>` +
+            `    </div>` +
+            `  </div>` +
             `  <div class="ag-ta-kpi-sub ag-ta-mono">${
               en
                 ? `In ${taFormatCompact(kpi.inTok)} · Cache ${taFormatCompact(kpi.cacheRead)} · Out ${taFormatCompact(kpi.outTok)}`
@@ -9562,6 +10709,8 @@
                 const rowHoverTip = !isModelGroup && m.key === 'Claude' ? claudePoolTip : m.key;
                 const poolBadgeLabel = m.pool === 'Claude' ? 'Claude/GPT' : m.pool;
                 const poolBadgeTip = m.pool === 'Claude' ? claudePoolTip : m.pool;
+                const callsCompact = m.calls >= 1000 ? `${Number((m.calls / 1000).toFixed(1))}k` : `${m.calls}`;
+                const mCostStr = `≈${taFormatUsd(m.costUsd || 0, { mode: 'cell' })}`;
                 return (
                   `<div class="ag-ta-row-btn ${isSel ? 'active' : ''}" data-model-key="${esc(m.key)}">` +
                   `  <div class="ag-ta-row-top">` +
@@ -9569,11 +10718,12 @@
                   `      <div class="ag-ta-row-name">` +
                   `        <span title="${esc(rowHoverTip)}">${esc(rowTitleText)}</span>` +
                   `      </div>` +
-                  `      <span class="ag-ta-num-cell ag-ta-mono ag-ta-num-muted ag-ta-row-calls">${en ? m.calls : `${m.calls}次`}</span>` +
+                  `      <span class="ag-ta-num-cell ag-ta-mono ag-ta-num-muted ag-ta-row-calls">${en ? callsCompact : `${callsCompact}次`}</span>` +
                   `    </div>` +
                   `    <div class="ag-ta-row-nums ${isModelGroup ? 'ag-ta-row-nums--model' : 'ag-ta-row-nums--pool'}">` +
                   `      <span class="ag-ta-num-cell ag-ta-mono ag-ta-num-muted">${rateStr}</span>` +
                   `      <span class="ag-ta-num-cell ag-ta-mono ag-ta-num-strong">${esc(taFormatMetricVal(m, uiState.metric))}</span>` +
+                  `      <span class="ag-ta-num-cell ag-ta-mono ag-ta-cost-cell" data-ag-tip-kind="model-cost" data-ag-tip-key="${esc(m.key)}">${esc(mCostStr)}</span>` +
                   `      <span class="ag-ta-num-cell ag-ta-mono ag-ta-num-muted">${share.toFixed(1)}%</span>` +
                   (isModelGroup
                     ? `<span class="ag-ta-badge ag-ta-pool-badge" title="${esc(poolBadgeTip)}">${esc(poolBadgeLabel)}</span>`
@@ -9621,6 +10771,7 @@
                 const barW = Math.max(4, (val / scenMax) * 100);
                 const isSel = uiState.selectedScenario === s.key;
                 const extra = s.subAgents.length > 0 ? ` (${s.subAgents.join(', ')})` : '';
+                const sCallsCompact = s.calls >= 1000 ? `${Number((s.calls / 1000).toFixed(1))}k` : `${s.calls}`;
                 return (
                   `<div class="ag-ta-row-btn ${isSel ? 'active' : ''}" data-scen-key="${esc(s.key)}">` +
                   `  <div class="ag-ta-row-top">` +
@@ -9629,7 +10780,7 @@
                   `        <span class="ag-ta-swatch" style="background-color:${meta.color};"></span>` +
                   `        <span class="ag-ta-row-label" title="${esc(scenLabel + extra)}">${esc(scenLabel + extra)}</span>` +
                   `      </div>` +
-                  `      <span class="ag-ta-num-cell ag-ta-mono ag-ta-num-muted ag-ta-row-calls">${en ? s.calls : `${s.calls}次`}</span>` +
+                  `      <span class="ag-ta-num-cell ag-ta-mono ag-ta-num-muted ag-ta-row-calls">${en ? sCallsCompact : `${sCallsCompact}次`}</span>` +
                   `    </div>` +
                   `    <div class="ag-ta-row-nums ag-ta-row-nums--scen">` +
                   `      <span class="ag-ta-num-cell ag-ta-mono ag-ta-num-strong">${esc(taFormatMetricVal(s, uiState.metric))}</span>` +
@@ -9653,19 +10804,50 @@
         }
 
         renderExplorerSections(panel, vm);
+        if (prevTipSpec?.kind) {
+          let nextAnchor = null;
+          if (prevTipSpec.kind === 'kpi-cost') {
+            nextAnchor = panel.querySelector('[data-ag-tip-kind="kpi-cost"]');
+          } else if (prevTipSpec.kind === 'model-cost' && prevTipSpec.key) {
+            nextAnchor = [...panel.querySelectorAll('[data-ag-tip-kind="model-cost"]')].find(
+              (el) => el.getAttribute('data-ag-tip-key') === prevTipSpec.key
+            );
+          } else if (prevTipSpec.kind === 'metric' && prevTipSpec.metric) {
+            nextAnchor = panel.querySelector(`[data-ag-tip-kind="metric"][data-metric="${prevTipSpec.metric}"]`);
+          }
+          if (nextAnchor) showPanelRichTooltip(nextAnchor);
+        }
         scheduleTaFadeSync(panel);
       }
 
+      function clearPendingOpenTokenTab() {
+        pendingOpenTokenTab = false;
+        if (pendingOpenTimer) {
+          clearTimeout(pendingOpenTimer);
+          pendingOpenTimer = null;
+        }
+      }
+
       function setTokenTabActive(modal, active) {
-        if (!modal) return;
+        clearPendingOpenTokenTab();
+        if (!modal) {
+          if (!active) {
+            tabActive = false;
+            clearWarmupPollTimer();
+            hideHmTooltip();
+          }
+          return;
+        }
         tabActive = Boolean(active);
         if (tabActive) {
           modal.setAttribute('data-ag-token-tab-active', '1');
-          modal.__ag_ta_prev_active_nav =
-            modal.querySelector('[data-testid^="settings-nav-item-"].bg-sidebar-secondary')?.getAttribute('data-testid') || '';
+          const hasSidebarNow = Boolean(modal.querySelector('[data-testid="settings-sidebar"]'));
+          modal.__ag_ta_prev_active_nav = hasSidebarNow
+            ? modal.querySelector('[data-testid^="settings-nav-item-"].bg-sidebar-secondary')?.getAttribute('data-testid') || ''
+            : null;
         } else {
           modal.removeAttribute('data-ag-token-tab-active');
-          modal.__ag_ta_prev_active_nav = '';
+          delete modal.__ag_ta_prev_active_nav;
           clearWarmupPollTimer();
           hideHmTooltip();
         }
@@ -9683,6 +10865,7 @@
 
       function syncSettingsModal() {
         if (disposed || !document.body) return;
+        document.querySelectorAll('.settings-modal-container').forEach(observeModalStateAttrs);
         const modal = findActiveSettingsModal();
         if (!modal) {
           clearWarmupPollTimer();
@@ -9690,6 +10873,17 @@
           if (dataState.fetchedAt > 0) dataState.modalClosedSinceFetch = true;
           if (tabActive) {
             tabActive = false;
+          }
+          document.querySelectorAll('.settings-modal-container[data-ag-token-tab-active]').forEach((el) => {
+            el.removeAttribute('data-ag-token-tab-active');
+            delete el.__ag_ta_prev_active_nav;
+          });
+          const stalePanel = document.getElementById(PANEL_ID);
+          if (stalePanel && !stalePanel.hidden) stalePanel.hidden = true;
+          const staleBtn = document.getElementById(NAV_BTN_ID);
+          if (staleBtn && staleBtn.getAttribute('data-active') !== '0') staleBtn.setAttribute('data-active', '0');
+          if (typeof window.__ag_set_settings_style_active === 'function') {
+            window.__ag_set_settings_style_active(false);
           }
           if (fadeSyncRaf) {
             cancelAnimationFrame(fadeSyncRaf);
@@ -9707,48 +10901,75 @@
           return;
         }
 
+        if (typeof window.__ag_set_settings_style_active === 'function') {
+          window.__ag_set_settings_style_active(true);
+        }
         observeModalStateAttrs(modal);
         const navTarget = findNavMountTarget(modal);
         const contentTarget = findRightContentMountTarget(modal, navTarget?.sidebar);
-        if (!navTarget || !contentTarget) return;
+        if (!contentTarget) {
+          if (tabActive || modal.hasAttribute('data-ag-token-tab-active')) {
+            tabActive = false;
+            modal.removeAttribute('data-ag-token-tab-active');
+            delete modal.__ag_ta_prev_active_nav;
+            clearWarmupPollTimer();
+            hideHmTooltip();
+          }
+          if (pendingOpenTokenTab && !navTarget && modal.querySelector('.overflow-y-auto')) {
+            clearPendingOpenTokenTab();
+          }
+          return;
+        }
 
-        const { sidebar, container: navContainer } = navTarget;
         const { nativeScroll, hostParent } = contentTarget;
 
         if (nativeScroll.getAttribute('data-ag-native-settings-scroll') !== '1') {
           nativeScroll.setAttribute('data-ag-native-settings-scroll', '1');
         }
 
-        let navSection = document.getElementById(NAV_SECTION_ID);
-        if (!navSection) {
-          const uiStr = getSelfUiStrings();
-          navSection = document.createElement('div');
-          navSection.id = NAV_SECTION_ID;
-          navSection.setAttribute('data-ag-token-ui', '1');
-          navSection.innerHTML =
-            `<div class="ag-ta-nav-divider"></div>` +
-            `<div class="ag-ta-nav-heading" data-ag-ta-nav-heading="1">${uiStr.extHeading}</div>` +
-            `<div class="relative mx-2">` +
-            `  <button type="button" id="${NAV_BTN_ID}" data-ag-token-tab="1" data-active="0">` +
-            `    <svg class="ag-ta-nav-icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">` +
-            `      <path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/>` +
-            `      <rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/>` +
-            `    </svg>` +
-            `    <span data-ag-ta-nav-btn-label="1">${uiStr.tokenTab}</span>` +
-            `  </button>` +
-            `</div>`;
-          navSection.querySelector(`#${NAV_BTN_ID}`)?.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            if (tabActive && modal.getAttribute('data-ag-token-tab-active') === '1') return;
-            setTokenTabActive(modal, true);
-          });
-        } else {
-          const uiStr = getSelfUiStrings();
-          const hEl = navSection.querySelector('[data-ag-ta-nav-heading="1"], .ag-ta-nav-heading');
-          const bEl = navSection.querySelector('[data-ag-ta-nav-btn-label="1"], #ag-token-nav-btn span');
-          if (hEl && hEl.textContent !== uiStr.extHeading) hEl.textContent = uiStr.extHeading;
-          if (bEl && bEl.textContent !== uiStr.tokenTab) bEl.textContent = uiStr.tokenTab;
+        if (navTarget) {
+          const { container: navContainer } = navTarget;
+          let navSection = document.getElementById(NAV_SECTION_ID);
+          if (!navSection) {
+            const uiStr = getSelfUiStrings();
+            navSection = document.createElement('div');
+            navSection.id = NAV_SECTION_ID;
+            navSection.setAttribute('data-ag-token-ui', '1');
+            navSection.innerHTML =
+              `<div class="ag-ta-nav-divider"></div>` +
+              `<div class="ag-ta-nav-heading" data-ag-ta-nav-heading="1">${uiStr.extHeading}</div>` +
+              `<div class="relative mx-2">` +
+              `  <button type="button" id="${NAV_BTN_ID}" data-ag-token-tab="1" data-active="0">` +
+              `    <svg class="ag-ta-nav-icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">` +
+              `      <path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/>` +
+              `      <rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/>` +
+              `    </svg>` +
+              `    <span data-ag-ta-nav-btn-label="1">${uiStr.tokenTab}</span>` +
+              `  </button>` +
+              `</div>`;
+            navSection.querySelector(`#${NAV_BTN_ID}`)?.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const curModal = navSection.closest('.settings-modal-container') || findActiveSettingsModal();
+              if (!curModal) return;
+              if (!tabActive || curModal.getAttribute('data-ag-token-tab-active') !== '1') {
+                setTokenTabActive(curModal, true);
+              }
+              const mobileDrawer = findMobileSettingsDrawer(navSection);
+              if (mobileDrawer) {
+                mobileDrawer.firstElementChild?.querySelector('button')?.click();
+              }
+            });
+          } else {
+            const uiStr = getSelfUiStrings();
+            const hEl = navSection.querySelector('[data-ag-ta-nav-heading="1"], .ag-ta-nav-heading');
+            const bEl = navSection.querySelector('[data-ag-ta-nav-btn-label="1"], #ag-token-nav-btn span');
+            if (hEl && hEl.textContent !== uiStr.extHeading) hEl.textContent = uiStr.extHeading;
+            if (bEl && bEl.textContent !== uiStr.tokenTab) bEl.textContent = uiStr.tokenTab;
+          }
+          if (navSection.parentElement !== navContainer) {
+            navContainer.appendChild(navSection);
+          }
         }
         window.__ag_rerender_token_analytics_lang = () => {
           const sec = document.getElementById(NAV_SECTION_ID);
@@ -9771,9 +10992,6 @@
             }
           }
         };
-        if (navSection.parentElement !== navContainer) {
-          navContainer.appendChild(navSection);
-        }
 
         let panel = document.getElementById(PANEL_ID);
         if (!panel) {
@@ -9804,18 +11022,25 @@
               if (!(t instanceof Element) || t.closest('[data-ag-token-ui]')) return;
               if (
                 t.closest(
-                  '[data-testid="settings-search-input"], button[aria-label="Clear search"], button[aria-label="清除搜索"], button[aria-label="清空搜索"], button[data-ag-orig-aria-label="Clear search"], [data-testid="settings-app-version-copy"], [data-testid="settings-app-version-caption"], [data-testid="settings-upload-debug-bundle-button"]'
+                  '[data-testid="settings-search-input"], button[aria-label="Clear search"], button[aria-label="清除搜索"], button[aria-label="清空搜索"], button[data-ag-orig-aria-label="Clear search"], [data-testid="settings-app-version-copy"], [data-testid="settings-app-version-caption"], [data-testid="settings-upload-debug-bundle-button"], [data-testid="settings-sidebar"] button.hover\\:underline'
                 )
               ) {
                 return;
               }
+              const liveSidebar = modal.querySelector('[data-testid="settings-sidebar"]');
               const clickedSearchOption = t.closest('[data-testid="settings-search-results"] [role="option"]');
               const clickedNav =
                 clickedSearchOption ||
                 t.closest('[data-testid^="settings-nav-item-"]') ||
-                (sidebar && sidebar.contains(t) && t.closest('.group\\/nav-item, button'));
-              if (clickedNav && modal.getAttribute('data-ag-token-tab-active') === '1') {
-                setTokenTabActive(modal, false);
+                (liveSidebar && liveSidebar.contains(t) && t.closest('.group\\/nav-item, button'));
+              if (clickedNav) {
+                const wasTokenActive = tabActive || modal.getAttribute('data-ag-token-tab-active') === '1';
+                const mobileDrawer = wasTokenActive ? findMobileSettingsDrawer(t) : null;
+                clearPendingOpenTokenTab();
+                if (wasTokenActive) {
+                  setTokenTabActive(modal, false);
+                  closeMobileSettingsDrawerDeferred(mobileDrawer);
+                }
               }
             },
             true
@@ -9827,8 +11052,14 @@
               const t = e.target;
               if (!(t instanceof Element) || !t.matches('[data-testid="settings-search-input"]')) return;
               const hasOption = modal.querySelector('[data-testid="settings-search-results"]:not([hidden]) [role="option"]');
-              if (hasOption && modal.getAttribute('data-ag-token-tab-active') === '1') {
-                setTokenTabActive(modal, false);
+              if (hasOption) {
+                const wasTokenActive = tabActive || modal.getAttribute('data-ag-token-tab-active') === '1';
+                const mobileDrawer = wasTokenActive ? findMobileSettingsDrawer(t) : null;
+                clearPendingOpenTokenTab();
+                if (wasTokenActive) {
+                  setTokenTabActive(modal, false);
+                  closeMobileSettingsDrawerDeferred(mobileDrawer);
+                }
               }
             },
             true
@@ -9836,26 +11067,37 @@
         }
 
         if (pendingOpenTokenTab) {
-          pendingOpenTokenTab = false;
-          if (pendingOpenTimer) {
-            clearTimeout(pendingOpenTimer);
-            pendingOpenTimer = null;
-          }
+          clearPendingOpenTokenTab();
           setTokenTabActive(modal, true);
         } else {
-          if (tabActive && modal.__ag_ta_prev_active_nav !== undefined) {
-            const curNativeActive =
-              modal.querySelector('[data-testid^="settings-nav-item-"].bg-sidebar-secondary')?.getAttribute('data-testid') || '';
-            if (curNativeActive && modal.__ag_ta_prev_active_nav && curNativeActive !== modal.__ag_ta_prev_active_nav) {
+          const domTabActive = modal.getAttribute('data-ag-token-tab-active') === '1';
+          if (!domTabActive) {
+            if (tabActive) {
+              tabActive = false;
+              clearWarmupPollTimer();
+              hideHmTooltip();
+            }
+          } else {
+            if (modal.__ag_ta_prev_active_nav === undefined) {
               setTokenTabActive(modal, false);
               return;
+            }
+            tabActive = true;
+            if (modal.__ag_ta_prev_active_nav === null && modal.querySelector('[data-testid="settings-sidebar"]')) {
+              modal.__ag_ta_prev_active_nav =
+                modal.querySelector('[data-testid^="settings-nav-item-"].bg-sidebar-secondary')?.getAttribute('data-testid') || '';
+            } else if (typeof modal.__ag_ta_prev_active_nav === 'string') {
+              const curNativeActive =
+                modal.querySelector('[data-testid^="settings-nav-item-"].bg-sidebar-secondary')?.getAttribute('data-testid') || '';
+              if (curNativeActive && curNativeActive !== modal.__ag_ta_prev_active_nav) {
+                setTokenTabActive(modal, false);
+                return;
+              }
             }
           }
           const btn = document.getElementById(NAV_BTN_ID);
           if (btn) btn.setAttribute('data-active', tabActive ? '1' : '0');
           panel.hidden = !tabActive;
-          if (tabActive) modal.setAttribute('data-ag-token-tab-active', '1');
-          else modal.removeAttribute('data-ag-token-tab-active');
         }
       }
 
@@ -9863,7 +11105,16 @@
         const modal = findActiveSettingsModal();
         if (modal) {
           syncSettingsModal();
-          setTokenTabActive(modal, true);
+          if (findRightContentMountTarget(modal, findNavMountTarget(modal)?.sidebar)) {
+            setTokenTabActive(modal, true);
+          } else {
+            clearPendingOpenTokenTab();
+          }
+          return;
+        }
+        const settingsBtn = document.querySelector('[data-testid="settings-button"]');
+        if (!settingsBtn) {
+          clearPendingOpenTokenTab();
           return;
         }
         pendingOpenTokenTab = true;
@@ -9871,9 +11122,8 @@
         pendingOpenTimer = setTimeout(() => {
           pendingOpenTokenTab = false;
           pendingOpenTimer = null;
-        }, 3500);
-        const settingsBtn = document.querySelector('[data-testid="settings-button"]');
-        if (settingsBtn) settingsBtn.click();
+        }, 1200);
+        settingsBtn.click();
       };
 
       const OWN_TOKEN_SEL = '[data-ag-token-ui], [data-ag-metrics-pill], #ag-live-metrics-pill, #ag-live-metrics-tooltip, [data-ag-plugin-ui], [data-ag-sb-ui], [data-ag-quota-ui]';
@@ -9903,8 +11153,19 @@
         return false;
       }
 
+      let syncIsTimeout = false;
       function scheduleModalSync() {
         if (disposed || syncRaf) return;
+        if (document.hidden) {
+          syncIsTimeout = true;
+          syncRaf = setTimeout(() => {
+            syncRaf = null;
+            syncIsTimeout = false;
+            syncSettingsModal();
+          }, 16);
+          return;
+        }
+        syncIsTimeout = false;
         syncRaf = requestAnimationFrame(() => {
           syncRaf = null;
           syncSettingsModal();
@@ -9912,9 +11173,10 @@
       }
 
       const MODAL_FAST_SKIP_SEL =
-        '[data-markdown-root], [data-testid="conversation-view"], [id="antigravity.agentSidePanelInputBox"], .monaco-editor, .monaco-diff-editor, .view-lines, .code-line, .xterm, [data-ag-token-ui], [data-ag-metrics-pill], #ag-live-metrics-pill, #ag-live-metrics-tooltip, [data-ag-plugin-ui], [data-ag-sb-ui], [data-ag-quota-ui]';
+        '[data-ag-native-settings-scroll="1"], [data-markdown-root], [data-testid="conversation-view"], [id="antigravity.agentSidePanelInputBox"], .monaco-editor, .monaco-diff-editor, .view-lines, .code-line, .xterm, [data-ag-token-ui], [data-ag-metrics-pill], #ag-live-metrics-pill, #ag-live-metrics-tooltip, [data-ag-plugin-ui], [data-ag-sb-ui], [data-ag-quota-ui]';
       const MODAL_RELEVANT_SEL =
         '.settings-modal-container, .settings-modal-backdrop, [data-testid="settings-sidebar"], [role="dialog"]';
+      const MODAL_STATE_ATTRS = ['aria-hidden', 'class', 'data-open', 'data-closed', 'data-ending-style', 'inert', 'hidden'];
       const observedModalEls = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
       const backdropObs =
         typeof MutationObserver !== 'undefined'
@@ -9927,12 +11189,12 @@
         if (!backdropObs || !observedModalEls || !modal) return;
         if (!observedModalEls.has(modal)) {
           observedModalEls.add(modal);
-          backdropObs.observe(modal, { attributes: true, attributeFilter: ['aria-hidden', 'class'] });
+          backdropObs.observe(modal, { attributes: true, attributeFilter: MODAL_STATE_ATTRS });
         }
         const backdrop = modal.closest?.('.settings-modal-backdrop');
         if (backdrop && !observedModalEls.has(backdrop)) {
           observedModalEls.add(backdrop);
-          backdropObs.observe(backdrop, { attributes: true, attributeFilter: ['aria-hidden', 'class'] });
+          backdropObs.observe(backdrop, { attributes: true, attributeFilter: MODAL_STATE_ATTRS });
         }
       }
 
@@ -9944,9 +11206,10 @@
 
       function isSettingsModalRelevantMutation(m) {
         const t = m.target;
-        if (t instanceof Element && t.closest?.(MODAL_FAST_SKIP_SEL)) return false;
+        const needsUrgentSync = pendingOpenTokenTab || (tabActive && !document.getElementById(PANEL_ID)?.isConnected);
+        if (!needsUrgentSync && t instanceof Element && t.closest?.(MODAL_FAST_SKIP_SEL)) return false;
         if (isOwnTokenMutation(m)) return false;
-        if (pendingOpenTokenTab || (tabActive && !document.getElementById(PANEL_ID)?.isConnected)) return true;
+        if (needsUrgentSync) return true;
         if (t instanceof Element && t.closest?.(MODAL_RELEVANT_SEL)) return true;
         if (m.type === 'childList') {
           for (let i = 0; i < m.addedNodes.length; i++) {
@@ -10012,7 +11275,11 @@
           cancelAnimationFrame(fadeSyncRaf);
           fadeSyncRaf = null;
         }
-        if (syncRaf) cancelAnimationFrame(syncRaf);
+        if (syncRaf) {
+          if (syncIsTimeout) clearTimeout(syncRaf);
+          else cancelAnimationFrame(syncRaf);
+          syncRaf = null;
+        }
         if (pendingOpenTimer) clearTimeout(pendingOpenTimer);
         if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
         for (const entry of pendingRequests.values()) {
@@ -10394,7 +11661,9 @@
         image:
           '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
         download:
-          '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'
+          '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+        amark:
+          '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>'
       };
 
       function createIconSvg(name) {
@@ -10475,6 +11744,7 @@
           : tr('Show in File Manager', '在文件管理器中显示');
 
         return {
+          openInAmark: tr('Open in Amark', '用 Amark 打开'),
           openInEditor: tr('Open in Editor', '在编辑器中打开'),
           openPreview: tr('Open Preview', '在预览面板中打开'),
           openIn: tr('Open In', '打开方式'),
@@ -11048,6 +12318,9 @@
         activeIndex = -1;
         itemButtons = [];
         unbindMenuDismissListeners();
+        if (typeof window.__ag_set_ctxmenu_style_active === 'function') {
+          window.__ag_set_ctxmenu_style_active(false);
+        }
       }
 
       function setMainActive(nextIdx) {
@@ -11241,6 +12514,9 @@
         closeMenu();
         if (!items || items.length === 0 || !document.body) return;
 
+        if (typeof window.__ag_set_ctxmenu_style_active === 'function') {
+          window.__ag_set_ctxmenu_style_active(true);
+        }
         const { card, buttons } = buildCardDom(MENU_ID, items, false);
         document.body.appendChild(card);
         menuEl = card;
@@ -11275,7 +12551,44 @@
           { type: 'separator' }
         ];
 
-        if (file.clickableEl && typeof file.clickableEl.click === 'function') {
+        const isAmarkDoc = Boolean(
+          boot.amarkInstalled &&
+            !isSsh &&
+            /\.(?:md|markdown|mdown|mkd|mdx|txt)$/i.test(file.fileName)
+        );
+        const isNativeMdClaimed = /\.(?:md|markdown|mdown|mkd|mdx)$/i.test(file.fileName);
+
+        if (isAmarkDoc) {
+          items.push({
+            label: t.openInAmark,
+            icon: 'amark',
+            onSelect: () => {
+              const curCid =
+                window.__ag_watched_cascade_id ||
+                (typeof extractFocusedOrPrimaryCascadeId === 'function'
+                  ? extractFocusedOrPrimaryCascadeId()
+                  : '') ||
+                '';
+              if (typeof window.__agOpenInAmark === 'function') {
+                window.__agOpenInAmark(
+                  JSON.stringify({
+                    fileUrl: file.cleanFileUrl,
+                    conversationId: curCid
+                  })
+                );
+              }
+              if (isNativeMdClaimed && file.clickableEl && typeof file.clickableEl.click === 'function') {
+                file.clickableEl.click();
+              }
+            }
+          });
+        }
+
+        if (
+          file.clickableEl &&
+          typeof file.clickableEl.click === 'function' &&
+          !(isAmarkDoc && isNativeMdClaimed)
+        ) {
           items.push({
             label: isHtml ? t.openPreview : t.openInEditor,
             icon: 'fileOpen',
@@ -11618,6 +12931,106 @@
     cleanupContextMenuDom();
   }
   /* __AG_CONTEXT_MENU_JS_END__ */
+
+  // ============================================================================
+  // 4.9 Amark 反向激活对话零点击路由跳转桥（未装 Amark 时零全局属性、零 message 监听）
+  // ============================================================================
+  if (!IS_SWARM_PLUGIN_FRAME && boot.amarkInstalled) {
+    let lastAmarkNavCid = '';
+    let lastAmarkNavAt = 0;
+    const navigateToConversation = (rawCid, opts) => {
+      const cid = String(rawCid || '').trim();
+      if (!/^[A-Za-z0-9._-]{6,128}$/.test(cid)) return false;
+      if (opts && opts.multiWindow && !opts.fromFrame) {
+        const hasFocus = typeof document.hasFocus === 'function' && document.hasFocus();
+        const wsName = opts.workspaceName ? String(opts.workspaceName).toLowerCase() : '';
+        const titleMatches =
+          wsName.length > 0 &&
+          typeof document.title === 'string' &&
+          document.title.toLowerCase().includes(wsName);
+        if (!hasFocus && !titleMatches) return false;
+      }
+      const now = Date.now();
+      if (cid === lastAmarkNavCid && now - lastAmarkNavAt < 2500) return true;
+      lastAmarkNavCid = cid;
+      lastAmarkNavAt = now;
+      const targetPath = `/c/${cid}`;
+      if (window.location && window.location.pathname === targetPath) return true;
+
+      const clickSidebarRowIfPresent = () => {
+        try {
+          const escPath =
+            typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+              ? CSS.escape(targetPath)
+              : targetPath.replace(/"/g, '\\"');
+          const link = document.querySelector(
+            `a[href="${escPath}"], [data-testid="conversation-row-sidebar"] a[href^="${escPath}"]`
+          );
+          if (link && typeof link.click === 'function') {
+            link.click();
+            return true;
+          }
+        } catch (e) {}
+        return false;
+      };
+
+      if (clickSidebarRowIfPresent()) return true;
+
+      try {
+        window.history.pushState({}, '', targetPath);
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      } catch (e) {}
+
+      for (const delay of [140, 380, 750]) {
+        setTimeout(() => {
+          if (window.location && window.location.pathname !== targetPath) {
+            clickSidebarRowIfPresent();
+          } else if (!document.querySelector('[data-testid="conversation-view"]')) {
+            clickSidebarRowIfPresent();
+          }
+        }, delay);
+      }
+      return true;
+    };
+
+    window.__ag_navigate_to_conversation = navigateToConversation;
+
+    const isChildIframeSource = (src) => {
+      if (!src) return false;
+      if (src === window) return true;
+      try {
+        const frames = document.querySelectorAll('iframe');
+        for (let i = 0; i < frames.length; i++) {
+          if (frames[i].contentWindow === src) return true;
+          try {
+            const inner = frames[i].contentDocument?.querySelectorAll('iframe');
+            if (inner) {
+              for (let j = 0; j < inner.length; j++) {
+                if (inner[j].contentWindow === src) return true;
+              }
+            }
+          } catch (e) {}
+        }
+      } catch (e) {}
+      return false;
+    };
+
+    const onAmarkPostMessage = (e) => {
+      const d = e && e.data;
+      if (!d || typeof d !== 'object' || d.type !== 'amark:activated-conversation') return;
+      if (!isChildIframeSource(e.source)) return;
+      navigateToConversation(d.conversationId, { fromFrame: true });
+    };
+    window.addEventListener('message', onAmarkPostMessage);
+    window.__ag_cleanup_fns.push(() => {
+      window.removeEventListener('message', onAmarkPostMessage);
+      try {
+        delete window.__ag_navigate_to_conversation;
+      } catch (e) {
+        window.__ag_navigate_to_conversation = undefined;
+      }
+    });
+  }
 
   // ============================================================================
   // 5. 开放用户自定义前端脚本钩子 (user/custom.js，沙箱异常隔离，同时提供 ctx 与 boot)
