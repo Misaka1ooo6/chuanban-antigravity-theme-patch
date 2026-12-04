@@ -1,5 +1,5 @@
 /* ============================================================================
- * 墨韵暖灰 · Material Design 3 深邃乌金版 (完整对齐 v6.1.4 & Antigravity 2.36.0+)
+ * 墨韵暖灰 · Material Design 3 深邃乌金版 (完整对齐 v6.2.2+ & Antigravity 2.38.0)
  *
  * 架构说明：
  * 1. 所有深色规则严格绑定在 html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) 下：
@@ -7,9 +7,10 @@
  *    - 点击设置「🌲 幽林深色」 -> 0ms 切入上游幽林深色 (forest-night)；
  *    - 点击设置「🌙 深色」     -> 0ms 无损切回上游深海冷碳 (onyx)；
  *    - 点击设置「A 原版配色」  -> 0ms 完整旁路还原 Antigravity 官方原版。
- * 2. 对齐 v6.1.2 / v6.1.4 Blink 哈希桶优化：全部右侧最末复合选择器均已展开为直落
- *    class / attr / tag 哈希桶的独立分支（零 rightmost `:is()`、零 `:has()`），
- *    同时适配 2.36.0 Tailwind v4 `@layer base` 变量接口与 v6.0 单层 2px 同心输入框体系。
+ * 2. 对齐 v6.2.0+ `01-theme-bridge.js` (`#ag-theme-bridge-vars`) 同源令牌桥接架构与
+ *    Blink 哈希桶优化：同步覆盖 `--vscode-editor-background` / `--popover` / `--sidebar-secondary`
+ *    等 2.37/2.38 桥接变量，全部右侧最末复合选择器均展开直落 class / attr / tag 哈希桶，
+ *    并在 `@layer base` 内兜底守护 2.36+ Tailwind v4 气泡内联代码与代码块底色。
  * 3. 本文件位于源码仓库 ~/Projects/chuanban-antigravity-theme-patch/user/custom.css，
  *    修改后运行 `node install.mjs install --sync-user` 同步至运行时目录并热生效。
  * ============================================================================ */
@@ -21,17 +22,21 @@ html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.them
 html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body[data-agy-theme].dark,
 html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-preset] body.dark,
 html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-preset] body[data-agy-theme].dark {
-  /* --- 1. M3 Tonal Surface 色阶容器（比上游 #242320 沉稳一档的乌金暖炭色阶） --- */
+  /* --- 1. M3 Tonal Surface 色阶容器（比上游 #242320 沉稳一档的乌金暖炭色阶，对齐 v6.2 bridge 变量） --- */
   --background: #1B1A18 !important;            /* M3 Surface: 乌金暖灰宣纸主画布 */
   --body-background: #1B1A18 !important;
   --content: #1B1A18 !important;
+  --vscode-editor-background: #1B1A18 !important;
   --shell: #141312 !important;                 /* M3 Surface Dim: 砚台深墨侧栏 */
   --sidebar: #141312 !important;
   --vscode-sideBar-background: #141312 !important;
+  --sidebar-secondary: #312722 !important;
+  --sidebar-muted: #1E1C1A !important;
 
   --onyx-frame: #141312 !important;            /* Surface Container Lowest */
   --onyx-well: #181715 !important;             /* Surface Container Low */
   --card: #23211E !important;                  /* Surface Container */
+  --popover: #23211E !important;
   --onyx-raised: #252320 !important;           /* Surface Container High */
   --onyx-selected: #332B26 !important;         /* M3 Secondary Container */
   --onyx-key: #302D29 !important;              /* Surface Container Highest */
@@ -39,6 +44,8 @@ html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-p
 
   /* 温润象牙白文字（比上游 #F3F0E4 略柔和，夜间长时间盯屏更不刺眼） */
   --foreground: #EAE4DC !important;
+  --vscode-foreground: #EAE4DC !important;
+  --popover-foreground: #EAE4DC !important;
   --secondary-foreground: #CFC8BD !important;
   --muted-foreground: #968F85 !important;
   --placeholder: #6E685F !important;
@@ -178,4 +185,16 @@ html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body[data
   padding: 0.4em 0.9em !important;
   border-radius: 0 8px 8px 0 !important;
   color: #CEC7BC !important;
+}
+
+/* Tailwind v4 `@layer utilities` `!bg-background/70` 优先级反转兜底（仅 claude-warm 非原版档） */
+@layer base {
+  :is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) [data-testid="agent-message-bubble"] :is([data-markdown-root], .select-text, .prose, .markdown) :not(pre) > code {
+    background-color: var(--ag-bubble-inline-code-bg, #2A2521) !important;
+    border: var(--ag-bubble-inline-code-border, 1px solid rgba(217, 119, 87, 0.22)) !important;
+  }
+
+  :is(html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"])[data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.dark, html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.theme-dark) [data-testid="agent-message-bubble"] .md-code-surface {
+    background-color: var(--ag-bubble-code-surface-bg, #151412) !important;
+  }
 }

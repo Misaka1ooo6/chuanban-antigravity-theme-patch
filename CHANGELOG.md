@@ -4,6 +4,89 @@
 
 ---
 
+## [v6.2.2] - 2026-12-02
+
+> **适用版本**：Antigravity `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+`（macOS `2.37.0` & Insiders × Windows 11 `2.37.0` / `2.36.0+` × Linux）
+
+### Fixed & Hardened (M1 + M2 Auto-Load & Zero-AI-Intervention Robustness Overhaul)
+- **全面重构 `M1 + M2` 自动接管状态机，根治新装/重开/开机慢启动/右键打开时“自动加载不上补丁、被迫找 AI 辅助 `relaunch`”的顽疾（`install.mjs` / `core/daemon.mjs`）**：
+  - **终端执行 `install` 空闲自动接管（内置三态进程树识别）**：新增 `detectAntigravityHostSessionContext()` 精准区分「外部系统终端」、「客户端内建底部终端」与「客户端 AI Agent 会话（`ANTIGRAVITY_SOURCE_METADATA`）」。当用户在外部终端执行 `node install.mjs install` 且已打开的客户端未带 CDP 参数、近 15s 无活跃对话写入时，当场自动平滑重启并完成注入验收（装完即生效）；在内建底部终端执行时先安全退出 `0` 再异步派发 `1.2s` 独立接力；在 AI Agent 会话内调用则自动暂缓绝不中断当前对话；
+  - **消除 `.db-wal` 冷启动误判永久拉黑，改「一击出局」为「流式暂缓自愈」**：新增 `hasSustainedConversationWalActivity()` 跨采样拍增量追踪（含 `prev.seenAtMs < procBirthMs` 跨重启前序进程旧快照归零隔离），自动豁免客户端每次冷启动前 `4.5s` 恢复历史工作区产生的单次 `.db-wal` 触碰；即使真有活跃对话流式写入，也仅暂缓本拍（`defer`，彻底废除在 WAL 门禁中写入 `exemptedHostPidByChannel` 永久拉黑），待流式结束仍在接管窗口内即无感接管；
+  - **多场景自适应冷启动接管时间窗 + Windows `PT1M`（1 分钟）极速保活**：新增 `computeColdStartTakeoverWindowSec()`，将常规冷启动窗口由 `12s` 扩至 **`35s`**、守护进程刚复活补救窗设为 **`65s`**、客户端更新重启窗由 `25s` 扩至 **`90s`**、系统开机早期登录窗设为 **`120s`**；同时将 Windows 计划任务 `TimeTrigger` 保活周期由 `PT5M` 收紧至 **`PT1M`**（守护在线时 `--keep-alive` `25ms` 零开销退出，意外被杀后 `<=60s` 自愈复活）；
+  - **Windows M1 全入口补齐（资源管理器右键菜单 + `antigravity://` 协议 + 自启 `.lnk` + 更新后自愈）**：`install.mjs` 与 `daemon.mjs` 同步扫描并修补 `Directory\shell`、`Directory\Background\shell`、`*\shell`、`Drive\shell`、`Applications\Antigravity*.exe\shell\open` 及 `antigravity(-insiders)\shell\open` 注册表命令（支持机器级 `HKLM` 安装的无提权 `HKCU` 覆盖、预带参 `HKLM` 幂等跳过及 `uninstall` 零残留还原）以及 `Startup` 自启目录 `.lnk`；
+  - **解除健康重启误触发熔断、双通道独立自愈与旧版侧栏标签自动替换**：将熔断器精确限定为「5 分钟内连续 **未确认失败** 达 `3` 次才熔断」（健康确认连通后自动清零 `unconfirmedStreak`），允许正常高频开关客户端；已确认冷却缩至 `4s`、未确认冷却缩至 `20s` 且优先 `defer`，修复 `stable` 与 `insiders` 同时安装运行时的单通道短路盲区，并在 `openTokenAnalyticsInAuxPane()` 自动关闭并重建从 `v6.2.0` 升级残留的失效 `__/` 旧路由侧栏标签；
+  - **升级「Token 统计」原生多彩统计看板图标、恢复原版防风控说明文案并优化模型选择器思考强度间距（`plugins/chuanban-token-analytics/` / `src/runtime/07-i18n-engine.js` / `src/styles/02-composer-and-perf.css`）**：新增 `assets/logo.svg` 多彩柱状趋势看板图标（联动左侧扩展栏、右侧分屏标签、插件管理页、看板顶栏与设置快捷入口替换默认黑色拼图图标），将顶栏副标题恢复为原版「不主动查询官方接口，仅识别本地数据库进行离线被动计算，降低违规风险」，并修复底部模型选择器（如 `Gemini 4 Carbon` + `中`）汉化时前导空格被吞导致模型名与思考强度紧贴的问题，补充均匀视觉呼吸间距。
+
+---
+
+## [v6.2.1] - 2026-12-02
+
+> **适用版本**：Antigravity `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+`（macOS `2.37.0` & Insiders × Windows 11 `2.37.0` / `2.36.0+` × Linux）
+
+### Fixed & Optimized
+- **修复主界面（`HOME_VIEW` 未打开对话时）点击设置内「`Token 统计 ↗`」无法弹出看板的问题，并升级为「对话内右栏 + 主界面全宽看板 / 左侧扩展栏常驻」双入口协同（`plugins/chuanban-token-analytics/` / `src/runtime/08-context-menu-and-amark.js`）**：
+  - **双入口零冲突路径注册**：针对 Antigravity `2.37.0` 主界面（`/` `div.agy-home`）不挂载右侧辅助边栏 `aux_pane` 的宿主架构，在 `sidecar.json` 同时声明互不为前缀的 `/pane`（`SIDECAR_UI_ENTRYPOINT_AUX_PANE`）与 `/global`（`SIDECAR_UI_ENTRYPOINT_SIDEBAR`）双视图，`main.mjs` 同步服务 `/`、`/pane`、`/global` 全路由；
+  - **全场景一键瞬达**：当处于 `/c/<cid>` 对话视图时，点击设置「`Token 统计 ↗`」仍在**右侧辅助边栏**秒弹；当处于主界面（未打开对话）时，点击设置「`Token 统计 ↗`」自动走全局路由（`140ms`）直接在主界面展开全宽 4 列原生看板，同时左侧主边栏「扩展插件」分区原生常驻 **`Token 统计`** 一键直达项（左栏收起时自动降级 `pushState + popstate` 无刷新直达）。
+
+---
+
+## [v6.2.0] - 2026-12-02
+
+> **适用版本**：Antigravity `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+`（macOS `2.37.0` & Insiders × Windows 11 `2.37.0` / `2.36.0+` × Linux）
+
+### Architecture Overhaul (Antigravity `2.37.0` Native Engine Alignment)
+- **全面重构为「同源令牌 SSoT + 双态原生变量注入 (`bridge` ↔ `yield`) + 原生双插件协同」三层架构（`tokens/` / `src/` / `plugins/` / `scripts/build.mjs`）**：
+  - **8 套全量皮肤同源化（`tokens/themes/*.json`）**：将浅色 5 槽（`morandi` 莫兰迪矿灰、`absolutely` Absolutely!、`claude-desktop-purewhite` 素绢浅雾、`vintage-deep` 敦煌古壁、`meadow` 草墨石砚）与深色 3 槽（`onyx` 深海石青、`claude-warm` 暖纸深色、`forest-night` 幽林深色）统一定义为对齐 `exa.cortex_pb.PluginThemeItem` 的 18 槽 `seeds` + 18 槽 `syntax` + 双槽高清壁纸单一事实源（覆盖 41 个历史预设别名，老用户 `user/config.json` 100% 无缝继承），同步自动编译产出纯净合规的官方主题插件 `plugins/chuanban-antigravity-themes/`；
+  - **零静态色表 & 双态注入引擎（`core/theme.css` `-68.5%`）**：彻底移除旧版 ~190 KB 硬编码静态色表与按皮肤重复覆盖规则，`core/theme.css` 由 `277 KB` 精炼至 `87 KB` 纯语义变量驱动样式表（清零全部右端 `> *` 通配选择器）；前端新增 `01-theme-bridge.js`，在 `bridge` 过渡态下通过单张 `#ag-theme-bridge-vars` 原子注入 18 槽官方变量、Onyx 层级阶梯与 18 槽 `--syntax-*`（切回「原版配色」一键卸载零内联残留），并支持检测 `jetski.pluginThemePresetCache.v1` 在官方开放日零重写自动退让至 `yield` 态；
+  - **深度对齐 `2.37.0` 三大容器特性**：原生联动 `jetski.contrast = "2"` / `body[data-agy-contrast="strong"]` 强对比度 4 槽色板与草墨石砚 `2560×1792` 壁纸 `55%` 遮罩面纱（`data-strong-contrast-veil`）；实时监听 `body[data-has-*-browser-hole]` 在内置三层 WCV 浏览器开孔时自动撤离壁纸并直读 `--background` 零延迟同步 `wcvBrowser.setThemeColor`；检测 `electronNative.customWindowControls === true` 自动跳过原生 `setTitleBarOverlay`；新增 `2.37.0` 界面汉化词条并增加构建期大小写唯一性硬门禁（总词典 `2,392` 条，Windows PowerShell 5.1 `ConvertFrom-Json` 零碰撞），支持 `scripts/build.mjs --edition zh|en` 跨操作系统逐字节确定性同源编译中/英双仓发行包。
+- **「Token 统计」正式升级为零 CDP 官方原生右侧栏 UI Plugin (`plugins/chuanban-token-analytics/`)**：
+  - **剥离主窗重型 Modal 并 100% 继承 `v6.1.7` 全功能体验**：全量 1,100+ 本地 SQLite 历史聚合完整迁入基于官方 `sidecar_sdk` 的只读原生辅助分屏插件（`SIDECAR_UI_ENTRYPOINT_AUX_PANE`，中文仓侧栏标题 `Token 统计` / 英文仓 `Token Analytics`），完整保留 5 档时间（`今天 / 7天 / 30天 / 90天 / 全部`）、4 档口径（默认 `等效成本` / `总 Token` / `净增消耗` / `调用次数`）、响应式零截断 4 格 KPI 与双行离线 API 参考估价胶囊、26 周月/周刻度热力图与近 14 天趋势柱状图（支持点击单日下钻）、`#ag-ta-cursor-tip` 零延迟跟随明细气泡、三色构成堆叠条、`Claude & GPT` 共享配额池说明、`#ag-ta-search-input` 实时搜索（`80ms` 防抖）、`Shift+点击` 无缓存全量重扫、`user/config.json` `tokenPricing` 自定义覆盖以及外观 `[ EN | 中文 ]` 免刷同步切换；`core/daemon.mjs` 净减 `64.6 KB`、`core/runtime.js` 移除 2,760 行旧弹窗状态机，并在系统设置左侧栏提供首击瞬弹的「`Token 统计 ↗`」快捷入口（兼容右栏收起态与已开终端/扩展标签页态）；
+  - **一键安装、NTFS 无锁覆盖与 `v6.1.x → v6.2.0` 无感热升级闭环（`install.mjs`）**：`install`、`upgrade`（经 Bootstrap Handoff）、`uninstall` 与 `doctor` 全生命周期采用 Windows NTFS 运行态无锁原地同步（`syncDirInPlace` / `removeDirSafe`）与 Sidecar 磁盘更新自热载守卫，自动纳管 `~/.gemini/config/plugins/{chuanban-antigravity-themes,chuanban-token-analytics}` 跨平台部署与健康检查，存量 `v6.1.x` 用户直接在线零重启热升级即可自动就位全部原生插件。
+
+---
+
+## [v6.1.7] - 2026-12-01
+
+> **适用版本**：Antigravity `2.37.0` / `2.36.0+` / `2.35.x` / `2.34.0+`（macOS `2.37.0` & Insiders × Windows 11 `2.36.0+` × Linux）
+
+### Fixed & Optimized
+- **修复更新客户端后 60 秒内二次重启撞上 M2 冷却锁导致新进程被永久豁免、主题掉线的缺陷（`core/daemon.mjs` / `install.mjs`）**：
+  - **双态冷却与按通道隔离**：宿主主窗一旦通过 `promoteToHost()` 确认接力后 CDP 成功连通，自动在 `ag-cdp-relaunch-guard.json` 按通道写入 `cdpConfirmedAtMs` 结案标记，将已成功接力的防抖冷却由 `60s` 收敛至 `8s`（且确认后至少稳定 `3s`），彻底避免更新后短时间再次重开（如 40s 内二次重启）误撞死循环保护门；未确认 CDP 连通的失败/进行中接力仍严格保持 `60s` 硬冷却，并新增「单通道 5 分钟最多自动接力 3 次」滑动窗口硬熔断杜绝外源循环重启；
+  - **窗内暂缓不误拉黑 & 标准日志可观测**：若命中短暂冷却且剩余冷却时间小于当前冷启动窗口，改为本拍暂缓（不写入 `ignoredUnflaggedHostPids` / `exemptedHostPidByChannel`），待下一拍冷却到期直接完成接力；真正触发豁免时同步打印至守护进程标准日志并给出 `install.mjs relaunch` 恢复提示。
+- **修复「Token 统计」中 `/btw` 支线提问快照库（`trajectory_type = 22`）重复计入父会话历史消耗与无标题孤儿行问题（#57 · `core/daemon.mjs` / `core/runtime.js`）**：
+  - **双层去重彻底消除分叉克隆水分（`TA_CACHE_SCHEMA_REV = 6`）**：单库解析期直接拦截 `kv.cascade_id !== dbId` 的跨会话克隆 `gen_metadata` 记录，并在聚合期按「主会话 → 子 Agent → `/btw` 支线」优先级维护全局 `request_id` 去重集，同时杜绝删父会话后的历史消耗「幽灵复活」与慢盘分批扫描跳变；
+  - **防回溯误判的父会话归属解析与零额外 I/O 提问摘要提取**：倒序解析 `parent_references` 首条异会话记录（`field 6 !== dbId`）精准锚定父主会话与分叉步（100% 兼容主会话与支线内部的编辑回溯），顺带从分叉后首条用户消息提取提问摘要，将 `/btw` 自动折叠挂载至父主会话子行（独立 `/btw` 徽标与支线计数，不污染「子 Agent」数量 KPI 与「子智能体协作」场景分布）。
+- **修复文件胶囊右键「用 Amark 打开」被宿主 `brain/` 产物路由截胡及 `.txt` 不唤起右侧栏的问题（`core/runtime.js`）**：
+  - 发送 `__agOpenInAmark` 预载后不再模拟左键 `clickableEl.click()`（避免 `brain/<cid>/*.md` 被宿主硬编码拦截进原生 Artifact 审批预览，或 `.txt` 无法触发面板打开），改为直接调用 `ensureAmarkOpenInAuxPane({ waitForConversationRoute: false })` 定向展开/切换至右侧栏 `Amark` 标签页（同时优先从 `/c/<cid>` 提取主会话 ID，兼容在 `/btw` 支线或子面板内右键打开）；
+  - 恢复 `.md` 文件右键菜单中的「在编辑器中打开」共存项，使左键/原生编辑器打开（查看带 `Proceed` 按钮的原生 Artifact 视图）与右键「用 Amark 打开」互不抢道。
+
+---
+
+## [v6.1.6] - 2026-12-01
+
+> **适用版本**：Antigravity `2.36.0+` / `2.35.x` / `2.34.0+`（macOS `2.36.0` & Insiders × Windows 11 `2.36.0+` × Linux）
+
+### Fixed & Optimized
+- **修复 `Amark` 全屏发起新对话提示词双次注入竞态，并支持全屏新建对话后自动退居右侧辅助分屏（`core/runtime.js` / `core/daemon.mjs`）**：
+  - **根治 Lexical 输入框提示词双次拼接**：`injectTextIntoEditable()` 改为先清空草稿选区、首选派发同步 `ClipboardEvent('paste')` 并以 `ev.defaultPrevented` 即时判定消费状态，彻底消除 `execCommand('insertText')` 返回 `false` 与异步 DOM 刷新导致的二次 `beforeinput` 重复写入；
+  - **全屏新建对话自动滑出右侧 `aux_pane` 继续工作（能力信标升级 `version: 2` / `openAuxPane: true`）**：新增 `ensureAmarkOpenInAuxPane()`（全链路基于 `data-testid` 零语言耦合，兼容 `2.36.0` `new-tab-search-input` 启动面板与经典扩展菜单），在全屏或反向激活新会话切入 `/c/<newCid>`（及空提示词新建对话页）时自动展开右侧栏并激活 `Amark` 标签页。
+
+---
+
+## [v6.1.5] - 2026-12-01
+
+> **适用版本**：Antigravity `2.36.0+` / `2.35.x` / `2.34.0+`（macOS `2.36.0` & Insiders × Windows 11 `2.36.0+` × Linux）
+
+### Added & Fixed
+- **补齐 `Amark` 插件前半程一键新建对话桥接与实时能力信标（`core/daemon.mjs` / `core/runtime.js`）**：
+  - 在现有零耦合 `amarkFocusWatchers` 中维护 `focus/_theme_bridge_caps.json` 实时能力信标（含 `pid` 存活校验，主题禁用/卸载或守护进程退出时自动清理）并顺带监听 `focus/_create_chat_request.json`（零额外 watcher）；
+  - 新增 `window.__ag_amark_create_conversation` 及 `amark:create-conversation` `postMessage` 双通道（按 `requestId` 强去重，严防误写入老对话 `/c/...` 输入框），使全屏 Amark（`global` 视图）在开启主题时即可一键定位对应工作区新建对话并填入/发送首轮指令，配合 Amark Hook 自动接力挂载文档。
+- **修复最大化副栏展开态悬浮输入框 / 语音听写框顶部直角白边刺出、多余分割线、扁平贴底及副栏底部状态栏压线问题（`core/theme.css`）**：
+  - **展开态与语音听写外包状态架 `0fr` 精确豁免**：针对展开态 `.agy-floating-composer-expanded` 内 `Evb` 将收起态状态架包裹在 `<div class="relative z-[1]"><div class="agy-floating-composer-shelf-wrap" data-open="false">` 内的 DOM 结构，补齐 `:not(:has(> .agy-floating-composer-shelf-wrap:not([data-open="true"])))` 守卫并显式锁定外框 `21px` 同心圆角，根治状态架未展开时 `.surface-composer-card` 顶部被削成 `0px` 直角刺破圆角边框及顶部出现多余分割线的渲染缺陷（展开状态栏时仍平滑衔接托盘）；同时为输入框 `.border-b` 语音录制条豁免 `.text-red-500`，保留录音红标原色；
+  - **恢复悬浮高程立体投影与 `36px` 底部安全避让**：为昼夜全预设下的 `.agy-floating-composer-pill` 与 `.agy-floating-composer-expanded` 叠加悬浮层立体阴影（兼容聚焦环），并将 `.agy-floating-composer-host` 底部基准统一微抬至 `36px`（高于 `Amark` 等副栏插件 `27px` 底部状态栏 `9px` 呼吸间距）。
+
+---
+
 ## [v6.1.4] - 2026-11-30
 
 > **适用版本**：Antigravity `2.36.0+` / `2.35.x` / `2.34.0+`（macOS `2.36.0` & Insiders × Windows 11 `2.36.0+` × Linux）

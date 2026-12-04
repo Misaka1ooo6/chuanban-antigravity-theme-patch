@@ -1,9 +1,13 @@
 {
   "name": "chuanban-antigravity-theme-patch",
-  "version": "6.1.4",
+  "version": "6.2.2",
   "minNodeVersion": "22.0.0",
   "minAntigravityVersion": "2.34.0",
   "fullMetricsNodeVersion": "22.13.0",
+  "bundledPlugins": [
+    "chuanban-antigravity-themes",
+    "chuanban-token-analytics"
+  ],
   "distribution": {
     "notionGuide": "https://chuanban.notion.site/chuanban-antigravity-theme-patch-db7c5846f37546be9481cd791aed0554",
     "googleDriveFullBundle": "https://drive.google.com/drive/folders/1NX92SgVUqtSjWg6bt6sIJXy-cn7J_boC",
@@ -11,20 +15,20 @@
   },
   "files": {
     "daemon.mjs": {
-      "sha256": "a1424c17b2f37190875940baff91f2a7bce583af1c600b7d915c50d5c29f0fc0",
-      "bytes": 424845
+      "sha256": "72b3ee071abb6df6c3989c4cd6cfc55efea42fd082feb7d56abe1ef8fdfee8ad",
+      "bytes": 384193
     },
     "runtime.js": {
-      "sha256": "6c7108022e22771ae07c9eec92b485834d304fd54b53fa7284bbcee5dcda5066",
-      "bytes": 559555
+      "sha256": "bfdc379d3b76ff8a2d43906bf84323988ca992de37a9e9dfcbfbdc292a6d7a92",
+      "bytes": 510282
     },
     "theme.css": {
-      "sha256": "23cfe06f1b53e637c5f0dbac8c2b6aa6605ece1768fe8644c0f15f9368128a90",
-      "bytes": 274783
+      "sha256": "93f306a6541e186cef015a3e654135e983ffd724e5b78f8ae8337c4e50e7fca0",
+      "bytes": 89110
     },
     "i18n.json": {
-      "sha256": "69abe1604b0d2ef743c327054002af55186e67628c77bffa3d261b13e6ac8d46",
-      "bytes": 147863
+      "sha256": "7541c20e6d48e4ca8d789cdbb66243f72b8eed7379bbe489cae8610885f0d379",
+      "bytes": 148581
     }
   }
 }
