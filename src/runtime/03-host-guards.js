@@ -3,6 +3,7 @@
   // ============================================================================
   window.__ag_settings_click_fn = (e) => {
     if (IS_SWARM_PLUGIN_FRAME || MODULES.deadlockHealer === false) return;
+    if (e && e.target && isPdfSubtree(e.target)) return;
     const btn = e.target && e.target.closest && e.target.closest('[data-testid="settings-button"]');
     if (!btn) return;
 
@@ -331,7 +332,7 @@
   window.__ag_zoom_keydown_fn = (e) => {
     if (MODULES.zoomShortcuts === false || MODULES.deadlockHealer === false) return;
     if (e.isComposing) return;
-    const isMac = detectedOs === 'darwin';
+    const isMac = DETECTED_OS === 'darwin';
     const modKey = isMac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
     if (!modKey || e.altKey) return;
 

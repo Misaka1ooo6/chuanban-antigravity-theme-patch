@@ -228,6 +228,23 @@
     return Boolean(document.querySelector && document.querySelector('.theme-standalone[data-has-browser-hole="true"]'));
   }
 
+  function syncChatWallpaperBodyAttr(bridgeMounted = false) {
+    if (IS_SWARM_PLUGIN_FRAME || !document.body) return;
+    let hasChatWp = Boolean(bridgeMounted);
+    if (!hasChatWp && typeof document.querySelector === 'function') {
+      try {
+        hasChatWp = Boolean(document.querySelector('[data-plugin-theme-wallpaper="chat"]'));
+      } catch (e) {}
+    }
+    if (hasChatWp) {
+      if (document.body.getAttribute('data-ag-has-chat-wallpaper') !== '1') {
+        document.body.setAttribute('data-ag-has-chat-wallpaper', '1');
+      }
+    } else if (document.body.hasAttribute('data-ag-has-chat-wallpaper')) {
+      document.body.removeAttribute('data-ag-has-chat-wallpaper');
+    }
+  }
+
   function syncChuanbanBridgeWallpaper(theme, contrast, yieldOfficial, isNative) {
     if (IS_SWARM_PLUGIN_FRAME || !document.body) return;
     const existing = document.querySelector('[' + BRIDGE_WALLPAPER_ATTR + ']');
@@ -236,12 +253,14 @@
 
     if (!wp || !dataUri || hasActiveWcvBrowserHole()) {
       if (existing) existing.remove();
+      syncChatWallpaperBodyAttr(false);
       return;
     }
 
     const isStrong = Number(contrast) === 2;
     const wpSig = `${theme.id}|${wp.src}|${wp.opacity ?? 1}|${wp.rendering || 'auto'}|${isStrong ? 2 : 1}`;
     if (existing && existing.getAttribute('data-ag-wp-sig') === wpSig) {
+      syncChatWallpaperBodyAttr(true);
       return;
     }
 
@@ -265,6 +284,7 @@
       if (document.body.prepend) document.body.prepend(host);
       else document.body.appendChild(host);
     }
+    syncChatWallpaperBodyAttr(true);
   }
 
   function clearChuanbanThemeBridge() {
@@ -272,6 +292,7 @@
     if (styleEl) styleEl.remove();
     const wpEl = document.querySelector && document.querySelector('[' + BRIDGE_WALLPAPER_ATTR + ']');
     if (wpEl) wpEl.remove();
+    syncChatWallpaperBodyAttr(false);
     if (document.documentElement) {
       for (const a of ['data-ag-v7-mode', 'data-ag-v7-theme', 'data-ag-prose', 'data-ag-flat-surface', 'data-ag-zero-ink-bleed']) {
         document.documentElement.removeAttribute(a);
@@ -396,10 +417,28 @@
           ]
         });
         window.__ag_wcv_hole_obs = obs;
+        const onChatWpProbeAnim = (ev) => {
+          if (ev && ev.animationName === 'ag-chat-wp-probe') {
+            const st = window.__ag_v620_bridge_state;
+            syncChatWallpaperBodyAttr(Boolean(st && st.active && st.mode === 'bridge' && document.querySelector('[' + BRIDGE_WALLPAPER_ATTR + ']')));
+          }
+        };
+        document.addEventListener('animationstart', onChatWpProbeAnim, true);
+        // Lightweight unmount sync strictly for yield mode (official plugin chat wallpapers mount/unmount across routes)
+        const yieldWpSyncTimer = setInterval(() => {
+          if (document.hidden) return;
+          const st = window.__ag_v620_bridge_state;
+          if (!st || !st.active || st.mode !== 'yield') return;
+          syncChatWallpaperBodyAttr(false);
+        }, 1000);
         window.__ag_cleanup_fns.push(() => {
           try {
             obs.disconnect();
           } catch (e) {}
+          try {
+            document.removeEventListener('animationstart', onChatWpProbeAnim, true);
+          } catch (e) {}
+          clearInterval(yieldWpSyncTimer);
           window.__ag_wcv_hole_obs = null;
         });
       } catch (e) {}

@@ -288,14 +288,18 @@ export function resolveModelPricing(modelName, poolName, customRules = []) {
   if (s.includes("haiku")) return { in: 1.0, cache: 0.1, out: 5.0, approx: false, custom: false };
   if (s.includes("gpt-oss 120b") || s.includes("gpt-oss-120b")) return { in: 0.15, cache: 0.04, out: 0.6, approx: false, custom: false };
   if (s.includes("gpt-oss 20b") || s.includes("gpt-oss-20b") || s.includes("gpt-oss")) return { in: 0.075, cache: 0.02, out: 0.3, approx: false, custom: false };
-  if (s.includes("hydrogen")) return { in: 0.75, cache: 0.075, out: 3.75, approx: true, custom: false };
+  // Gemini 4 published standard rates (USD per 1M tokens, effective 2026-12-01).
+  const orchestrated = s.includes("orchestrator");
+  if (s.includes("hydrogen")) return { in: 1.5, cache: 0.075, out: 7.5, approx: orchestrated, custom: false };
+  if (s.includes("carbon") || s.includes("argon")) return { in: 4.0, cache: 0.2, out: 20.0, approx: orchestrated, custom: false };
+  if (s.includes("neon")) return { in: 3.0, cache: 0.15, out: 15.0, approx: orchestrated, custom: false };
   if (s.includes("3.8 flash") || s.includes("3.8-flash")) return { in: 0.75, cache: 0.075, out: 3.75, approx: false, custom: false };
   if (s.includes("3.7 flash") || s.includes("3.7-flash") || s.includes("3.6 flash")) return { in: 0.75, cache: 0.075, out: 3.75, approx: true, custom: false };
   if (s.includes("flash lite") || s.includes("flash-lite")) return { in: 0.3, cache: 0.03, out: 2.5, approx: false, custom: false };
   if (s.includes("flash")) return { in: 0.3, cache: 0.03, out: 2.5, approx: false, custom: false };
   if (s.includes("2.5 pro") || s.includes("2.5-pro")) return { in: 1.25, cache: 0.125, out: 10.0, approx: false, custom: false };
   if (s.includes("3 pro") || s.includes("3.1 pro") || s.includes("3-pro") || s.includes("3.1-pro")) return { in: 2.0, cache: 0.2, out: 12.0, approx: false, custom: false };
-  if (s.includes("carbon") || s.includes("neon") || s.includes("argon") || s.includes("orchestrator") || s.includes("gemini 4")) {
+  if (orchestrated || s.includes("gemini 4") || s.includes("gemini-4")) {
     return { in: 2.0, cache: 0.2, out: 12.0, approx: true, custom: false };
   }
   if (p === "Claude") return { in: 2.0, cache: 0.1, out: 10.0, approx: true, custom: false };
@@ -1024,11 +1028,38 @@ function cmpCodeUnit(a, b) {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+export function parseSelectedDates(...inputs) {
+  const seen = new Set();
+  const pushRaw = (val) => {
+    if (!val) return;
+    if (Array.isArray(val) || val instanceof Set) {
+      for (const item of val) pushRaw(item);
+      return;
+    }
+    for (const part of String(val).split(",")) {
+      const s = part.trim();
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+      if (!m) continue;
+      const y = Number(m[1]);
+      const mo = Number(m[2]);
+      const dd = Number(m[3]);
+      if (mo < 1 || mo > 12 || dd < 1 || dd > 31) continue;
+      const dt = new Date(Date.UTC(y, mo - 1, dd));
+      if (dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === dd) {
+        seen.add(s);
+      }
+    }
+  };
+  for (const inp of inputs) pushRaw(inp);
+  return [...seen].sort(cmpCodeUnit);
+}
+
 export function computeAnalytics({
   scope = "all",
   days = 30,
   range = "",
   date = "",
+  dates = null,
   pool = "",
   model = "",
   project = "",
@@ -1070,9 +1101,9 @@ export function computeAnalytics({
   const todayStr = toLocalDateStr(todayStartSec);
   const nowSec = Math.floor(Date.now() / 1000);
 
-  const selectedDate = /^\d{4}-\d{2}-\d{2}$/.test(String(date || "").trim())
-    ? String(date).trim()
-    : "";
+  const selectedDates = parseSelectedDates(date, dates);
+  const selectedDateSet = new Set(selectedDates);
+  const hasDateFilter = selectedDateSet.size > 0;
   const filterPool = String(pool || "").trim();
   const filterModel = String(model || "").trim();
   const filterProject = String(project || "").trim();
@@ -1127,6 +1158,7 @@ export function computeAnalytics({
 
   const dailyMap = new Map();       // YYYY-MM-DD -> full day bucket + projectTotals
   const dailyAllMap = new Map();    // for streak / all-range span
+  const windowDailyMap = new Map(); // YYYY-MM-DD -> filtered window day bucket for peakDay
   const modelMap = new Map();
   const poolMap = new Map();
   const scenarioMap = new Map();
@@ -1325,7 +1357,7 @@ export function computeAnalytics({
       const matchModel = !filterModel || c.model === filterModel;
       const matchNonDate = matchPool && matchModel && matchProject;
 
-      // 26-week heatmap accumulates regardless of short range/selectedDate, respecting pool/model/project filters
+      // 26-week heatmap accumulates regardless of short range/selectedDates, respecting pool/model/project filters
       if (matchNonDate && ts >= heatmapCutoffSec) {
         let d = dailyMap.get(dayKey);
         if (!d) {
@@ -1340,8 +1372,8 @@ export function computeAnalytics({
             thinking: 0,
             calls: 0,
             costUsd: 0,
-            inRange: selectedDate
-              ? dayKey === selectedDate
+            inRange: hasDateFilter
+              ? selectedDateSet.has(dayKey)
               : !rangeStartDateStr || dayKey >= rangeStartDateStr,
             _projTotals: new Map(),
           };
@@ -1364,8 +1396,8 @@ export function computeAnalytics({
         dailyAllMap.set(dayKey, true);
       }
 
-      const inDateWindow = selectedDate
-        ? dayKey === selectedDate
+      const inDateWindow = hasDateFilter
+        ? selectedDateSet.has(dayKey)
         : rangeStartSec <= 0 || ts >= rangeStartSec;
       if (!inDateWindow) continue;
 
@@ -1470,6 +1502,17 @@ export function computeAnalytics({
       activeDaySet.add(dayKey);
       if (rate.approx && !rate.custom) kpi.hasApproxPricing = true;
 
+      let wd = windowDailyMap.get(dayKey);
+      if (!wd) {
+        wd = { date: dayKey, total: 0, weighted: 0, billable: 0, calls: 0, costUsd: 0 };
+        windowDailyMap.set(dayKey, wd);
+      }
+      wd.total += c.total;
+      wd.weighted += callWeighted;
+      wd.billable += c.billable;
+      wd.calls += 1;
+      wd.costUsd += callCost;
+
       kpi.totalTokens += c.total;
       kpi.weightedTokens += callWeighted;
       kpi.inputTokens += c.inTok;
@@ -1561,8 +1604,8 @@ export function computeAnalytics({
   kpi.conversations = kpiRootIds.size;
   kpi.projectCount = kpiProjectKeys.size;
   kpi.activeDays = activeDaySet.size;
-  if (selectedDate) {
-    kpi.windowDays = 1;
+  if (hasDateFilter) {
+    kpi.windowDays = selectedDateSet.size;
   } else if (rangeSpec.days > 0) {
     kpi.windowDays = rangeSpec.days;
   } else if (Number.isFinite(earliestTsInAll)) {
@@ -1586,9 +1629,8 @@ export function computeAnalytics({
   }
   kpi.streakDays = streak;
 
-  // Finalize heatmap records with topProject and determine peakDay within active window
+  // Finalize heatmap records with topProject
   const heatmapOut = [];
-  let peakDay = null;
   for (const d of dailyMap.values()) {
     let topProj = "";
     let topProjVal = -1;
@@ -1598,7 +1640,7 @@ export function computeAnalytics({
         topProj = pn;
       }
     }
-    const cleanDay = {
+    heatmapOut.push({
       date: d.date,
       total: d.total,
       weighted: d.weighted,
@@ -1611,20 +1653,18 @@ export function computeAnalytics({
       costUsd: d.costUsd,
       topProject: topProj,
       inRange: d.inRange,
-    };
-    heatmapOut.push(cleanDay);
-    if (cleanDay.inRange && (!peakDay || cleanDay.weighted > peakDay.weighted)) {
-      peakDay = {
-        date: cleanDay.date,
-        total: cleanDay.total,
-        weighted: cleanDay.weighted,
-        billable: cleanDay.billable,
-        calls: cleanDay.calls,
-        costUsd: cleanDay.costUsd,
-      };
-    }
+    });
   }
   heatmapOut.sort((a, b) => cmpCodeUnit(a.date, b.date));
+
+  // Determine peakDay across the active date/range union
+  let peakDay = null;
+  const sortedWindowDays = [...windowDailyMap.values()].sort((a, b) => cmpCodeUnit(a.date, b.date));
+  for (const wd of sortedWindowDays) {
+    if (!peakDay || wd.weighted > peakDay.weighted) {
+      peakDay = { ...wd };
+    }
+  }
   kpi.peakDay = peakDay;
 
   // Build parent -> children subagent links
@@ -1692,7 +1732,8 @@ export function computeAnalytics({
     range: rangeSpec.range,
     days: rangeSpec.days,
     filters: {
-      date: selectedDate || null,
+      date: selectedDates.length > 0 ? selectedDates.join(",") : null,
+      dates: selectedDates,
       pool: filterPool || null,
       model: filterModel || null,
       project: filterProject || null,

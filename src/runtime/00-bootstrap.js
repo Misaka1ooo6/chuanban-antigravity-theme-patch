@@ -118,6 +118,8 @@
     {
       i18n: true,
       metrics: true,
+      metricsOfficialBtn: true,
+      quotaBar: false,
       tokenAnalytics: true,
       googleFonts: true,
       composerWaxSeal: true,
@@ -187,6 +189,16 @@
       followSystemPairSep: ' · ',
       followSystemNativeDesc: '原版浅色 · 原版深色',
       followSystemTooltip: '随操作系统自动切换浅色与深色预设（点击反极性预设将立即切换预览并退出跟随）',
+      quotaBarEnableLabel: '左下角配额卡片',
+      quotaBarEnableDesc: '纯手动点击查询，关闭后彻底卸载零占用',
+      metricsOfficialBtnLabel: '官方原生配额查询圆环',
+      metricsOfficialBtnDesc:
+        '1、官方原生在右下角提供上下文查询圆环按钮，点击后会显示选项卡。2、这个和左下角的配额查询常驻选项卡功能有所重复，推荐选择一个打开即可，但两个都打开也不会引起任何问题。3、全都关闭的话，也可以在模型选择处查询用量，界面也会更加快速清爽。',
+      tokenIconLabel: '侧栏插件图标',
+      tokenIconColor: '彩色',
+      tokenIconMono: '原味',
+      tokenIconColorTip: '让外置插件以彩色图标显示，更明确其外部插件的身份',
+      tokenIconMonoTip: '让插件统一使用 Antigravity 原生纯色线条的风格，更一体美观',
       updateRowLabel: '主题补丁版本',
       updateUpToDate: '已是最新',
       updatePrereleaseBadge: 'RC 测试版',
@@ -238,6 +250,16 @@
       followSystemPairSep: ' · ',
       followSystemNativeDesc: '純正ライト · 純正ダーク',
       followSystemTooltip: 'OSの設定に合わせてライト／ダークを自動切替（反対極性のプリセットを選ぶと追従を解除して即時切替）',
+      quotaBarEnableLabel: 'サイドバークォータカード',
+      quotaBarEnableDesc: 'クリック時のみ手動取得・オフ時は完全アンロード',
+      metricsOfficialBtnLabel: '公式コンテキストクォータリングボタン',
+      metricsOfficialBtnDesc:
+        '1. 右下には公式のコンテキストクォータリングボタンがあり、クリックで公式ポップオーバーが開きます。2. 左下のサイドバークォータカードと機能が重複するため片方のみオン推奨ですが、両方オンでも問題ありません。3. 両方オフでもモデル選択から使用量を確認でき、より軽快でスッキリします。',
+      tokenIconLabel: 'プラグインアイコン',
+      tokenIconColor: 'カラー',
+      tokenIconMono: '線画',
+      tokenIconColorTip: '外部プラグインをカラーアイコンで表示し、外部プラグインであることを明確に識別',
+      tokenIconMonoTip: 'Antigravity ネイティブの単色ラインスタイルに統一し、一体感のある美しい外観に',
       updateRowLabel: 'パッチバージョン',
       updateUpToDate: '最新',
       updatePrereleaseBadge: 'RC テスト版',
@@ -288,6 +310,16 @@
     followSystemPairSep: ' · ',
     followSystemNativeDesc: 'Original Light · Original Dark',
     followSystemTooltip: 'Auto-switch light/dark presets with OS (clicking an opposite-polarity preset previews immediately and exits follow mode)',
+    quotaBarEnableLabel: 'Sidebar Quota Card',
+    quotaBarEnableDesc: 'Manual click-to-query; completely unloaded when off',
+    metricsOfficialBtnLabel: 'Native Context Quota Ring Button',
+    metricsOfficialBtnDesc:
+      '1. Antigravity natively provides a clickable context quota ring button in the bottom-right corner that opens the official popover. 2. This overlaps with the bottom-left Sidebar Quota Card—enabling just one is recommended, though keeping both on causes no issues. 3. Turning both off keeps the UI faster and cleaner, and you can still check usage in the model selector.',
+    tokenIconLabel: 'Plugin Icons',
+    tokenIconColor: 'Color',
+    tokenIconMono: 'Native',
+    tokenIconColorTip: 'Display external plugins with colorful icons to clearly distinguish them as third-party plugins',
+    tokenIconMonoTip: "Unify plugins with Antigravity's native monochrome line icon style for a cohesive look",
     updateRowLabel: 'Patch Version',
     updateUpToDate: 'Up to date',
     updatePrereleaseBadge: 'Pre-release',
@@ -348,7 +380,7 @@
   }
 
   const DEFAULT_EXCLUDE_I18N =
-    'code, pre, kbd, samp, textarea, input, style, script, noscript, [contenteditable="true"], [data-markdown-root], [data-testid="user-message-content"], .agy-user-bubble, .monaco-editor, .monaco-diff-editor, .view-lines, .xterm, .code-line .line-content, .code-line .token, [class*="onyx-key"], .prose, .markdown, .group\\/file-title, [data-uri^="file:"], [data-uri^="vscode-"], a.inline-pill[href^="file:"], a.inline-pill[href^="vscode-"], [data-testid="conversation-row-sidebar"] a[href^="/c/"], [data-testid="conversation-row-sidebar"] span.truncate, [data-testid="conversation-row-history"] a[href^="/c/"], [data-testid="conversation-row-history"] span.truncate, [data-testid^="conversation-group-"], [data-testid^="conversation-project-"], [data-testid^="sidebar-agent-row-"] span.truncate, [data-testid="sidebar-agent-hover-card-title"], [data-testid="coordinator-hover-card-title"], [data-testid="coordinator-card-title"], [data-testid="coordinator-card-latest-line"], [data-testid="context-provider-hover-card-title"], [data-testid="ask-question-header-text"], [data-testid="ask-question-option-text"], [data-testid="doc-row-title"], [data-testid="conversation-navigator-turn"], [data-testid="side-question-followup-user"], [data-testid="comment-card-text"], [data-testid="automation-name"], [data-testid="automation-instructions-text"], [data-testid="step-plan-item"], [data-testid="live-transcript"], [data-testid="voice-transcript-summary-lead"], [data-testid="voice-transcript-summary-point"], [data-testid="project-header"] span.truncate, [data-testid^="credential-row-"] [data-testid="credential-scope-display"], [data-testid="credential-host-chips"], [data-testid="chat-credential-card-hosts"], [data-testid="chat-mention-chip"], [data-testid^="chat-mention-option-"], [data-testid="session-speaker-label"], [data-testid="session-ref-title"], .msg-body, #raw, [data-testid="swarm-raw"], #swarm-title, #ag-live-metrics-pill, .ag-live-metrics-pill, [data-ag-metrics-pill], #ag-live-metrics-tooltip, #ag-token-nav-section, #ag-token-analytics-panel, #ag-ta-tooltip, [data-ag-token-ui], [data-ag-lang-row="1"], [data-ag-sys-follow-row="1"], [data-ag-patch-update-row="1"], [data-ag-patch-update-drawer="1"], [data-ag-update-nav-dot="1"], [data-ag-no-i18n], [data-ag-plugin-ui], [data-ag-sb-ui], [data-ag-quota-ui], #ag-sb-recent-list-wrap, #ag-sb-kebab-menu, #ag-sb-kebab-submenu, #ag-sb-delete-backdrop';
+    'code, pre, kbd, samp, textarea, input, style, script, noscript, [contenteditable="true"], [data-markdown-root], [data-testid="user-message-content"], .agy-user-bubble, .monaco-editor, .monaco-diff-editor, .view-lines, .xterm, .pdf-sdk-root, .pdf-viewer, .pdfViewer, .textLayer, .annotationLayer, .canvasWrapper, [data-page-number], canvas, .code-line .line-content, .code-line .token, [class*="onyx-key"], .prose, .markdown, .group\\/file-title, [data-uri^="file:"], [data-uri^="vscode-"], a.inline-pill[href^="file:"], a.inline-pill[href^="vscode-"], [data-testid="conversation-row-sidebar"] a[href^="/c/"], [data-testid="conversation-row-sidebar"] span.truncate, [data-testid="conversation-row-history"] a[href^="/c/"], [data-testid="conversation-row-history"] span.truncate, [data-testid^="conversation-group-"], [data-testid^="conversation-project-"], [data-testid^="sidebar-agent-row-"] span.truncate, [data-testid="sidebar-agent-hover-card-title"], [data-testid="coordinator-hover-card-title"], [data-testid="coordinator-card-title"], [data-testid="coordinator-card-latest-line"], [data-testid="context-provider-hover-card-title"], [data-testid="ask-question-header-text"], [data-testid="ask-question-option-text"], [data-testid="doc-row-title"], [data-testid="conversation-navigator-turn"], [data-testid="side-question-followup-user"], [data-testid="comment-card-text"], [data-testid="automation-name"], [data-testid="automation-instructions-text"], [data-testid="automation-command-text"], [data-testid="dynamic-oauth-callback-uri"], [data-testid="live-browser-tab-address"], [data-testid="workspace-trust-folder"], [data-testid="computer-confirmation-agent"], [data-testid="computer-confirmation-message"], [data-testid="computer-app-policy-message"], [data-testid="step-plan-item"], [data-testid="live-transcript"], [data-testid="voice-transcript-summary-lead"], [data-testid="voice-transcript-summary-point"], [data-testid="project-header"] span.truncate, [data-testid^="credential-row-"] [data-testid="credential-scope-display"], [data-testid="credential-host-chips"], [data-testid="chat-credential-card-hosts"], [data-testid="chat-mention-chip"], [data-testid^="chat-mention-option-"], [data-testid="session-speaker-label"], [data-testid="session-ref-title"], [data-testid="sidebar-agent-row-summary"], [data-testid="conversation-hover-card-machine-name"], [data-testid="mobile-deployment-name"], [data-testid="breadcrumb-collapsible-label"], .msg-body, #raw, [data-testid="swarm-raw"], #swarm-title, #ag-live-metrics-pill, .ag-live-metrics-pill, [data-ag-metrics-pill], #ag-live-metrics-tooltip, #ag-token-nav-section, #ag-token-analytics-panel, #ag-quota-panel-token-btn, #ag-ta-tooltip, [data-ag-token-ui], [data-ag-lang-row="1"], [data-ag-sys-follow-row="1"], [data-ag-token-icon-row="1"], [data-ag-metrics-official-btn-row="1"], [data-ag-quota-enable-row="1"], [data-ag-patch-update-row="1"], [data-ag-patch-update-drawer="1"], [data-ag-update-nav-dot="1"], [data-ag-no-i18n], [data-ag-plugin-ui], [data-ag-sb-ui], [data-ag-quota-ui], #ag-sb-recent-list-wrap, #ag-sb-kebab-menu, #ag-sb-kebab-submenu, #ag-sb-delete-backdrop';
 
   function cleanupTokenAnalyticsDom() {
     try {
@@ -360,6 +392,8 @@
       });
       const navSec = document.getElementById('ag-token-nav-section');
       if (navSec) navSec.remove();
+      const quotaTokenBtn = document.getElementById('ag-quota-panel-token-btn');
+      if (quotaTokenBtn) quotaTokenBtn.remove();
       const panelEl = document.getElementById('ag-token-analytics-panel') || window.__ag_ta_last_panel_el;
       if (panelEl) {
         if (panelEl._agTaResizeObs) {
@@ -489,6 +523,18 @@
       cancelAnimationFrame(window.__ag_surface_sync_raf);
     } catch (e) {}
     window.__ag_surface_sync_raf = null;
+  }
+  if (window.__ag_sidecar_settle_timer) {
+    try {
+      clearTimeout(window.__ag_sidecar_settle_timer);
+    } catch (e) {}
+    window.__ag_sidecar_settle_timer = null;
+  }
+  if (window.__ag_sidecar_sync_raf) {
+    try {
+      cancelAnimationFrame(window.__ag_sidecar_sync_raf);
+    } catch (e) {}
+    window.__ag_sidecar_sync_raf = null;
   }
 
   // 全局持久化的原始英文文本映射表（支持 i18n.override.json 热重载增删改与一键还原）
@@ -917,9 +963,28 @@
       window.__ag_appearance_btn_attr_observer = null;
     }
     try {
-      document.querySelectorAll('[data-ag-sys-follow-row="1"]').forEach((el) => el.remove());
+      document.querySelectorAll('[data-ag-sys-follow-row="1"], [data-ag-token-icon-row="1"], [data-ag-metrics-official-btn-row="1"], [data-ag-quota-enable-row="1"]').forEach((el) => el.remove());
+      document.documentElement.removeAttribute('data-ag-token-icon');
+      document.documentElement.removeAttribute('data-ag-metrics-official-btn');
+      document.querySelectorAll('[data-ag-mono-icon]').forEach((el) => el.removeAttribute('data-ag-mono-icon'));
+      document.querySelectorAll('[data-ag-closed-shelf-wrap]').forEach((el) => el.removeAttribute('data-ag-closed-shelf-wrap'));
+      document.querySelectorAll('[data-ag-ctx-open]').forEach((el) => el.removeAttribute('data-ag-ctx-open'));
+      document.querySelectorAll('[data-ag-slash-wrap-row]').forEach((el) => el.removeAttribute('data-ag-slash-wrap-row'));
+      window.__ag_is_pdf_subtree = null;
+      document.querySelectorAll('[data-ag-orig-tabindex]').forEach((el) => {
+        const orig = el.getAttribute('data-ag-orig-tabindex');
+        if (orig === '') el.removeAttribute('tabindex');
+        else if (orig !== null) el.setAttribute('tabindex', orig);
+        el.removeAttribute('data-ag-orig-tabindex');
+      });
+      window.__ag_ctx_close_bypass = false;
+      window.__ag_sync_official_ctx_btn_state = null;
+      window.__ag_reset_metrics_official_btn_ui = null;
       document.querySelectorAll('[data-ag-lang-row="1"]').forEach((el) => el.remove());
       document.querySelectorAll('[data-ag-patch-update-row="1"], [data-ag-patch-update-drawer="1"], [data-ag-update-nav-dot="1"]').forEach((el) => el.remove());
+      document.querySelectorAll('[data-ag-plugin-settings-box="1"]').forEach((el) => el.remove());
+      document.querySelectorAll('[data-ag-appearance-card="1"]').forEach((el) => el.removeAttribute('data-ag-appearance-card'));
+      document.querySelectorAll('[data-ag-appearance-theme-row="1"]').forEach((el) => el.removeAttribute('data-ag-appearance-theme-row'));
       window.__ag_on_update_status = null;
       window.__ag_cached_update_status = null;
       try {
@@ -999,6 +1064,54 @@
       } catch (e) {}
       window.__ag_surface_settle_timer = null;
     }
+    if (window.__ag_sidecar_sync_raf) {
+      try {
+        cancelAnimationFrame(window.__ag_sidecar_sync_raf);
+      } catch (e) {}
+      window.__ag_sidecar_sync_raf = null;
+    }
+    if (window.__ag_sidecar_settle_timer) {
+      try {
+        clearTimeout(window.__ag_sidecar_settle_timer);
+      } catch (e) {}
+      window.__ag_sidecar_settle_timer = null;
+    }
+    if (window.__ag_sidecar_req_handler && typeof window.removeEventListener === 'function') {
+      try {
+        window.removeEventListener('message', window.__ag_sidecar_req_handler);
+      } catch (e) {}
+      window.__ag_sidecar_req_handler = null;
+    }
+    if (!IS_SWARM_PLUGIN_FRAME && typeof document.querySelectorAll === 'function') {
+      try {
+        const curDark = !!(
+          document.documentElement.getAttribute('data-theme') === 'dark' ||
+          (document.body && document.body.classList && document.body.classList.contains('dark'))
+        );
+        const resetMsg = {
+          type: 'ag-sidecar-theme',
+          payload: {
+            themeType: curDark ? 'dark' : 'light',
+            theme: curDark ? 'Default Dark' : 'Default Light',
+            cssVariables: {}
+          },
+          chuanbanSync: true
+        };
+        const frames = document.querySelectorAll('iframe[data-testid="sidecar-iframe"], iframe[src^="plugin://"]');
+        for (let i = 0; i < frames.length; i++) {
+          const fr = frames[i];
+          const src = String((fr && fr.getAttribute && fr.getAttribute('src')) || (fr && fr.src) || '');
+          if (/^plugin:\/\/swarm--/i.test(src)) continue;
+          if (fr && fr.contentWindow && typeof fr.contentWindow.postMessage === 'function') {
+            try {
+              fr.contentWindow.postMessage(resetMsg, '*');
+            } catch (e) {}
+          }
+        }
+      } catch (e) {}
+    }
+    window.__ag_broadcast_sidecar_theme_fn = null;
+    window.__ag_last_sidecar_theme_sig = '';
     if (window.__ag_mode_obs_raf) {
       try {
         cancelAnimationFrame(window.__ag_mode_obs_raf);
@@ -1203,4 +1316,182 @@
     document.removeEventListener('DOMContentLoaded', window.__ag_disabled_dcl_fn);
     window.__ag_disabled_dcl_fn = null;
   }
+
+  // ============================================================================
+  // 0.9 统一 O(1) 缓存 PDF 预览子树识别（Issue #84）
+  // 覆盖 i18n / appearance / metrics 三组常驻 Observer 与文档事件监听；
+  // 仅使用精确类名/属性/标签匹配（热路径零 [class*="..."]）+ 300ms 节流大尺寸 <canvas> 容器识别，
+  // WeakMap 同时缓存 true 与 false，并在动态预览容器变更或 PDF 关闭时自动失效刷新。
+  // ============================================================================
+  const PDF_SUBTREE_SELECTOR =
+    '.pdf-sdk-root, .pdf-viewer, .pdfViewer, .textLayer, .annotationLayer, .canvasWrapper, [data-page-number], canvas';
+  const PDF_CONTAINER_BOUNDARY_SEL =
+    '[data-side-panel-body], [data-main-content-body], [data-pane-id], [data-tiling-pane], [data-split-root], .agy-inset-shell, .agy-sheet, [role="dialog"], .settings-modal-container, header, nav, aside, main';
+  const PDF_NON_PREVIEW_GUARD_SEL =
+    '[id="antigravity.agentSidePanelInputBox"], [data-testid="agent-input-box"], [data-testid="conversation-view"], [data-testid="conversation-list-sidebar"], [data-testid="settings-button"], [data-side-panel-strip], [role="dialog"], .settings-modal-container, [data-testid="side-question-tab-conversation"], [data-testid="subagent-tab-conversation"], [data-testid="home-greeting"], .agy-home, #ag-sidebar-quota-wrap';
+  const PDF_IGNORE_CANVAS_ANCESTOR_SEL =
+    '[data-testid="conversation-view"], [data-testid="conversation-list-sidebar"], [role="dialog"], .settings-modal-container, .xterm, .monaco-editor, .monaco-diff-editor, #ag-token-analytics-panel';
+
+  let pdfNodeCache = typeof WeakMap === 'function' ? new WeakMap() : null;
+  let dynamicPdfRootSet = new Set();
+  let lastPdfCanvasScanTs = 0;
+  let lastPdfCanvasCount = 0;
+  let lastPdfCanvasFirstRef = null;
+  let lastPdfCanvasLastRef = null;
+  const PDF_CANVAS_SCAN_THROTTLE_MS = 300;
+  const PDF_CANVAS_MAX_INSPECT = 64;
+
+  function pdfRootSetsEqual(a, b) {
+    if (a.size !== b.size) return false;
+    for (const item of a) {
+      if (!b.has(item)) return false;
+    }
+    return true;
+  }
+
+  function refreshDynamicPdfRoots() {
+    if (typeof document === 'undefined' || typeof document.getElementsByTagName !== 'function') return;
+    const canvases = document.getElementsByTagName('canvas');
+    const count = canvases ? canvases.length : 0;
+    if (count === 0) {
+      if (dynamicPdfRootSet.size > 0) {
+        dynamicPdfRootSet.clear();
+        if (typeof WeakMap === 'function') pdfNodeCache = new WeakMap();
+      }
+      lastPdfCanvasCount = 0;
+      lastPdfCanvasFirstRef = null;
+      lastPdfCanvasLastRef = null;
+      return;
+    }
+    const now =
+      typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+    const firstCv = canvases[0] || null;
+    const lastCv = canvases[count - 1] || null;
+    const prevFirst =
+      lastPdfCanvasFirstRef && typeof lastPdfCanvasFirstRef.deref === 'function'
+        ? lastPdfCanvasFirstRef.deref()
+        : lastPdfCanvasFirstRef;
+    const prevLast =
+      lastPdfCanvasLastRef && typeof lastPdfCanvasLastRef.deref === 'function'
+        ? lastPdfCanvasLastRef.deref()
+        : lastPdfCanvasLastRef;
+    const sameCollectionEnds = count === lastPdfCanvasCount && firstCv === prevFirst && lastCv === prevLast;
+    const throttleMs = dynamicPdfRootSet.size > 0 ? PDF_CANVAS_SCAN_THROTTLE_MS : 80;
+    if (sameCollectionEnds && now - lastPdfCanvasScanTs < throttleMs) {
+      return;
+    }
+    lastPdfCanvasScanTs = now;
+    lastPdfCanvasCount = count;
+    lastPdfCanvasFirstRef = firstCv && typeof WeakRef === 'function' ? new WeakRef(firstCv) : firstCv;
+    lastPdfCanvasLastRef = lastCv && typeof WeakRef === 'function' ? new WeakRef(lastCv) : lastCv;
+
+    const nextRoots = new Set();
+    const limit = Math.min(count, PDF_CANVAS_MAX_INSPECT);
+    for (let i = 0; i < limit; i++) {
+      const cv = canvases[i];
+      if (!cv || !cv.isConnected) continue;
+      const w = Number(cv.width) || 0;
+      const h = Number(cv.height) || 0;
+      if (w < 120 || h < 120) continue;
+      const hasExplicitLargeAttr =
+        typeof cv.hasAttribute === 'function' &&
+        cv.hasAttribute('width') &&
+        cv.hasAttribute('height') &&
+        w >= 200 &&
+        h >= 200;
+      if (!hasExplicitLargeAttr) {
+        const cw = Number(cv.clientWidth) || 0;
+        const ch = Number(cv.clientHeight) || 0;
+        if (cw < 120 || ch < 120) continue;
+      }
+      if (cv.closest && cv.closest(PDF_IGNORE_CANVAS_ANCESTOR_SEL)) continue;
+
+      let best = null;
+      let cur = cv.parentElement;
+      for (let depth = 0; depth < 8 && cur && cur !== document.body && cur !== document.documentElement; depth++) {
+        if (cur.matches && (cur.matches(PDF_CONTAINER_BOUNDARY_SEL) || cur.matches(PDF_NON_PREVIEW_GUARD_SEL))) {
+          break;
+        }
+        if (cur.querySelector && cur.querySelector(PDF_NON_PREVIEW_GUARD_SEL)) {
+          break;
+        }
+        best = cur;
+        if (cur.matches && cur.matches('.pdf-sdk-root, .pdf-viewer, .pdfViewer')) {
+          break;
+        }
+        cur = cur.parentElement;
+      }
+      if (best) nextRoots.add(best);
+    }
+
+    if (!pdfRootSetsEqual(nextRoots, dynamicPdfRootSet)) {
+      dynamicPdfRootSet = nextRoots;
+      if (typeof WeakMap === 'function') pdfNodeCache = new WeakMap();
+    }
+  }
+
+  function isPdfSubtree(node) {
+    if (!node) return false;
+    const el = node.nodeType === 3 ? node.parentElement : node;
+    if (!el || el.nodeType !== 1) return false;
+    if (el.tagName === 'CANVAS') return true;
+
+    refreshDynamicPdfRoots();
+
+    if (pdfNodeCache) {
+      const cached = pdfNodeCache.get(el);
+      if (cached !== undefined) return cached;
+    }
+
+    let matched = false;
+    const walked = [];
+    try {
+      if (typeof el.closest === 'function' && el.closest(PDF_SUBTREE_SELECTOR)) {
+        matched = true;
+      } else if (dynamicPdfRootSet.size > 0) {
+        for (
+          let p = el;
+          p && p.nodeType === 1 && p !== document.body && p !== document.documentElement;
+          p = p.parentElement
+        ) {
+          if (dynamicPdfRootSet.has(p)) {
+            matched = true;
+            break;
+          }
+          if (pdfNodeCache) {
+            const pc = pdfNodeCache.get(p);
+            if (pc !== undefined) {
+              matched = pc;
+              break;
+            }
+          }
+          walked.push(p);
+        }
+      }
+    } catch (e) {
+      matched = false;
+    }
+
+    if (pdfNodeCache && (matched || el.isConnected)) {
+      pdfNodeCache.set(el, matched);
+      for (let i = 0; i < walked.length; i++) {
+        const wEl = walked[i];
+        if (matched || (wEl.isConnected && !(wEl.matches && wEl.matches(PDF_CONTAINER_BOUNDARY_SEL)))) {
+          pdfNodeCache.set(wEl, matched);
+        }
+      }
+    }
+    return matched;
+  }
+
+  window.__ag_is_pdf_subtree = isPdfSubtree;
+  window.__ag_cleanup_fns.push(() => {
+    dynamicPdfRootSet.clear();
+    if (typeof WeakMap === 'function') pdfNodeCache = new WeakMap();
+    lastPdfCanvasScanTs = 0;
+    lastPdfCanvasCount = 0;
+    lastPdfCanvasFirstRef = null;
+    lastPdfCanvasLastRef = null;
+    window.__ag_is_pdf_subtree = null;
+  });
 

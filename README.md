@@ -1,12 +1,12 @@
-# 船板的 Antigravity 主题、字体与汉化补丁 (v6.2.2)
+# 船板的 Antigravity 主题、字体与汉化补丁 (v6.3.11)
 
-[![Version](https://img.shields.io/badge/version-6.2.2-3D6470.svg)](https://github.com/Anarcadia/chuanban-antigravity-theme-patch)
-[![Antigravity](https://img.shields.io/badge/Antigravity-2.37.0%2B-3F6E7A.svg)](https://github.com/Anarcadia/chuanban-antigravity-theme-patch)
+[![Version](https://img.shields.io/badge/version-6.3.11-3D6470.svg)](https://github.com/Anarcadia/chuanban-antigravity-theme-patch)
+[![Antigravity](https://img.shields.io/badge/Antigravity-2.39.0%2B-3F6E7A.svg)](https://github.com/Anarcadia/chuanban-antigravity-theme-patch)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.0.0%20(22.13%2B%20Full)-339933.svg)](https://nodejs.org/)
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey.svg)](https://github.com/Anarcadia/chuanban-antigravity-theme-patch)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> **Language Editions / 语言平行版**：**简体中文完整汉化版（当前仓库）** · [**Global English Lightweight Edition (**](https://github.com/Anarcadia/chuanban-antigravity-theme)`chuanban-antigravity-theme` [**· 0 CJK Dict /**](https://github.com/Anarcadia/chuanban-antigravity-theme) `<1 MB` [**Fonts)**](https://github.com/Anarcadia/chuanban-antigravity-theme)
+> **Language Editions / 语言平行版**：**简体中文完整汉化版（当前仓库）** · **[Global English Lightweight Edition (`chuanban-antigravity-theme` · 0 CJK Dict / `<1 MB` Fonts)](https://github.com/Anarcadia/chuanban-antigravity-theme)**
 > 
 > **🇨🇳 中国大陆免代理直连镜像（飞书公开知识库 · 免登录）**：[**主题图文整体落地页**](https://www.feishu.cn/wiki/EQyqwJEqmi1LH3k11tzcmkMHnYd) · [**配套字体国内高速下载页**](https://www.feishu.cn/wiki/V2lbwB8ykiLLXrkzY41cXjQ1nXc)（若终端自动拉取字体过慢、遇阻或需事后补装修复，直接用浏览器打开下载后交给脚本安装即可）
 
@@ -19,12 +19,12 @@
 ## ✨ 核心特性
 
 -   **多套深度调教皮肤，绝非简单换色**：「草墨石砚」负责清新愉快，「莫兰迪古典矿物风格」负责典雅、书卷暖白风格「`Absolutely！`」负责Claude味儿、「温润书卷夜间风格」负责夜晚护眼，独立的 **「跟随系统」** 自动日夜配对开关，支持一键切回官方原版冰蓝色皮肤。
--   **母语级汉化与中英一键双切**：`2,371` **条**自然中文汉化，提供 `[ EN | 中文 ]` 独立按钮，可随时一键退回英文。
+-   **母语级汉化与中英一键双切**：`2,438` **条**自然中文汉化，提供 `[ EN | 中文 ]` 独立按钮，可随时一键退回英文。
 -   **字体美化与润墨感特效**：精选书卷衬线长文、现代无衬线界面与人文等宽代码字体组合，并在浅色纸面融入细腻的活字微润墨效果。
 -   **精细中西文混排调校**：分层桥接中西文字重比例，消除中英文混排发虚与字重断层。
 -   **极简美观的上下文信息胶囊**：输入框底栏内嵌迷你信息胶囊，支持Token生成速率、首字延迟与上下文占用圆环，悬停可见详细信息。
 -   **后台深度信息概括面板**：系统设置中集成「Token 统计」面板，按时间趋势、模型与配额池、工作场景及父子会话维度直观概括历史消耗与缓存命中表现。
--   **纯粹克制与非侵入式低风险设计**：仅通过本机回环（`127.0.0.1`）CDP 通道向前端渲染层注入 CSS 样式与静态汉化词条，不解包、不修改 `app.asar` 安装包，完整保留客户端官方数字签名与系统公证；内置的 Token 统计与指标胶囊仅离线只读解析本机已落盘的 SQLite 会话库，不读取系统钥匙串与 OAuth 凭据、不调用 Google 内部私有配额接口（如 `retrieveUserQuotaSummary`）、不伪造客户端身份标识（`User-Agent` / `clientInfo`），亦不涉及任何 CDP 对话流自动化操控、网络代理拦截、多账号切换或跨工具目录扫描等其他技术手段（注：纯前端运行时渲染层注入虽不涉及网络请求与鉴权凭据交互，但在客户端服务条款字面上仍属未显式授权的本地修改灰区，并非绝对零风险，支持随时一键彻底卸载并无损还原）。
+-   **纯粹克制与非侵入式低风险设计**：仅通过本机回环（`127.0.0.1`）CDP 通道向前端渲染层注入 CSS 样式与静态汉化词条，不解包、不修改 `app.asar` 安装包，完整保留客户端官方数字签名与系统公证；内置的 Token 统计与指标胶囊仅离线只读解析本机已落盘的 SQLite 会话库，不读取系统钥匙串与 OAuth 凭据、不调用 Google 内部私有配额接口（如 `retrieveUserQuotaSummary`；左下角侧栏配额卡片与 Token 统计面板的主动配额查询均严格按需手动调用官方第一方公开 CLI `agy usage --json`，零后台轮询且可在外观设置一键彻底卸载关闭）、不伪造客户端身份标识（`User-Agent` / `clientInfo`），亦不涉及任何 CDP 对话流自动化操控、网络代理拦截、多账号切换或跨工具目录扫描等其他技术手段（注：纯前端运行时渲染层注入虽不涉及网络请求与鉴权凭据交互，但在客户端服务条款字面上仍属未显式授权的本地修改灰区，并非绝对零风险，支持随时一键彻底卸载并无损还原）。
 -   **流畅不卡顿的渲染优化**
 -   **本地只读增量解析**：基于 Node.js 原生 SQLite 接口对本地（及 WSL2）会话库做只读增量读取与本地索引缓存，快速响应且不阻塞主界面渲染。
 -   **内核与配置分离的热重载架构**：轻量后台守护运行，内核 `core/` 与用户配置 `user/` 分离，方便个性插件部署；自动一键更新补丁版本，升级也不会不覆盖个人设置。
@@ -33,69 +33,39 @@
 
 ## 🎨 配色体系与实机预览
 
-在「系统设置 → 外观界面」可直接通过七段式胶囊 `[ A | ✳️ | MO | 🌱 | 🌲 | 📖 | 🌙 ]` 秒切全局风格，并可开启独立的 **「跟随系统」** 开关自动按系统昼夜自由组合浅色/深色预设（点击相反极性预设可即时预览并自动退出跟随；点击下方缩略图可查看高清原图）：
+在「系统设置 → 外观界面」可直接通过七段式胶囊 **`[ A | ✳️ | MO | 🌱 | 🌲 | 📖 | 🌙 ]`** 秒切全局风格，并可开启独立的 **「跟随系统」** 开关自动按系统昼夜自由组合浅色/深色预设（点击相反极性预设可即时预览并自动退出跟随；点击下方缩略图可查看高清原图）：
 
 <table width="100%">
-<tr>
-<td width="50%" valign="top">
-
-<a href="assets/preview-meadow-workbench.png"><img src="assets/preview-meadow-workbench.png" width="100%" alt="草墨石砚主界面与绿色遥测详情卡演示" /></a>
-
-```
-  <span data-amark-raw-inline="PHA+" data-amark-raw-kind="html_inline">✦</span><b><code>🌱</code> 草墨石砚</b> (<code>meadow</code>) — <b>细磨石砚 · 清爽草木现代风</b><br/>极微细磨灰石画布配石砚青灰外框、森草绿 <code>1px</code> 扁平输入框与现代无衬线正文（macOS 开启活字润墨，Windows 严格零晕墨保持清脆），胶囊悬停展开全绿色系指标卡。<span data-amark-raw-inline="PC9wPg==" data-amark-raw-kind="html_inline">✦</span>
-<span data-amark-raw-inline="PC90ZD4=" data-amark-raw-kind="html_inline">✦</span>
-<span data-amark-raw-inline="PHRkIHdpZHRoPSI1MCUiIHZhbGlnbj0idG9wIj4=" data-amark-raw-kind="html_inline">✦</span>
-  
-```
-
-<a href="assets/preview-forest-night-workbench.png"><img src="assets/preview-forest-night-workbench.png" width="100%" alt="幽林深色夜间主界面演示" /></a>
-
-```
-  <span data-amark-raw-inline="PHA+" data-amark-raw-kind="html_inline">✦</span><b><code>🌲</code> 幽林深色</b> (<code>forest-night</code>) — <b>暖松炭黑 · 草木扁平夜间</b><br/>深林松针炭底配苔藓实色浮层、翠草绿点缀与现代无衬线正文，100% 去除毛玻璃与荧光污染，可与任意浅色预设自由日夜配对。<span data-amark-raw-inline="PC9wPg==" data-amark-raw-kind="html_inline">✦</span>
-<span data-amark-raw-inline="PC90ZD4=" data-amark-raw-kind="html_inline">✦</span>
-```
-
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-<a href="assets/preview-morandi-workbench.png"><img src="assets/preview-morandi-workbench.png" width="100%" alt="默认莫兰迪古典矿物主界面与遥测详情卡演示" /></a>
-
-```
-  <span data-amark-raw-inline="PHA+" data-amark-raw-kind="html_inline">✦</span><b><code>MO</code> 莫兰迪色</b> (<code>morandi</code> · <em>默认</em>) — <b>暖底冷器 · 耐看静物感</b><br/>暖宣纸浅灰画布搭配亚麻侧栏，对话采用书卷衬线体，输入框与主按钮采用沉稳醒目的烟岚石青单线收口，长时间读写温润不刺眼。<span data-amark-raw-inline="PC9wPg==" data-amark-raw-kind="html_inline">✦</span>
-<span data-amark-raw-inline="PC90ZD4=" data-amark-raw-kind="html_inline">✦</span>
-<span data-amark-raw-inline="PHRkIHdpZHRoPSI1MCUiIHZhbGlnbj0idG9wIj4=" data-amark-raw-kind="html_inline">✦</span>
-  
-```
-
-<a href="assets/preview-absolutely-workbench.png"><img src="assets/preview-absolutely-workbench.png" width="100%" alt="Absolutely！主题主界面与子 Agent 汉化演示" /></a>
-
-```
-  <span data-amark-raw-inline="PHA+" data-amark-raw-kind="html_inline">✦</span><b><code>✳️</code> Absolutely！</b> (<code>absolutely</code>) — <b>仿 Claude 经典暖白</b><br/>微暖亮白纸面配暖燕麦侧栏，搭配信封火漆暖橙输入框与陶土橙按钮，明快鲜明，完整覆盖分屏与子 Agent 汉化副栏。<span data-amark-raw-inline="PC9wPg==" data-amark-raw-kind="html_inline">✦</span>
-<span data-amark-raw-inline="PC90ZD4=" data-amark-raw-kind="html_inline">✦</span>
-```
-
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-<a href="assets/preview-dark-workbench.png"><img src="assets/preview-dark-workbench.png" width="100%" alt="暖纸深色与深色夜间模式及代码审阅视图" /></a>
-
-```
-  <span data-amark-raw-inline="PHA+" data-amark-raw-kind="html_inline">✦</span><b><code>📖</code> 暖纸深色</b> (<code>claude-warm</code>) / <b><code>🌙</code> 深色</b> (<code>onyx</code>) — <b>经典双夜间模式</b><br/><code>📖</code> 仿 Claude 暖炭纸底配象牙白字色与陶土暖橙点缀，适合夜间沉浸写作；<code>🌙</code> 深海青黛暗底配石青点缀，冷静克制，适合代码 Diff 审阅。<span data-amark-raw-inline="PC9wPg==" data-amark-raw-kind="html_inline">✦</span>
-<span data-amark-raw-inline="PC90ZD4=" data-amark-raw-kind="html_inline">✦</span>
-<span data-amark-raw-inline="PHRkIHdpZHRoPSI1MCUiIHZhbGlnbj0idG9wIj4=" data-amark-raw-kind="html_inline">✦</span>
-  
-```
-
-<a href="assets/preview-theme-lang-switcher.png"><img src="assets/preview-theme-lang-switcher.png" width="100%" alt="外观皮肤预设与中英语言切换面板" /></a>
-
-```
-  <span data-amark-raw-inline="PHA+" data-amark-raw-kind="html_inline">✦</span><b><code>A</code> 原版配色</b> (<code>native</code>) &amp; <b>外观双切面板</b> — <b>官方直通与一键双切</b><br/><code>A</code> 键 <code>&lt;1ms</code> 旁路补丁配色与自定义字体回归官方原貌（保留汉化与统计可用）；同面板集成「跟随系统」开关、<code>[ EN | 中文 ]</code> 零重刷双切与一键原地热升级。<span data-amark-raw-inline="PC9wPg==" data-amark-raw-kind="html_inline">✦</span>
-<span data-amark-raw-inline="PC90ZD4=" data-amark-raw-kind="html_inline">✦</span>
-```
-
-</tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="assets/preview-meadow-workbench.png"><img src="assets/preview-meadow-workbench.png" width="100%" alt="草墨石砚主界面与绿色遥测详情卡演示" /></a>
+      <p><b><code>🌱</code> 草墨石砚</b> (<code>meadow</code>) — <b>细磨石砚 · 清爽草木现代风</b><br/>极微细磨灰石画布配石砚青灰外框、森草绿 <code>1px</code> 扁平输入框与现代无衬线正文（macOS 开启活字润墨，Windows 严格零晕墨保持清脆），胶囊悬停展开全绿色系指标卡。</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="assets/preview-forest-night-workbench.png"><img src="assets/preview-forest-night-workbench.png" width="100%" alt="幽林深色夜间主界面演示" /></a>
+      <p><b><code>🌲</code> 幽林深色</b> (<code>forest-night</code>) — <b>暖松炭黑 · 草木扁平夜间</b><br/>深林松针炭底配苔藓实色浮层、翠草绿点缀与现代无衬线正文，100% 去除毛玻璃与荧光污染，可与任意浅色预设自由日夜配对。</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="assets/preview-morandi-workbench.png"><img src="assets/preview-morandi-workbench.png" width="100%" alt="默认莫兰迪古典矿物主界面与遥测详情卡演示" /></a>
+      <p><b><code>MO</code> 莫兰迪色</b> (<code>morandi</code> · <em>默认</em>) — <b>暖底冷器 · 耐看静物感</b><br/>暖宣纸浅灰画布搭配亚麻侧栏，对话采用书卷衬线体，输入框与主按钮采用沉稳醒目的烟岚石青单线收口，长时间读写温润不刺眼。</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="assets/preview-absolutely-workbench.png"><img src="assets/preview-absolutely-workbench.png" width="100%" alt="Absolutely！主题主界面与子 Agent 汉化演示" /></a>
+      <p><b><code>✳️</code> Absolutely！</b> (<code>absolutely</code>) — <b>仿 Claude 经典暖白</b><br/>微暖亮白纸面配暖燕麦侧栏，搭配信封火漆暖橙输入框与陶土橙按钮，明快鲜明，完整覆盖分屏与子 Agent 汉化副栏。</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="assets/preview-dark-workbench.png"><img src="assets/preview-dark-workbench.png" width="100%" alt="暖纸深色与深色夜间模式及代码审阅视图" /></a>
+      <p><b><code>📖</code> 暖纸深色</b> (<code>claude-warm</code>) / <b><code>🌙</code> 深色</b> (<code>onyx</code>) — <b>经典双夜间模式</b><br/><code>📖</code> 仿 Claude 暖炭纸底配象牙白字色与陶土暖橙点缀，适合夜间沉浸写作；<code>🌙</code> 深海青黛暗底配石青点缀，冷静克制，适合代码 Diff 审阅。</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="assets/preview-theme-lang-switcher.png"><img src="assets/preview-theme-lang-switcher.png" width="100%" alt="外观皮肤预设与中英语言切换面板" /></a>
+      <p><b><code>A</code> 原版配色</b> (<code>native</code>) &amp; <b>外观双切面板</b> — <b>官方直通与一键双切</b><br/><code>A</code> 键 <code>&lt;1ms</code> 旁路补丁配色与自定义字体回归官方原貌（保留汉化与统计可用）；同面板集成「跟随系统」开关、<code>[ EN | 中文 ]</code> 零重刷双切与一键原地热升级。</p>
+    </td>
+  </tr>
 </table>
 
 ---
@@ -115,7 +85,7 @@
 >     
 >     -   若我本地已下载好字体目录或 `.zip`，直接执行 `node install.mjs install-fonts --from "<字体目录或.zip路径>"`（支持自动解压目录内多个 `.zip`，Windows 下自动用 UTF-16 注册表写入并广播，勿仅手动复制文件）；
 >     -   若本地尚未下载，**直接执行** `node install.mjs install-fonts --auto-download`（若 Windows 检出旧版 `SuperTTC` 请追加 `--retire-super-ttc`），脚本会自动下载缺失的 `Anthropic Serif/Mono` 与 `170 MB` 精简拆分版更纱黑体 `.zip` 并完成注册；
->     -   **若我在中国大陆境内导致终端下载遇阻、超时或速度过慢**，请勿反复卡死重试，直接推荐我在浏览器免代理打开 [**飞书国内免代理字体下载页 (**](https://www.feishu.cn/wiki/V2lbwB8ykiLLXrkzY41cXjQ1nXc)`feishu.cn`[**)**](https://www.feishu.cn/wiki/V2lbwB8ykiLLXrkzY41cXjQ1nXc)（海外网络亦可用 [Cloudflare R2 直链](https://img.chuanban.cc/fonts/chuanban-suite/Windows-Sarasa-Split-SC-TTF-v1.0.43.zip)、[GitHub Release 镜像 (](https://github.com/Anarcadia/chuanban-antigravity-theme-patch/releases/tag/fonts-sarasa-v1.0.43)`fonts-sarasa-v1.0.43`[)](https://github.com/Anarcadia/chuanban-antigravity-theme-patch/releases/tag/fonts-sarasa-v1.0.43) 或 Google Drive）将页面内全部字体与 `.zip` 下载到同一文件夹（无需手动解压），再交由 `install-fonts --from "<下载目录>"` 一键安装（macOS 缺少更纱也可用 `brew install --cask font-sarasa-gothic`）。
+>     -   **若我在中国大陆境内导致终端下载遇阻、超时或速度过慢**，请勿反复卡死重试，直接推荐我在浏览器免代理打开 **[飞书国内免代理字体下载页 (`feishu.cn`)](https://www.feishu.cn/wiki/V2lbwB8ykiLLXrkzY41cXjQ1nXc)**（海外网络亦可用 [Cloudflare R2 直链](https://img.chuanban.cc/fonts/chuanban-suite/Windows-Sarasa-Split-SC-TTF-v1.0.43.zip)、[GitHub Release 镜像 (`fonts-sarasa-v1.0.43`)](https://github.com/Anarcadia/chuanban-antigravity-theme-patch/releases/tag/fonts-sarasa-v1.0.43) 或 Google Drive）将页面内全部字体与 `.zip` 下载到同一文件夹（无需手动解压），再交由 `install-fonts --from "<下载目录>"` 一键安装（macOS 缺少更纱也可用 `brew install --cask font-sarasa-gothic`）。
 > 3.  运行 `node install.mjs install` 完成安装（默认启用 `"morandi"` 莫兰迪风格；macOS 默认单图标模式 `launcherInstalled: false` 属正常设计）。
 > 4.  检查输出中的 `cdpStatus`（以及 Windows 新装字体后的 `restartAntigravityRequired`）：若为 `"missing_opt_in_flag"` 或 Windows 刚新装完字体，**如果你当前正在 Antigravity 内部对话中运行，请勿执行** `--force` **强行重启自断会话**，只需把空闲时执行的命令 `node ~/.gemini/antigravity/theme-patch/install.mjs relaunch`（Windows 为 `node "$HOME\.gemini\antigravity\theme-patch\install.mjs" relaunch`，或提示我手动退出重开一次客户端）发给我；如果你在外部独立终端运行且客户端空闲，请直接执行 `node install.mjs relaunch`。
 > 5.  在端口就绪后运行 `node install.mjs verify`，确认 `"ok": true`、`"hasStyle": true` 且 `fonts.allRequiredInstalled: true` 即完成验收。
@@ -124,15 +94,18 @@
 
 已部署包含 `upgrade` 能力的版本后，后续更新可直接点击「系统设置 → 外观界面」底部版本行的 **「立即热升级」** 或执行 `node install.mjs upgrade`（加 `--check` 可仅做只读检查）：安装器会从 Cloudflare R2 / GitHub Release 自动拉取 `~350 KB` 增量更新包并校验双重 SHA-256、备份旧版 `core/` 与保留 `user/` 配置后由新版脚本自举接管完成热重注（实机验活目标版本号不通过自动回滚，**绝不强杀重启客户端**）。若当前环境早于该机制、尚未内置 `upgrade` 子命令，首次接入仍按下方引导拉取仓库执行一次 `node install.mjs install` 即可启用：
 
+> **macOS Insiders 通道升级提示**：正式版继续按语义化版本检查（`2.34.0+`），Antigravity Insiders 按发布清单中的 `minInsidersBuild` 构建号独立检查；两版同时安装且使用 `auto` 时，单版运行按运行中通道检查，双版同开或均未运行时要求共用的 `core/` 满足全部目标通道要求（也可用 `--channel stable` / `--channel insiders` 单独检查或升级）。**若此前使用的是 `v6.2.2` 及以下版本且仅安装了 macOS Insiders**，旧版安装器仍会将 Insiders 时间戳构建号与正式版 `2.34.0` 比较导致热升级被拦，需先通过最新完整安装包或 `git pull` 执行一次 `node install.mjs install` 完成过渡，后续即可恢复正常一键热升级。
+
 > **💬 复制发给 Agent（老用户无缝升级）**：
 > 请帮我拉取最新的 `https://github.com/Anarcadia/chuanban-antigravity-theme-patch.git`（或读取最新解压目录），阅读其中的 `SKILL.md` 后直接运行 `node install.mjs install` 升级至 `v6.1.4`（若我此前使用的是早期单文件版脚本且有自定义字号/配色，请先迁移到 `~/.gemini/antigravity/theme-patch/user/`）。若安装后 `cdpStatus` 为 `"missing_opt_in_flag"` 且你正在 Antigravity 内部会话中运行，请勿直接中断当前对话，告诉我空闲时运行 `node ~/.gemini/antigravity/theme-patch/install.mjs relaunch`（或手动重开一次客户端）即可；端口已就绪则直接运行 `node install.mjs verify` 验收。
 
 ### 三、日常定制与排障话术
 
--   **🎨 切换风格、语言或微调字号**：日常切换主题与中英文可直接在「系统设置 → 外观界面」点击对应按钮；如需修改扩展预设或字号，可让 Agent 按 `SKILL.md` 修改 `user/config.json`（如调大 `"--ag-chat-font-size"`）。
+-   **🎨 切换风格、语言、官方圆环或微调字号**：日常切换主题与中英文可直接在「系统设置 → 外观界面」点击对应按钮；安装时若宿主未配置官方右下角上下文/额度圆环，将自动安全开启（卸载时若由本补丁开启会自动还原；若希望禁止自动开启，可在 `user/config.json` 的 `modules` 中设置 `"autoEnableContextUsageIndicator": false`）；如需修改扩展预设或字号，可让 Agent 按 `SKILL.md` 修改 `user/config.json`（如调大 `"--ag-chat-font-size"`）。
 -   **🇨🇳 自定义词条覆盖**：在 `~/.gemini/antigravity/theme-patch/user/i18n.override.json` 中写入 `"英文原词": "自定义中文"`，保存后自动热生效。
 -   **🔤 字体缺失或事后重新修复安装**：若首次安装跳过了字体、更换新电脑或 Windows 提示字体未注册，可在浏览器打开 [**飞书国内免代理字体下载页**](https://www.feishu.cn/wiki/V2lbwB8ykiLLXrkzY41cXjQ1nXc) 将全部字体文件下载到同一目录（无需解压），再让 Agent 运行 `node ~/.gemini/antigravity/theme-patch/install.mjs install-fonts --from "<下载目录>"` 一键补装注册。
 -   **🔍 故障定界、一键更新、回滚与卸载**：可在「系统设置 → 外观界面」底部版本行直接点击 **「立即热升级」**（或让 Agent 运行 `node install.mjs upgrade --check` / `upgrade`）事务性原地升级，亦可随时关闭 `modules.updateCheck`；运行 `node install.mjs doctor` 与 `node install.mjs verify --safe-mode` 排查配置冲突；退回上一版本运行 `node install.mjs rollback`，彻底卸载还原运行 `node install.mjs uninstall`。
+-   **🪟 Windows 中文用户名打开「Token 统计」提示 `sidecar process failed: exit status 1` 兜底**：若在 Windows + Antigravity `2.38.0` 且系统用户目录含中文字符时遇到 Sidecar 启动失败（`sidecar.log` 报 `'TRON_RUN_AS_NODE'` 等命令截断），这属于 Antigravity 宿主启动器已知回归（连官方内置 `swarm_board` 亦会触发），并非补丁安装异常；运行 `node install.mjs doctor` 可一键确认，并直接运行 `node ~/.gemini/antigravity/theme-patch/install.mjs token-analytics` 在系统浏览器中打开完整的本地「Token 统计」面板。
 
 ---
 
@@ -140,28 +113,22 @@
 
 ### 💡 什么是「添加社区插件」？
 
-本仓库的定位是保持极简、稳定的**外观与汉化底座**。在此之上，社区开发者开发的进阶功能可以通过\*\*「预留的 `user/` 扩展插槽」**或**「客户端原生的 `plugins/` 独立插件槽」\*\*像搭积木一样按需加装（并自动继承本补丁的配色与已打通的端口）——**不用重装或改动本补丁主内核，以后正常升级主仓库不会丢失插件，不想要了也能随时一键关停或让 Agent 干净拆掉，互不干扰。**
+本仓库的定位是保持极简、稳定的**外观与汉化底座**。在此之上，社区开发者开发的进阶功能可以通过 **「预留的 `user/` 扩展插槽」** 或 **「客户端原生的 `plugins/` 独立插件槽」** 像搭积木一样按需加装（并自动继承本补丁的配色与已打通的端口）——**不用重装或改动本补丁主内核，以后正常升级主仓库不会丢失插件，不想要了也能随时一键关停或让 Agent 干净拆掉，互不干扰。**
 
-### 1\. 常驻模型配额进度条与独立池胶囊 — `ghang/ghang-antigravity-local-ui`（by [@ghang](https://github.com/ghang)）
+### 1\. 内置 AI 协同 Markdown 编辑器 — [`Anarcadia/Amark-antigravity-editor`](https://github.com/Anarcadia/Amark-antigravity-editor)（Amark · 安装引导默认推荐配套）
 
-#### 👤 选择添加这个插件，你能获得什么？
+> **说明**：本节仅作功能定位介绍。安装引导（`SKILL.md`）在首次部署本主题时会自动向你推荐一并安装 **Amark**；它与本主题补丁独立维护、不合并代码，后续更新直接在 Amark 面板右上角 `⚙ 设置 → 版本与一键更新` 中独立完成。
 
--   **左下角常驻额度看板**：在左侧栏「设置」上方常驻显示 **Gemini 全局池**的「周限额」与「5h 限额」剩余百分比、红橙绿三级预警色及重置倒计时（拉窄侧边栏时自动折叠为紧凑双圆环）。
--   **顶栏独立配额池胶囊**：当你切换到独立计费池模型（如 Claude、GPT 或 Argon）时，顶部标题栏右侧自动浮现该池的剩余额度胶囊，切回 Gemini 自动隐藏。
--   **详情浮窗与外观自定义**：悬停或点击即可展开全部模型池明细；在「系统设置 → 外观界面」同步新增「进度条 / 圆环」样式、点击动作与 5h 倒计时常驻开关，完整适配本补丁全部五套日夜配色。
--   **想要安装或卸载？** 直接对你的 Agent 说：*“帮我按船板主题补丁 README 的扩展说明，安装（或卸载）*`ghang/ghang-antigravity-local-ui` *配额条插件”* 即可。
+#### 💡 为何安装引导默认推荐一并安装？
 
-#### 🤖 面向 AI Agent：技术接入说明与免责边界
+-   **补齐内置文档编辑短板**：在对话右侧辅助分屏点击 **`+` → Amark** 或直接点击聊天中的 `.md` 文件即可原地阅读与编辑，无需频繁切出客户端。
+-   **专为 AI 协同与中文阅读打磨**：支持**划选句子直接提问或开新对话提问**、一键翻译、一键 Unicode / Markdown / Obsidian 排版转换与优化，并内置针对汉字 CJK 排版的深度视觉优化。
+-   **与本主题深度无缝联动**：实时同步本补丁的全部日夜模式与多套皮肤配色，视觉浑然一体；复用客户端内置 Node 运行时，零编译开箱即用。
 
-当你的用户选择安装、更新或卸载该插件时，请按以下契约执行：
+#### 🧹 什么情况下可以不安装或卸载？
 
-1.  **前置确认**：确认本机已部署本主仓 `chuanban-antigravity-theme-patch >= 6.0.0`（默认目标目录 `~/.gemini/antigravity/theme-patch/user`），且 `user/config.json` 中 `enabled`、`modules.customCss`、`modules.customJs` 未被显式设为 `false`。*(注：若在 WSL 终端内操作 Windows 宿主客户端，须传入* `--target-dir "/mnt/c/Users/<Windows用户名>/.gemini/antigravity/theme-patch/user"` *或切回 Windows 侧执行。)*
-2.  **幂等安装 / 更新 / 卸载**：将 `https://github.com/ghang/ghang-antigravity-local-ui.git` 克隆（或 `git pull`）至临时目录后运行：
-    
-    -   安装或更新：`node install.mjs install --json`（以 `/* __AG_PLUGIN_QUOTA_BAR_START__ */` 标记块原子更新 `user/custom.{js,css}`，保留用户原有自定义代码，守护进程约 `2.5s` 自动热重载生效，无需重启客户端）
-    -   查看状态 / 无损卸载：`node install.mjs status --json` / `node install.mjs uninstall --json`（仅剥离该插件标记块，不触碰用户其余 `user/*` 配置）
-    -   冲突定界：若安装后界面异常，可在主仓目录执行 `node install.mjs verify --safe-mode` 旁路 `user/` 层快速定界。
-3.  **技术原理与免责说明**：该插件由 [@ghang](https://github.com/ghang) 独立开发维护；不同于本主仓“纯表层视觉 + 只读本地 SQLite”的边界，它通过只读遍历前端 React Fiber 调用宿主内部 `cloudCodeService` / `authService` 轮询配额（官方大版本改动内部服务命名时可能阶段性失效）。主仓仅做友情索引，不对其后续提交、兼容性及客户端条款风险承担担保；Agent 拉取新版本前建议快速审阅其 `install.mjs` 与 `quota-bar.js` 变更。
+-   如果你**不需要客户端内置编辑器**（更习惯在 Obsidian、VS Code、Typora 等外部工具中读写文档），或希望**进一步减轻运行内存与常驻服务负担**，在安装引导询问时直接跳过即可。
+-   已安装后也可随时在客户端「自定义 / 插件」页面禁用，或直接移除 `~/.gemini/config/plugins/amark/`（Windows 为 `%USERPROFILE%\.gemini\config\plugins\amark\`）无损卸载，不影响本主题补丁的任何功能。
 
 ### 2\. 右侧栏双栏文献阅读、编辑与划词引用工作台 — `guiyulou/guiyulou-antigravity-sidebar`（by 西塞山的鳜鱼篓 [@guiyulou](https://github.com/guiyulou)）
 
@@ -198,7 +165,7 @@
 #### 🤖 面向 AI Agent：技术接入说明与免责边界
 
 1.  **前置确认**：确认本机已部署 `chuanban-antigravity-theme-patch >= 6.0.0` 且 `user/config.json` 中 `enabled`、`modules.customCss`、`modules.customJs` 未被禁用（WSL 操作 Windows 宿主时传 `--target-dir` 指向 Windows 用户目录）。
-2.  **幂等安装 / 更新 / 卸载**：克隆 `https://github.com/wysxxx/antigravity-sidebar-enhance.git` 后执行 `node install.mjs install --json`（以 `__AG_PLUGIN_SIDEBAR_ENHANCE_START__` 标记块原子维护 `user/custom.{js,css}`，与 `ghang-antigravity-local-ui` 标记块互不冲突，守护进程 `2.5s` 自动热生效）；查看状态或无损卸载运行 `node install.mjs status --json` / `uninstall --json`。
+2.  **幂等安装 / 更新 / 卸载**：克隆 `https://github.com/wysxxx/antigravity-sidebar-enhance.git` 后执行 `node install.mjs install --json`（以 `__AG_PLUGIN_SIDEBAR_ENHANCE_START__` 标记块原子维护 `user/custom.{js,css}`，与其他扩展标记块互不冲突，守护进程 `2.5s` 自动热生效）；查看状态或无损卸载运行 `node install.mjs status --json` / `uninstall --json`。
 3.  **技术原理与免责说明**：该插件由 [@wysxxx](https://github.com/wysxxx) 独立开发维护，通过只读遍历前端 React Fiber / Redux Store 聚合会话状态并复用宿主自身路由回调（零外部网络请求、通过 `ctx.onCleanup` 回收监听；本主仓 `>= v6.0.7` 已在底座层为 `[data-ag-sb-ui]` / `[data-ag-plugin-ui]` / `[data-ag-quota-ui]` 内置免误翻保护与观察器零开销旁路）。主仓仅做友情索引，不对其后续提交及客户端大版本内部 Store 结构变更风险承担担保。
 
 ### 4. 模型池配额预测、掉缓存请求诊断与人民币汇率 — [`shixiaogaoya/chuanban-antigravity-diag`](https://github.com/shixiaogaoya/chuanban-antigravity-diag)（by [@shixiaogaoya](https://github.com/shixiaogaoya)）
@@ -228,8 +195,14 @@
 | **1\. 飞书国内免代理镜像（中国大陆推荐）** | [**飞书主题图文落地页**](https://www.feishu.cn/wiki/EQyqwJEqmi1LH3k11tzcmkMHnYd) · [**配套字体国内高速下载页**](https://www.feishu.cn/wiki/V2lbwB8ykiLLXrkzY41cXjQ1nXc) | 面向中国大陆用户的免登录、免代理直连通道：落地页提供完整图文预览与部署指引；字体下载页内嵌 `Anthropic Serif/Mono` 与更纱黑体拆分包共 5 张直下卡片，浏览器满速下载至同一目录后交由 `install-fonts --from` 即可自动解压注册。 |
 | **2\. 脚本自动多源镜像（防配额超限）** | [**Cloudflare R2 更纱拆分包**](https://img.chuanban.cc/fonts/chuanban-suite/Windows-Sarasa-Split-SC-TTF-v1.0.43.zip) · [**GitHub Release 镜像**](https://github.com/Anarcadia/chuanban-antigravity-theme-patch/releases/tag/fonts-sarasa-v1.0.43) | `install.mjs --auto-download` 默认走 **Cloudflare R2 → GitHub Release → Google Drive** 多源自动回退并做 SHA-256 校验，规避 Google Drive 公开大文件 24 小时下载配额超限（macOS 更纱黑体亦可直接 `brew install --cask font-sarasa-gothic`）。 |
 | **3\. Google Drive 资源包（海外备用源）** | [**Google Drive 共享文件夹**](https://drive.google.com/drive/folders/1NX92SgVUqtSjWg6bt6sIJXy-cn7J_boC) | 含最新正式包与全套字体备用文件：`AnthropicSerif-Regular/Bold.ttf`、`AnthropicMono-Regular.ttf`、`Windows-Sarasa-Split-SC-TTF-v1.0.43.zip` 及 `Sarasa-SuperTTC.ttc`。 |
-| **4\. GitHub 代码仓库（双语平行版）** | [**中文主仓 (**](https://github.com/Anarcadia/chuanban-antigravity-theme-patch)`theme-patch`[**)**](https://github.com/Anarcadia/chuanban-antigravity-theme-patch) · [**Global 英文轻仓 (**](https://github.com/Anarcadia/chuanban-antigravity-theme)`theme`[**)**](https://github.com/Anarcadia/chuanban-antigravity-theme) | 预封装内核 `core/`、个人改装层 `user/`、生命周期 CLI `install.mjs`、`SKILL.md` 与 `CHANGELOG.md`。 |
+| **4\. GitHub 代码仓库（双语平行版）** | **[中文主仓 (`theme-patch`)](https://github.com/Anarcadia/chuanban-antigravity-theme-patch)** · **[Global 英文轻仓 (`theme`)](https://github.com/Anarcadia/chuanban-antigravity-theme)** | 预封装内核 `core/`、个人改装层 `user/`、生命周期 CLI `install.mjs`、`SKILL.md` 与 `CHANGELOG.md`。 |
 | **5\. Notion 引导页** | [**chuanban-antigravity-theme-patch**](https://chuanban.notion.site/chuanban-antigravity-theme-patch-db7c5846f37546be9481cd791aed0554) | 图文说明与安装引导海外镜像页。 |
+
+---
+
+## 🙏 致谢
+
+-   **内置左下角配额卡片** — 改编并整合自 [@ghang](https://github.com/ghang) 的 [`ghang/ghang-antigravity-local-ui`](https://github.com/ghang/ghang-antigravity-local-ui)。本主仓现已在「系统设置 → 外观界面」内置纯手动查询安全版（基于官方 `agy usage --json`，零后台自动轮询），开箱即用，**无需再外部安装旧版插件**；若你确有 60s 后台自动轮询或顶栏独立池胶囊等进阶需求，可自行前往其仓库了解可选模块 `quota-bar-pro`（自动轮询风控风险需自担）。
 
 ---
 

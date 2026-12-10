@@ -43,7 +43,7 @@ function collectConversations(payload) {
 // 1. Verify core/manifest.json v6.2.x integrity
 {
   const manifest = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "core", "manifest.json"), "utf8"));
-  assert.match(manifest.version, /^6\.2\.\d+$/);
+  assert.match(manifest.version, /^6\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/);
   assert.deepEqual(manifest.bundledPlugins, ["chuanban-antigravity-themes", "chuanban-token-analytics"]);
   for (const [name, meta] of Object.entries(manifest.files)) {
     const abs = path.join(REPO_ROOT, "core", name);
@@ -262,8 +262,20 @@ function collectConversations(payload) {
       fs.rmSync(tmpCompDir, { recursive: true, force: true });
     }
 
+    // Verify multi-date query parameter route (`/api/analytics?dates=...`) & full multi-date test suite
+    const multiDateRes = await fetch(`${base}/api/analytics?scope=stable&dates=2026-12-01,2026-12-03`);
+    assert.equal(multiDateRes.status, 200);
+    const multiDateAna = await multiDateRes.json();
+    assert.equal(multiDateAna.ok, true);
+    assert.deepEqual(multiDateAna.filters.dates, ["2026-12-01", "2026-12-03"]);
+    assert.equal(multiDateAna.kpi.windowDays, 2);
+
+    execFileSync(process.execPath, [path.join(__dirname, "verify-token-analytics-multidate.mjs")], {
+      stdio: "inherit",
+    });
+
     console.log(
-      `✓ Test 2 passed: Sidecar HTTP routes OK (7d: ${ana.kpi.calls} calls / ${ana.kpi.conversations} convs in ${ana.elapsedMs ?? "?"} ms; today + force=1 + custom tokenPricing + F-W620-RC3-1 i18n sync verified).`
+      `✓ Test 2 passed: Sidecar HTTP routes OK (7d: ${ana.kpi.calls} calls / ${ana.kpi.conversations} convs in ${ana.elapsedMs ?? "?"} ms; today + force=1 + multi-date union + custom tokenPricing + F-W620-RC3-1 i18n sync verified).`
     );
   } finally {
     try { child.kill("SIGTERM"); } catch {}

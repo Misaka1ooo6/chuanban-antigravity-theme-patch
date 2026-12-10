@@ -229,12 +229,13 @@
           }
         }
 
-        // Open New Tab inside an already-open side panel (exact 2.36/2.37 testid `side-panel-new-tab-button`)
+        // Open New Tab inside an already-open side panel (exact 2.36-2.39/Insiders testid `side-panel-new-tab-button`;
+        // Insiders capitalized aria-label from "New tab" -> "New Tab", so match case-insensitively)
         const newTabBtn =
           document.querySelector('button[data-testid="side-panel-new-tab-button"]') ||
           (strip &&
             strip.querySelector(
-              'button[data-testid="side-panel-new-tab-button"], button[data-testid="side-panel-new-tab"], button[aria-label*="New tab"], button[aria-label*="新标签"]'
+              'button[data-testid="side-panel-new-tab-button"], button[data-testid="side-panel-new-tab"], button[aria-label*="New tab" i], button[aria-label*="新标签"]'
             )) ||
           document.querySelector('button[data-testid="side-panel-new-tab"]');
         if (newTabBtn && isOnScreenEl(newTabBtn) && now - clickedNewTabAt > 650) {
@@ -258,6 +259,7 @@
           return;
         }
 
+        // Legacy 2.35/2.36 fallback (removed in 2.39+/Insiders where `side-panel-new-tab-button` handles all tabs)
         const plusDropdown = document.querySelector('[data-testid="aux-panel-plus-dropdown-trigger"]');
         if (plusDropdown && isOnScreenEl(plusDropdown) && now - clickedNewTabAt > 650) {
           clickedNewTabAt = now;
@@ -272,60 +274,17 @@
     };
     window.__ag_open_token_analytics_sidecar = openTokenAnalyticsInAuxPane;
 
-    const ensureSettingsTokenSidecarNavBtn = () => {
-      const appearanceNav =
-        document.querySelector('[data-testid="settings-nav-item-Appearance"]') ||
-        document.querySelector('[data-testid="settings-nav-item-General"]');
-      const navContainer = appearanceNav ? appearanceNav.parentElement : null;
-      if (!navContainer || !isVisEl(navContainer)) return;
-
-      let btn = navContainer.querySelector('#ag-token-analytics-nav-btn');
-      const uiStr = getSelfUiStrings();
-      const labelText = `${uiStr.tokenTab || 'Token Analytics'} ↗`;
-      if (!btn) {
-        btn = appearanceNav.cloneNode(false);
-        btn.id = 'ag-token-analytics-nav-btn';
-        btn.removeAttribute('data-testid');
-        btn.removeAttribute('data-active');
-        btn.removeAttribute('aria-current');
-        btn.setAttribute('type', 'button');
-        btn.setAttribute('data-ag-i18n-ignore', '1');
-        btn.style.cssText = 'margin-top:4px;opacity:0.95;display:inline-flex;align-items:center;gap:6px;';
-        btn.addEventListener('click', (ev) => {
-          ev.preventDefault();
-          ev.stopPropagation();
-          openTokenAnalyticsInAuxPane();
-        });
-        navContainer.appendChild(btn);
-      }
-      if (btn.getAttribute('data-ag-label') !== labelText) {
-        btn.setAttribute('data-ag-label', labelText);
-        btn.innerHTML =
-          '<svg width="15" height="15" viewBox="0 0 64 64" fill="none" aria-hidden="true" style="flex-shrink:0;border-radius:3.5px;">' +
-          '<rect x="4" y="4" width="56" height="56" rx="14" fill="#14202B"/>' +
-          '<rect x="4.75" y="4.75" width="54.5" height="54.5" rx="13.25" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>' +
-          '<rect x="13" y="34" width="9.5" height="17" rx="3" fill="#38BDF8"/>' +
-          '<rect x="27.25" y="25" width="9.5" height="26" rx="3" fill="#34D399"/>' +
-          '<rect x="41.5" y="18" width="9.5" height="33" rx="3" fill="#FB923C"/>' +
-          '<path d="M16.5 26.5L29.5 18.5L45.5 12" stroke="#FDE047" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '<circle cx="45.5" cy="12" r="3.4" fill="#FEF08A"/>' +
-          '</svg>' +
-          `<span class="truncate">${labelText}</span>`;
-      }
-    };
-
-    const settingsNavTimer = setInterval(() => {
-      if (!document.hidden && document.querySelector('[role="dialog"]:not([data-closed]):not([hidden])')) {
-        ensureSettingsTokenSidecarNavBtn();
-      }
-    }, 450);
+    // Remove legacy Settings modal sidebar "Token 统计 ↗" shortcut if left over from an earlier hot-reload
+    const legacySettingsNavBtn = document.getElementById('ag-token-analytics-nav-btn');
+    if (legacySettingsNavBtn) legacySettingsNavBtn.remove();
 
     window.__ag_cleanup_fns.push(() => {
       if (taAuxTimer) clearTimeout(taAuxTimer);
-      clearInterval(settingsNavTimer);
       window.__ag_open_token_analytics_sidecar = null;
       const navBtn = document.getElementById('ag-token-analytics-nav-btn');
       if (navBtn) navBtn.remove();
+      const quotaBtn = document.getElementById('ag-quota-panel-token-btn');
+      if (quotaBtn) quotaBtn.remove();
     });
   }
   /* __AG_TOKEN_ANALYTICS_JS_END__ */
@@ -1209,6 +1168,28 @@
         }
       }
 
+      async function copySelectionWithNativeFallback(selectedText, selectedRange) {
+        if (!selectedText) return false;
+        try {
+          const ae = document.activeElement;
+          if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) {
+            ae.blur();
+          }
+          const sel = window.getSelection ? window.getSelection() : null;
+          if (sel && selectedRange) {
+            const curText = sel.rangeCount > 0 ? sel.toString() : '';
+            if (!curText) {
+              sel.removeAllRanges();
+              sel.addRange(selectedRange.cloneRange());
+            }
+          }
+          if (document.execCommand('copy')) {
+            return true;
+          }
+        } catch (e) {}
+        return copyText(selectedText);
+      }
+
       async function performPaste(snap) {
         if (snap.readOnly) return;
         restoreEditableSelection(snap);
@@ -1788,7 +1769,7 @@
         const linkRaw = target.closest('a[href]');
         const linkEl = linkRaw && /^(https?:|mailto:)/i.test(linkRaw.href || '') ? linkRaw : null;
         const imgTarget = resolveChatImageTarget(target);
-        const { text: selectedText } = getSelectionInside(null);
+        const { text: selectedText, range: selectedRange } = getSelectionInside(null);
 
         if (!linkEl && !imgTarget && !selectedText && target.closest('video, audio, canvas, button, [role="button"], summary, select')) {
           return;
@@ -1821,7 +1802,7 @@
                 label: t.copySelection,
                 icon: 'copy',
                 kbd: `${MOD}C`,
-                onSelect: () => copyText(selectedText)
+                onSelect: () => copySelectionWithNativeFallback(selectedText, selectedRange)
               }
             );
           } else if (linkText && linkText !== href) {
@@ -1843,7 +1824,7 @@
                 label: t.copySelection,
                 icon: 'copy',
                 kbd: `${MOD}C`,
-                onSelect: () => copyText(selectedText)
+                onSelect: () => copySelectionWithNativeFallback(selectedText, selectedRange)
               }
             );
           }
@@ -1853,7 +1834,7 @@
             icon: 'copy',
             kbd: `${MOD}C`,
             disabled: !selectedText,
-            onSelect: () => copyText(selectedText)
+            onSelect: () => copySelectionWithNativeFallback(selectedText, selectedRange)
           });
 
           const preEl = target.closest('pre');
@@ -2216,6 +2197,7 @@
           return;
         }
 
+        // Legacy 2.35/2.36 fallback (removed in 2.39+/Insiders where `side-panel-new-tab-button` handles all tabs)
         const plusDropdown = document.querySelector('[data-testid="aux-panel-plus-dropdown-trigger"]');
         if (plusDropdown && isVisibleAmarkUiEl(plusDropdown) && now - clickedNewTabAt > 650) {
           clickedNewTabAt = now;
@@ -2348,31 +2330,116 @@
         );
       };
 
-      const triggerNewConversationView = () => {
-        if (wsName) {
-          const wsLower = wsName.toLowerCase();
-          const headers = document.querySelectorAll('[data-testid="project-header"]');
+      const isClickableForHoverAction = (el) => {
+        if (!el || !el.isConnected) return false;
+        const style = window.getComputedStyle?.(el);
+        if (style && (style.display === 'none' || style.visibility === 'hidden')) return false;
+        const rect = el.getBoundingClientRect?.();
+        return Boolean(rect && rect.width >= 4 && rect.height >= 4);
+      };
+
+      const isExactNewChatText = (str) => {
+        const s = String(str || '').trim().toLowerCase();
+        return s === 'new conversation' || s === 'new chat' || s === '新建对话' || s === '新对话';
+      };
+
+      const isNonNewChatActionLabel = (str) => {
+        const s = String(str || '').trim().toLowerCase();
+        if (!s) return false;
+        return (
+          s.includes('more') ||
+          s.includes('menu') ||
+          s.includes('option') ||
+          s.includes('setting') ||
+          s.includes('delete') ||
+          s.includes('remove') ||
+          s.includes('collapse') ||
+          s.includes('expand') ||
+          s.includes('pin') ||
+          s.includes('unpin') ||
+          s.includes('rename') ||
+          s.includes('archive') ||
+          s.includes('更多') ||
+          s.includes('菜单') ||
+          s.includes('设置') ||
+          s.includes('删除') ||
+          s.includes('折叠') ||
+          s.includes('展开') ||
+          s.includes('置顶') ||
+          s.includes('重命名') ||
+          s.includes('归档')
+        );
+      };
+
+      const matchProjectLabel = (text, targetLower, exactOnly) => {
+        const clean = String(text || '').trim().toLowerCase();
+        if (!clean) return false;
+        return exactOnly ? clean === targetLower : clean.includes(targetLower);
+      };
+
+      const findProjectRowScope = (hdr) => {
+        const p1 = hdr.parentElement;
+        if (!p1) return hdr;
+        const p2 = p1.parentElement;
+        if (p2 && p2.querySelectorAll('[data-testid="project-header"]').length === 1) {
+          return p2;
+        }
+        return p1;
+      };
+
+      const tryTriggerProjectNewChat = () => {
+        if (!wsName) return false;
+        const wsLower = wsName.toLowerCase();
+        const headers = Array.from(document.querySelectorAll('[data-testid="project-header"]'));
+        for (const exactOnly of [true, false]) {
           for (let i = 0; i < headers.length; i++) {
             const hdr = headers[i];
-            const hdrText = String(hdr.textContent || '').trim().toLowerCase();
-            if (!hdrText.includes(wsLower)) continue;
-            const row = hdr.parentElement || hdr;
-            const btns = row.querySelectorAll('button, a');
-            for (let j = 0; j < btns.length; j++) {
-              const btn = btns[j];
-              if (btn === hdr || !isVisibleEl(btn)) continue;
+            if (!matchProjectLabel(hdr.textContent, wsLower, exactOnly)) continue;
+            const row = findProjectRowScope(hdr);
+            const btns = Array.from(row.querySelectorAll('button, a')).filter((btn) => {
+              if (btn === hdr) return false;
+              if (btn.matches && btn.matches('a[href^="/c/"]')) return false;
+              if (btn.closest && btn.closest('[data-testid^="conversation-row"], a[href^="/c/"]')) return false;
+              return true;
+            });
+            // Pass 1: explicit new-chat label/testid (even if hover-revealed with opacity:0)
+            for (const btn of btns) {
+              if (!isClickableForHoverAction(btn)) continue;
+              const attrMeta = [
+                btn.getAttribute('aria-label'),
+                btn.getAttribute('title'),
+                btn.getAttribute('data-testid'),
+              ].join(' ');
+              if (isNewChatLabel(attrMeta) || isExactNewChatText(btn.textContent)) {
+                btn.click();
+                return true;
+              }
+            }
+            // Pass 2: fallback icon button, strictly <button> and excluding menu/more/expand/pin controls
+            for (const btn of btns) {
+              if (btn.tagName !== 'BUTTON') continue;
+              if (!isClickableForHoverAction(btn)) continue;
+              if (btn.getAttribute('aria-haspopup')) continue;
               const meta = [
                 btn.getAttribute('aria-label'),
                 btn.getAttribute('title'),
                 btn.getAttribute('data-testid'),
                 btn.textContent,
               ].join(' ');
-              if (isNewChatLabel(meta) || btn.querySelector('svg')) {
+              if (isNonNewChatActionLabel(meta)) continue;
+              if (btn.querySelector('svg')) {
                 btn.click();
                 return true;
               }
             }
           }
+        }
+        return false;
+      };
+
+      const triggerNewConversationView = () => {
+        if (tryTriggerProjectNewChat()) {
+          return 'targeted';
         }
 
         const directSelectors = [
@@ -2387,7 +2454,7 @@
           const el = document.querySelector(sel);
           if (el && isVisibleEl(el) && typeof el.click === 'function') {
             el.click();
-            return true;
+            return 'fallback';
           }
         }
 
@@ -2401,7 +2468,7 @@
             (el.textContent || '').trim();
           if (isNewChatLabel(label)) {
             el.click();
-            return true;
+            return 'fallback';
           }
         }
 
@@ -2409,10 +2476,10 @@
           if (window.location && window.location.pathname !== '/') {
             window.history.pushState({}, '', '/');
             window.dispatchEvent(new PopStateEvent('popstate'));
-            return true;
+            return 'fallback';
           }
         } catch (e) {}
-        return false;
+        return 'none';
       };
 
       const findMainNewChatEditor = findMainComposerEditorEl;
@@ -2534,7 +2601,8 @@
         setTimeout(trySend, 110);
       };
 
-      triggerNewConversationView();
+      const triggerResult = triggerNewConversationView();
+      let retriedWorkspaceSelect = triggerResult === 'targeted' || !wsName;
 
       let pollCount = 0;
       const pollForFreshComposer = () => {
@@ -2545,6 +2613,13 @@
           !document.querySelector('.agy-home');
         const editable = onOldConversation ? null : findMainNewChatEditor();
         if (editable) {
+          if (!retriedWorkspaceSelect) {
+            retriedWorkspaceSelect = true;
+            if (tryTriggerProjectNewChat()) {
+              setTimeout(pollForFreshComposer, 160);
+              return;
+            }
+          }
           try {
             editable.focus();
           } catch (e) {}

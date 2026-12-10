@@ -4,6 +4,236 @@
 
 ---
 
+## [v6.3.11] - 2026-12-10
+
+> **适用版本**：Antigravity **`2.39.0+` / Insiders** 及 `2.38.0+` / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux · 经 macOS `2.39.0` & Windows 11 `2.39.0.0` 双端全量实机验收零缺陷签收，彻底根治 Issue #84 PDF 预览假死/卡顿问题）
+
+### Performance & Refactored (Issue #84 PDF Preview Hang/Lag Fix & Zero `:has()` CSS Architecture)
+- **彻底清零 `core/theme.css` 全部 21 处活跃 `:has()` 规则并建立永久构建门禁（解决 Issue #84 by `@AAustinFAN` · `src/styles/01-typography-and-surfaces.css` / `02-composer-and-perf.css` / `04-metrics-and-ctxmenu.css` / `src/runtime/02-stylesheets.js` / `05-settings-switcher.js` / `06-metrics-pill.js` / `scripts/build.mjs`）**：
+  - 消除 Blink `RuleFeatureSet::uses_has_` 引发的整页 style invalidation 连锁拖慢，将全部 21 处 `:has()` 迁移为轻量 `data-*` 属性与零常驻 Observer 方案：
+    - 插件单色图标（10 条，含常驻 `#ag-ui-widgets` 后代 `:has()`）：改用 `data-ag-mono-icon="token-analytics"|"amark"` + `@keyframes ag-mono-icon-probe` 挂载探针及微粒度 `src`/`childList` 观察器，切 tab 自动清理；
+    - 官方上下文弹窗展开态（2 条）：`syncOfficialCtxExpandedState(box)` 仅监听 `[data-testid="context-usage-indicator"]` 单属性 `aria-expanded`，实时同步 `data-ag-ctx-open="1"`；
+    - 指标浮层复制按钮交互放行（1 条）：`syncMetricsTooltipCopyAttr(tt)` 在写入 `innerHTML` 时同步 `data-has-copy-btn="1"`（零 Observer）；
+    - Lexical 输入框占位符字体（3 条）：替换为 `.surface-composer-card p.pointer-events-none` 配合 `[data-lexical-editor="true"] ~ p.pointer-events-none`；
+    - 斜杠命令双行折行（2 条，PR #74）：复用聚焦输入框微观察器 `syncSlashMenus()` 精准同步 `data-ag-slash-wrap-row`，不误折行带右侧快捷键项；
+    - 悬浮输入框收起态状态架（3 条）：改用 `:not([data-ag-closed-shelf-wrap="1"])` + `@keyframes ag-composer-shelf-probe` 同步 `shelf[data-open]`；
+  - 附带 CSS 减负：移除 `.pdf-sdk-root` 三处字体变量强制覆写（完整保留 PDF 原生文本层度量），并移除 `:not([data-markdown-root] *)` 跨层祖先否定匹配（macOS 改用正向 `[data-markdown-root] :where(.font-sans)`，Windows 保持 UI `400` / 正文 `400`/`600` 零晕墨）；
+  - 在 `scripts/build.mjs` `validateCompiledCss()` 新增硬门禁：编译产物去注释后若出现任何 `:has(`，构建直接失败。
+- **新增统一 O(1) 缓存 PDF 子树识别与全链路 Observer/事件短路（`src/runtime/00-bootstrap.js` / `02-stylesheets.js` / `03-host-guards.js` / `05-settings-switcher.js` / `06-metrics-pill.js` / `07-i18n-engine.js` / `08b-sidebar-quota.js` / `core/daemon.mjs`）**：
+  - 实现 `window.__ag_is_pdf_subtree`：静态精确白名单（`.pdf-sdk-root` / `.pdf-viewer` / `.pdfViewer` / `.textLayer` / `.annotationLayer` / `.canvasWrapper` / `[data-page-number]` / `canvas`）叠加 300ms 节流动态大 `<canvas>` 容器识别（排除终端、编辑器、对话视图、侧栏与 Token 统计），使用同时缓存 `true`/`false` 的 `WeakMap` + `WeakRef` 首尾追踪（打开或关闭 PDF 自动重建失效陈旧缓存，防止复用侧栏误隔离）；
+  - 全链路接入 `i18n`（含 `DEFAULT_EXCLUDE_I18N`、`CONTAINER_IMMUTABLE_EXCLUDE_SELECTOR`、`daemon.mjs` 存量配置自动迁移、`FAST_EXCL_TAGS` 加入 `CANVAS`，并在 `flushTranslations()` 超过 1500 节点全量扫描兜底前先过滤断连与 PDF 节点）、`appearance`（关闭设置弹窗时跳过 PDF 增删且 `ensureAppearanceWarmNightToggle` 直接早退零扫描）、`metrics` 及所有文档级 `click`/`focusin` 监听；
+  - 新增 `scripts/verify-pdf-perf-zero-has.mjs` 双仓离线 + V8 VM 专项回归脚本（14/14 回归门禁全绿，Windows 11 `2.39.0.0` 15 页 3,266 span PDF 实机 61 帧滚动平均 `13.35 ms`、保持 PDF 打开打字平均 `5.15 ms`、英文文本零误翻）。
+
+---
+
+## [v6.3.10] - 2026-12-08
+
+> **适用版本**：Antigravity **`2.39.0+` / Insiders** 及 `2.38.0+` / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux · 汇总 Insiders 2.39 P0 侧栏配额卡挂载修复与漂移适配、Issue #80「卡片褪色」开关、Issue #81 原版 `ghang` 标记冲突三层闭环、Windows 11 实机 `F-W6310-1 ~ F-W6310-2` 收口与 README 调整）
+
+### Fixed & Added (Antigravity 2.39+/Insiders P0 Mount Fix, Quota Card Fade Toggle & Legacy `ghang` Conflict Closure)
+- **【P0】修复 Antigravity `2.39+` / Insiders（含 Windows `showWslLabel`）侧栏配额卡错挂至水平设置按钮行内的问题（`src/runtime/08b-sidebar-quota.js` / `scripts/verify-sidebar-quota-mount.mjs`）**：
+  - 适配 `2.39+` 为左侧栏底部设置按钮新增的水平包裹行（`div.flex.items-center.min-w-0`），挂载与自愈时自动跳过水平包裹层、精准插入外层垂直 `flex-col` 容器内设置行上方；
+  - 支持热升级与运行时 React 重包裹自动自愈，同步新增 `scripts/verify-sidebar-quota-mount.mjs` 6 组回归测试。
+- **同步 Antigravity `2.39+` / Insiders 漂移适配与 14 条新汉化词条（`src/runtime/00-bootstrap.js` / `07-i18n-engine.js` / `08-context-menu-and-amark.js` / `core/daemon.mjs` / `src/i18n/base-zh-CN.json` / `scripts/verify-insiders-239-drift.mjs`）**：
+  - 同步新建标签页按钮选择器，补齐 `sidebar-agent-row-summary`、`conversation-hover-card-machine-name`、`mobile-deployment-name`、`breadcrumb-collapsible-label` 四项 `excludeI18n` 防误翻守卫，扩充 `14` 条新词条（总计 `2,438` 条）并配套 `scripts/verify-insiders-239-drift.mjs` 漂移校验。
+- **新增左下角配额卡片「卡片褪色」独立开关（解决 Issue #80 by `@GuyunLuke` · `src/styles/05-sidebar-quota.css` / `src/runtime/08b-sidebar-quota.js` / `05-settings-switcher.js`）**：
+  - 在「系统设置 → 外观界面」配额子项区（紧跟「同时展示 5h 倒计时」下方）新增 **`卡片褪色`** 开关（默认开启，解说：`开启褪色时卡片不干扰用户注意力，关闭时恢复色泽，更清晰可见`）；
+  - 开启时保持当前静置灰白 + 悬停显色效果不变；关闭时仅解除主界面非接触态的常时褪色，恢复加褪色前的原版正常深黑数字与各主题语义色泽（进度条/圆环/极简双环），鼠标悬停浮起、22° 斜向棱镜扫光、按压回弹及扫光后显示效果均完全保持原样；支持 `localStorage` + 向后兼容 5 段 `ag_qb_prefs` Cookie 持久化与跨窗口同步。
+- **三层闭环根治旧版原版 `ghang` 标记残留导致的“新皮旧核”静默冲突（解决 Issue #81 by `@GuyunLuke` · `install.mjs` / `core/daemon.mjs` / `src/runtime/08b-sidebar-quota.js` / `05-settings-switcher.js`）**：
+  - **安装/升级自动备份清理**：`migrateLegacyChuanbanQuotaUserBlocks()` 补齐 `user/custom.js` 与 `user/custom.css` 中原版 `/* __AG_PLUGIN_QUOTA_BAR_START__ */` ～ `/* __AG_PLUGIN_QUOTA_BAR_END__ */` 的自动备份剥离；
+  - **守护进程内存态兜底过滤（含 `F-W6310-1` 跨平台加固）**：`rebuildBundleIfNeeded()` 读取 `user/custom.{css,js}` 时在内存中实时剥离残留旧块，改由 `console.warn` + `logDaemonEvent` 双路输出防刷屏告警（修复初版调用未定义 `log()` 导致热更新遇旧块时 `ReferenceError` 崩溃的问题，配套新增 `scripts/verify-legacy-quota-cleanup.mjs` 双仓真进程沙箱回归）；
+  - **内置 `teardown` 闭包隔离防夺权**：内部卸载改走闭包与显式协议 `{ takeoverProtocol: 'chuanban-quota-v2' }`，旧版脚本无参调用 `window.__ag_teardown_quota_bar_fn()` 直接忽略并输出告警。
+- **修复左下角配额卡片悬停顶边棱线与点击物理回弹 CSS 权重遮蔽（`F-W6310-2` · `src/styles/05-sidebar-quota.css` / 双仓 `core/theme.css`）**：
+  - 为 `#ag-sidebar-quota-btn:hover::before`、`:hover::after`、`[aria-expanded="true"]::after`、`:active` / `[data-pressed="1"]` 及 `:active::after` 统一补齐 `#ag-sidebar-quota-wrap` 前缀，消除被 `(2,0,0)` / `(2,0,1)` 规则压制导致的顶边棱线不显及 `bar`/`ring` 样式点击无物理回弹问题（`compact` 样式 `(2,3,0)` 规则及 `prefers-reduced-motion` 保持零冲突）。
+- **更新双仓 `README.md` 扩展与致谢说明**：将原版 `ghang-antigravity-local-ui` 撤出可选插件列表移入致谢区（说明已内置纯手动安全版，避免重复安装冲突），并将 **Amark** 置顶于插件说明第 1 位阐明定位与随时跳过/卸载边界。
+
+---
+
+## [v6.3.9] - 2026-12-07
+
+> **适用版本**：Antigravity **`2.38.0+`** / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+` 及 Insiders `1.0.20261101+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux · 吸纳 PR #79、Issue #78 与 Windows 11 原版态中文字体回退实机热修）
+
+### Fixed & Hardened (macOS LaunchAgent LWCR Auto-Heal, Windows Native CJK Font Fallback & Project/SSH i18n)
+- **修复 macOS Node 升级导致 LaunchAgent LWCR cdhash 失配卡死（合入并加固 PR #79 by `@jaredwang` · `install.mjs` / `scripts/verify-darwin-launchagent.mjs`）**：
+  - 当通过 Homebrew 等方式原地升级稳定软链（如 `/opt/homebrew/bin/node`）背后的 `node` 二进制时，plist 文本未变化但 macOS `launchd` 缓存的 LWCR cdhash 失效，`launchctl kickstart -k` 会持续陷入 `job state = spawn failed` / `last exit code = 78: EX_CONFIG` / `needs LWCR update`；
+  - 新增 `parseDarwinLaunchctlPrint()`、`queryDarwinLaunchAgentState()`、`resolveDarwinLaunchAgentTarget()` 与 `ensureDarwinLaunchAgentRunning()`：健康不变时保持 `kickstart -k` 快路径并等待旧 PID 退清，一旦检测到 `spawnFailed` / `78: EX_CONFIG` / `needs LWCR update` 或未拉起新 PID，自动执行 `bootout` → `bootstrap` 自愈（`RunAtLoad` 拉起成功后不再多余二次杀进程，未拉起时自动补发 `kickstart -k`），并剔除历史上残留 `last exit code = 78` 对当前运行态的误判；
+  - 移除 `registerSystemService()` 误导性的 `.loaded` 兜底，使 `runningNow` 真实反映活跃 PID 并上报 `serviceWarning` / `spawnFailed` / `lastExitCode`；`runRollback()` 复用同套自愈器，`node install.mjs doctor` 在 macOS 新增 `launchAgent` 诊断段（与 Windows `keepAliveTask` 对齐）；配套新增 `scripts/verify-darwin-launchagent.mjs` 回归测试。
+- **修复 Windows 原版配色与原版字体模式下小部件中文落回新宋体（`NSimSun`）的问题（`src/styles/01-typography-and-surfaces.css` / `03-settings-widgets.css` / `04-metrics-and-ctxmenu.css`）**：
+  - 在 `A 原版配色`（`html[data-ag-preset="native"]`）模式下，保留的实时指标胶囊（`.ag-live-metrics-pill` / `.ag-live-metrics-text`）、悬浮详卡（`#ag-live-metrics-tooltip` / `.ag-tt-warn-cmd`）、设置页版本徽标与更新命令框（`.ag-patch-ver-badge` / `.ag-patch-update-cmd-box`）以及右键菜单懒加载段标题（`.ag-ctx-card .ag-ctx-header`）显式指定 `'Google Sans Code', 'Cascadia Mono', Consolas, 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif`，西文数字保持官方 `Google Sans Code` 等宽对齐，Windows 中文直落系统预置 `Microsoft YaHei UI`、macOS 走 `PingFang SC`，彻底消除 `NSimSun` 细宋体锯齿（经 Windows 11 实机 CDP `CSS.getPlatformFontsForNode` 与 200% HiDPI 截屏验真）；
+  - 同步修正 `01-typography-and-surfaces.css` 中 Windows `--editor-font-family` 及 `html[data-ag-font-mode="native"]` 纯原版字体模式的字体栈顺序，将具体等宽与预置 CJK 字体前置到 `ui-monospace, monospace` 之前，消除未安装更纱黑体或纯原版字体模式下的 `NSimSun` 漏网。
+- **补齐项目菜单与 SSH 设置漏汉化词条（解决 Issue #78 by `@suiahae` · `src/i18n/base-zh-CN.json`）**：
+  - 补全 `Pin Project`（置顶项目）、`Copy Project Name`（复制项目名称）、`SSH Host`（SSH 主机）、`SSH Config`（SSH 配置）、`Search Hosts...` / `Search Hosts…`（搜索主机...），汉化词典增至 `2,424` 条。
+
+---
+
+## [v6.3.8] - 2026-12-06
+
+> **适用版本**：Antigravity **`2.38.0+`** / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+` 及 Insiders `1.0.20261101+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux · 经 macOS & Windows 11 双端全量实机验收与多视角对抗审议加固）
+
+### Added & Refined (Recessed Well Bevel, Native Context Quota Ring Toggle, Full Win11 Audit Fixes & Hardening)
+- **新增主界面与右侧栏「以影代线」内凹阴影光学质感（`src/styles/02-composer-and-perf.css`）**：
+  - 将对话主画布（`[data-main-content-body]`）与右侧分栏（`[data-side-panel-body]`）原有的实心分界线柔和替换为近乎透明的 `0.5px` 超细发丝线 + 6 层紧收内凹阴影及微弱外底高光（与左上角凸起「新建对话」按钮形成对称的凹凸纸槽层次，完整适配 5 浅 3 深全部 8 套皮肤）；
+  - 采用 CSS 变量门控分发（`--ag-well-hl` / `--ag-well-inner`）：原版主题（`data-ag-preset="native"`）自动零侵入回退原生外观；强对比度模式（`body[data-agy-contrast="strong"]`）自动回退清晰的 `1px var(--card-border)` 高对比边框；完整保留宿主分屏拖拽分隔线（`::before` sash-trace）的悬停/拖拽发光反馈。
+- **新增「官方原生配额查询圆环」外观一键总开关（`core/daemon.mjs` / `src/runtime/00-bootstrap.js` / `05-settings-switcher.js` / `06-metrics-pill.js` / `07-i18n-engine.js` / `src/styles/03-settings-widgets.css` / `04-metrics-and-ctxmenu.css` / `user/config.json`）**：
+  - 在「设置 → 外观界面」绿色插件自定义区内新增 **`官方原生配额查询圆环`**（EN: `Native Context Quota Ring Button` · `modules.metricsOfficialBtn`，出厂默认开启，附三点灰字使用建议，经 CDP Binding `__agSetMetricsOfficialBtnEnabled` 原子持久化至 `user/config.json` 并实时广播多窗口）；
+  - 关闭后完整保留右下角实时速度/上下文数字、圆环及自制 `260ms` 悬浮详卡，同时彻底静默悬停外框、按压/展开特效、手型光标、鼠标点击与键盘 Tab/Enter/Space 聚焦激活官方选项卡；切向关闭瞬间自动安全收起已展开的官方弹窗，并支持热更新原地无缝替换旧版 pill 闭包零闪烁生效。
+- **Windows 11 全量实机验收收口与跨平台深度加固（`F-W638-0 ~ F-W638-6` + 多视角审议加固 · `core/daemon.mjs` / `install.mjs` / `plugins/.../quota_cli.mjs` / `src/runtime/03-host-guards.js` / `08b-sidebar-quota.js` / `src/styles/04-metrics-and-ctxmenu.css`）**：
+  - **修复跨平台缩放按键异常（`F-W638-0`）**：修正 `03-host-guards.js` 缩放监听误写小写 `detectedOs` 为 `DETECTED_OS`，消除每次 `keydown` 抛出的 `ReferenceError` 并恢复缩放快捷键；
+  - **全面打通并加固官方 `agy usage --json` 跨平台链路（`F-W638-1/2/3/5` + 审议加固）**：修正 `daemon.mjs` 宿主目录反查函数名笔误 `resolveWin32HostExecutableFast` → `resolveWin32HostExeFast`；补齐 Windows 官方默认路径 `%LOCALAPPDATA%\agy\bin\agy.exe` 并理顺候选优先级（独立官方 CLI → 宿主 `stable`/`insiders` → 标准路径 → `PATH`，`realpathSync` 去重）与 `cli_outdated` 单次顺延重试、4s 快速失败短负缓存；Win32 `.cmd`/`.bat` 启用 `windowsVerbatimArguments: true` 支持空格/中文路径并拦截含 `%`/`"` 路径；补齐 `NO_COLOR: '1'`、macOS/Linux `PATH` 补全、Win32 超时 `taskkill /T /F` 杀进程树、`cli_not_logged_in` 与 `agy < 1.5.22` 旧版升级提示及 hover/click 并发失败 toast 反馈；
+  - **加固 Win32 计划任务 `doctor` 诊断（`F-W638-4` + 审议加固）**：在 CIM/WMI 失败（如 `0x800700a4`）时始终经零 WMI `schtasks /Query /TN AntigravityThemeDaemon /XML` 兜底核验，准确区分超时/拒绝访问/无触发器与真正未注册并透传 `cimError`；
+  - **补齐全页顶栏原味纯色图标与潜伏缺陷清理（`F-W638-6` + 审议加固）**：为全页打开的 `Token 统计` 与 `Amark` 顶栏（`[data-testid="plugin-view-title-bar"]`）补齐成对 `:only-child` 约束的原味纯色线条图标覆写；修复 `08b-sidebar-quota.js` 潜伏未声明变量 `cachedRawAccountStatus` → `quotaState.rawAccountStatus` 与 `modules.metricsOfficialBtn` 启动配置值归一。
+
+---
+
+## [v6.3.7] - 2026-12-06
+
+> **适用版本**：Antigravity **`2.38.0+`** / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+` 及 Insiders `1.0.20261101+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux）
+
+### Added & Refined (Monochrome Native Plugin Icons, Default Clean State, Settings Nav Cleanup, Context Bar & Telemetry Pill Tactile Polish)
+- **新增「侧栏插件图标」二段切换开关，默认采用原生「原味」纯色线条风格（解决 Issue #76 · `core/daemon.mjs` / `src/runtime/00-bootstrap.js` / `05-settings-switcher.js` / `src/styles/03-settings-widgets.css` / `04-metrics-and-ctxmenu.css`）**：
+  - 在「设置 → 外观界面」绿色插件自定义区内新增 **`侧栏插件图标 [ 彩色 | 原味 ]`**（EN: `Plugin Icons [ Color | Native ]`），同步覆盖左侧栏与标签页的 **Token 统计**（`1.85px` 描边 Lucide 柱状图）与 **Amark**（`1.85px` 描边 `A.` 线条图标）；
+  - 默认启用 **`原味`（`tokenIconStyle: "monochrome"`）**，通过 `html[data-ag-token-icon="monochrome"]` + CSS `mask-image` + `background-color: currentColor` 实现 `0ms` 无刷新热切、全套 8 款皮肤 + 原生浅/深色自动匹配，并经 CDP Binding `__agSetTokenIconStyle` 原子持久化至 `user/config.json` 且多窗同步；切回 `彩色` 可恢复外置插件原有的深底多彩标识。
+- **左下角配额卡片改为默认关闭（`core/daemon.mjs` / `src/runtime/00-bootstrap.js` / `05-settings-switcher.js` / `08b-sidebar-quota.js` / `user/config.json`）**：
+  - 新装或未显式开启过配额卡的配置默认 `modules.quotaBar: false`（彻底不挂载、零 DOM / 零定时器开销），有需要的用户可随时在「设置 → 外观界面」一键开启；已在本地显式开启的用户配置保持不变。
+- **移除设置弹窗左侧导航旧版「Token 统计 ↗」快捷入口（`src/runtime/08-context-menu-and-amark.js`）**：
+  - 删除 `ensureSettingsTokenSidecarNavBtn()` 及对应的 `450ms` 设置导航定时巡检，保持设置侧栏清爽精简，并自动清理升级前遗留的 `#ag-token-analytics-nav-btn`（主侧边栏原生「Token 统计」入口完整保留）。
+- **修复上下文进度条高水位与图例色块不一致，并优化实时速度/上下文胶囊按钮手感（`core/daemon.mjs` / `src/styles/04-metrics-and-ctxmenu.css`）**：
+  - 移除上下文悬停卡中「对话上下文」条（`.ag-tt-ctx-seg-conv`）的黄/红覆盖，使其始终保持主题绿色并与下方绿色图例方块一一对应，高水位警戒色仅保留在右上角已用百分比与数值；
+  - 移除输入框右下角速度/上下文数字（`.ag-live-metrics-pill`）悬停时的文字变色效果，改为克制半透细外框 + 轻淡背景的悬停按钮提示，以及点击按下（`:active`）和官方上下文选项卡展开态（`aria-expanded="true"`）的浅色按压按钮反馈。
+
+---
+
+## [v6.3.6] - 2026-12-06
+
+> **适用版本**：Antigravity **`2.38.0+`** / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+` 及 Insiders `1.0.20261101+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux）
+
+### Added & Fixed (Official `agy` CLI Quota Migration, Master Quota Toggle, Appearance Group Frame & Compact Margin Fix)
+- **左下角配额卡片全面切换为官方第一方公开 CLI `agy usage --json`（解决 Issue #75 by `@codeOct` · `core/daemon.mjs` / `src/runtime/08b-sidebar-quota.js` / `README.md`）**：
+  - 彻底移除 `08b-sidebar-quota.js` 中全部 React Fiber 反射遍历与内部私有接口调用（`findFrontendServices` / `cloudCodeService.retrieveUserQuotaSummary` / `authService` 归零），全链路实现与 `README.md` 合规边界完全一致；
+  - 在 `core/daemon.mjs` 新增按需 CDP Binding `__agQueryOfficialQuota`：仅在用户单击卡片、详情浮窗刷新按钮或悬停卡片停留 `260ms`（与棱镜扫光同步，`30s` 独立悬停防抖冷却）时经 `execFile` 固定参数调用官方第一方 `agy usage --json`（附 `15s` 点击冷却、并发去重、跨平台 `agy` 路径发现及 Windows 自定义盘 `bin\agy.exe` 探测，并同步广播多窗口；未装 `agy` 时给出温和提示，绝不静默回退私有接口）；
+  - 新增全样式通用冷却/查询轻提示气泡（`#ag-quota-cd-toast`）：在进度条、圆环、极简及窄边栏折叠态下，查询中或 `15s` 冷却期内多次点按卡片均不重复发请求，并在卡片/浮窗上方清晰提示剩余冷却秒数（如 `冷却中 · 12s 后可再次查询`），`1.8s` 自动柔和淡出。
+- **新增「左下角配额卡片」外观总开关与零开销懒启停（`core/daemon.mjs` / `src/runtime/00-bootstrap.js` / `05-settings-switcher.js` / `08b-sidebar-quota.js`）**：
+  - 在「设置 → 外观界面」新增常驻总开关 `左下角配额卡片`（支持中/英/日三语与 `A 原版配色`），经 `__agSetQuotaBarEnabled` Binding 原子持久化至 `user/config.json` `modules.quotaBar` 并实时多窗同步；
+  - 关闭时 `0ms` 卸载左下角卡片、浮窗、定时器并自动收起下方「配额样式 / 同时展示 5h 倒计时」两行子项（重启后整块模块跳过加载，真正 `0` DOM / `0` 定时器 / `0` 运行时开销）；重新开启时通过幂等懒启动器 `0ms` 原地复活。
+- **重排外观界面分组顺序并新增微偏绿插件外框线（`src/runtime/05-settings-switcher.js` / `08b-sidebar-quota.js` / `src/styles/03-settings-widgets.css`）**：
+  - 零移动官方 React 节点（杜绝 React 卸载冲突），通过独立自定义分组容器 `[data-ag-plugin-settings-box="1"]` 与 CSS `flex-direction: column` + `order` 将界面顺滑排布为：**主题模式（1）→ 插件自定义项集合（2）→ 官方原生其余菜单项（3）**；
+  - 为插件自定义项集合加设一圈柔和微偏色松烟绿圆角细外框线与极淡青意底色（针对浅色、草墨石砚、深色与幽林深色精细调色），与官方灰色外框形成克制而清晰的视觉区分。
+- **修复侧栏配额卡在「极简」样式下与「系统设置」按钮重叠（修复 Issue #77 by `@jint233` · `src/styles/05-sidebar-quota.css`）**：
+  - 将 `#ag-sidebar-quota-wrap[data-style-mode="compact"]:not([data-compact="1"])` 的 `margin: 0 !important;` 修正为 `margin: 2px 0 4px 0 !important;`，恢复与进度条/圆环一致的 `5px` 安全间距，消除悬浮阴影、按压下移与系统设置焦点框的重叠碰撞。
+
+---
+
+## [v6.3.5] - 2026-12-05
+
+> **适用版本**：Antigravity **`2.38.0+`** / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+` 及 Insiders `1.0.20261101+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux）
+
+### Added & Fixed (Win32 Native Sidecar Bypass, Slash Menu i18n & Wrap, Quota Card Click-to-Query, Legacy Titlebar Pill Removal, Auto User-Layer Cleanup & Optional Amark Onboarding)
+- **Windows 中文用户目录原生绕过 #68 Sidecar 启动失败（修复 Issue #73 by `@dreamchaserszc` · `install.mjs`）**：
+  - 针对 Antigravity `2.38.0` 宿主在 Windows 生成 `%APPDATA%\Antigravity\bin\agy-node.cmd` 时踩中纯 LF 与 UTF-8 非 ASCII 路径双坑导致 `"command": "node"` 启动失败的根因，在 `syncBundledOfficialPlugins()` 向宿主插件目录同步 `chuanban-token-analytics` 后，当 `process.platform === 'win32'` 时自动将宿主侧副本 `sidecars/token_analytics/sidecar.json` 的 `"command"` 原子切换为可用 `Node >= 22.13.0` 的 **`"node.exe"`**（若 `PATH` 命中旧版或缺失，则自动回退锁定当前满足 `node:sqlite` 的 `process.execPath` 绝对路径），完全跳过故障 `agy-node.cmd` 让原生侧边栏「Token 统计」直接恢复可用，且后续热升级自动保持不被覆写；仓库与 macOS/Linux 保持跨平台 `"node"` 不变。
+- **补齐 Antigravity `2.38.0` 内置 `/` 斜杠命令汉化并支持窄分栏自适应两行排版（合入并加固 PR #74 by `@shixiaogaoya` · `src/i18n/base-zh-CN.json` / `src/runtime/02-stylesheets.js` / `src/styles/02-composer-and-perf.css`）**：
+  - 补齐 `/agy-customizations`、`/antigravity-guide`、`/generative_ui`、`/mcp-app-development`、`/migrate-agent-settings`、`/migrate-workflows`、`/run-workflow`、`/permissioned-github` 共 8 条内置技能说明并精简 `/swarm`、`/automation`、`/plugin` 长译文（词典总计 **`2,418`** 条零碰撞）；
+  - 通过 React Fiber 补全触发符精准区分 `/` 与 `@` 菜单（仅对 `/` 菜单打上 `data-ag-slash-wrap`，不污染 `@` 提及单行菜单），宽栏同行、窄分栏自动两行完整展示；合入时追加空值/断连 `try/catch` 防护、焦点落入菜单内防跳动保护与 `MutationObserver` 元素变更加速过滤。
+- **彻底移除左下角内置配额卡遗留的顶栏胶囊与空转轮询（修复 Issue #72 by `@kyazan` · `src/runtime/08b-sidebar-quota.js` / `src/styles/05-sidebar-quota.css`）**：
+  - 删除从原外部脚本遗留的 `renderTitlebarPill()`、`findTitlebarMountContainer()`、`getIndependentPillLabel()` 及 `#ag-titlebar-quota-pill` CSS 样式块，切换至 Claude / GPT / Argon 对话时不再于顶栏标题旁插入彩色胶囊（初始化与卸载均保留对旧版 `#ag-titlebar-quota-pill` 残留节点的兜底清理）；
+  - 移除 `1.5s` 定时轮询中无谓的 `readActiveModelName()` 与已停用回合结束信号（`detectTurnFinishedSignal` / `turnWatchState`）DOM 扫描，仅在展开详情浮窗时实时读取当前模型以维持 `data-active="1"` 池卡片高亮；并补齐 `teardownQuotaBar()` 漏卸的 `document` `mousedown` 事件监听，消除热重载泄漏。
+- **重塑左下角侧栏配额卡片交互：点击即激活查询 + `260ms` 悬浮查看详情（`src/runtime/08b-sidebar-quota.js` / `src/styles/05-sidebar-quota.css`）**：
+  - 进度条、圆环、极简三种样式下，单击卡片任意区域（含 `Enter` / `Space`）均统一直接触发手动查询 `fetchQuota(true, { manual: true })`，不再弹出设置弹窗或详情菜单；
+  - 鼠标悬停详情浮窗增加 **`260ms`** 悬浮意图延迟（与底栏指标胶囊一致），点击卡片时立即取消悬浮计时器避免闪弹浮窗，悬停停留仍可完整查看各模型池明细与 `Models & Usage` 入口；
+  - 自动将 `localStorage` / `cookie` 中历史遗留的 `click: "settings"` / `"popover"` 无感迁移为 `"refresh"`（保留用户原有 `style` 与 `reset5h` 偏好），并精简外观设置页中易误导的「配额点击」三段开关行。
+- **安装/热升级自动清理 `v6.3.2` 之前用户层遗留试验块（`install.mjs`）**：
+  - 新增精准、可恢复的 `migrateLegacyChuanbanQuotaUserBlocks()`：仅在检测到 `user/custom.js` / `user/custom.css` 中残留本补丁早期试验标记（`__CHUANBAN_GHANG_MANUAL_QUOTA_START__` / `__CHUANBAN_GHANG_MANUAL_QUOTA_CSS_START__` / `__CHUANBAN_PRISM_TACTILE_OVERRIDE_START__`）时，先将原文件备份至 `backups/<timestamp>-legacy-quota-user/`，再仅剥离对应标记块（支持一次性清除多份叠加残块），100% 保留用户自写代码及其他社区扩展，避免旧试验脚本静默覆盖接管新版内置配额卡。
+- **Skill 初始化安装引导新增可选独立插件 Amark 推荐（`SKILL.md`）**：
+  - 严格保持主体代码零合并、零捆绑；仅在首次初始化安装主题且本机尚未安装 Amark 时询问是否一并从独立渠道（`latest.json` 双源 + SHA-256 校验，免编译直装）安装 **Amark**，安装后自动向用户交付极简功能说明与菜单内独立更新路径（`⚙ 设置 → 版本与一键更新`）。
+
+---
+
+## [v6.3.4] - 2026-12-05
+
+> **适用版本**：Antigravity **`2.38.0+`** / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+` 及 Insiders `1.0.20261101+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux）
+
+### Added & Fixed (Token Analytics Consecutive Theme Sync, Win32 Custom-Drive Discovery & Amark Theme-State Bridge)
+- **彻底修复 Token 统计页连续切换主题失效与 `oklch()` 浅色误判（合入并协议加固 PR #71 by `@37chengshan` · `src/runtime/04-preset-state.js` / `src/runtime/00-bootstrap.js` / `plugins/chuanban-token-analytics/`）**：
+  - **私有协议零报错广播（`ag-sidecar-theme`）**：宿主向非 Swarm Sidecar 广播改用 `{ type: 'ag-sidecar-theme', payload: { cssVariables, themeType, theme }, chuanbanSync: true }`（首帧 + rAF + 80ms 稳定帧 + `iframe load` 补发），规避官方 Sidecar SDK `/preload.js` 无可选链访问 `event.data.payload.cssVariables` 触发未捕获 `TypeError` 的协议冲突，且对 Amark 及第三方 Sidecar 零干扰；移除 `MutationObserver` 内的强制同步调用与重入守卫，避免无关 `body.class` 抖动引发同步回流；
+  - **统计页双协议兼容与精确亮度解析**：`token_analytics/app.js` 同时兼容 `ag-sidecar-theme` 与官方 `theme-change`（统一解包 `msg.payload ?? msg`，增加 `event.source === window.parent` 校验，补齐 `--font-family` 与 16 键清理对齐），重写颜色亮度解析支持 `#hex`、`rgb()`、`color()`、`oklch()`、`oklab()`、`lab()/lch()` 及 Canvas 兜底；`styles.css` 补齐 `[data-theme="dark"]` 表面兜底令牌与 `html, body` 的 `!important` 保护；
+  - **严格回归守护**：新增 `scripts/verify-token-analytics-theme-sync.mjs`，内嵌与官方 `/preload.js` 逐字一致的无可选链监听桩，断言 9 步连续切换 + 10ms 间隔 5 连点快速切换全程 `0 uncaught error` 且第三方 Sidecar 零变量污染。
+- **彻底修复 Windows 非默认盘/便携目录 `relaunch` 返回 `executable_not_found` 及关联自愈盲区（修复 Issue #70 by `@chenzhong11` · `install.mjs` / `core/daemon.mjs`）**：
+  - **7 层安全探测与单文件回滚不变式**：在保持 `install.mjs` 与 `core/daemon.mjs` 零本地模块静态依赖的前提下（保障 `rollback` 仅回滚 `core/` 时零断链），通过 `build.mjs` 强制校验两处共享纯函数块逐字节一致；`install.mjs` 按「显式 `--app-exe` / `ANTIGRAVITY_EXE` / `ANTIGRAVITY_INSIDERS_EXE` / `user/config.json` > 运行中进程 > `.cache/win32-host-exe.json`（`schema: 1`，客户端更新自动刷新元数据不误清，失效目录自动剔除）> 默认三目录（补全 `%ProgramFiles(x86)%` 与 Insiders `%ProgramFiles%`）> `PATH` 纯 `fs` 扫描（含 `bin\` 上级反查）> 纯 Node `.lnk` UTF-16LE/latin1 启发式 > 合并进 `psProbe` 的 `.lnk TargetPath` 与原生 `Get-ItemProperty` 枚举 `App Paths` / `Uninstall\*`（全程禁 `reg.exe` 与 `[Microsoft.Win32.Registry]`，免疫受限语言/组策略拦截）」顺序发现可执行文件；`core/daemon.mjs` 全程零 PowerShell 完成前 6 层解析；
+  - **连带修复 4 处高危隐患**：修复 `runningProcesses` 跨通道错误回填（杜绝 `auto` 模式下 Insiders 进程错拉 Stable）；将 `executeClientRelaunchCore` 的 `executable_not_found` 守卫前移至终止旧进程之前，找不到 exe 时绝不误杀运行中客户端并输出 `--app-exe` / `ANTIGRAVITY_EXE` 提示；`core/daemon.mjs` 的宿主版本探测与 M1 快捷方式自动更新自愈签名改为基于自定义盘 exe 计算；`doctor` 在计划任务缺失或读取失败时明确提示安全策略拦截 `schtasks.exe` 导致 `cdpAutoRelaunch` 未常驻的根因；新增 `scripts/verify-win32-host-exe.mjs` 离线回归测试。
+- **新增 Amark 零耦合实时主题状态桥接（`core/daemon.mjs`）**：
+  - 当检测到已安装 Amark 插件时（未安装时 `0` 监听、`0` IO），`_theme_bridge_caps.json` 升级至 `version: 3`（新增 `themeSync: true`），并实时去重原子维护 `focus/_host_theme_state.json`（含 `schema: 1`、`pid`、`mode`、`lightPreset`、`darkPreset`、`activePreset`），守护进程退出时自动清理，为 Amark `v0.5.6+` 多皮肤实时联动提供零耦合数据源。
+
+---
+
+## [v6.3.3] - 2026-12-04
+
+> **适用版本**：Antigravity **`2.38.0+`** / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+` 及 Insiders `1.0.20261101+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux）
+
+### Added & Fixed (Antigravity `2.38.0` Shimmer Track Sync, Distraction-Free Green Metrics, Meadow Popover Palette & Win32 Sidecar Fallback)
+- **彻底修复 Antigravity `2.38.0+` 切后台步骤流光标题晃动（合并 PR #69 by `@ghang` · `src/styles/02-composer-and-perf.css`）**：
+  - 在 `data-ag-window-hidden="1"` 后台暂停规则中补齐 Antigravity `2.38.0` 新增的三层流光中间层 `.shimmer-text-track`，确保外/中/内三层在隐藏态同步 `paused`，同时兼容 `2.37.0` 与 `2.38.0+`。
+- **底栏上下文数字无干扰绿阶与「草墨石砚 / 幽林深色」配额弹出卡色板修正（`src/styles/04-metrics-and-ctxmenu.css` / `src/styles/05-sidebar-quota.css`）**：
+  - 移除底栏上下文数字（`span.ag-ctx-ok` / `span.ag-ctx-warn` / `span.ag-ctx-crit`）的刺眼红/琥珀警示色，改为浅绿→中绿→沉稳深绿渐进分层，降低长对话视觉干扰；
+  - 补齐 `meadow`（草墨石砚）与 `forest-night`（幽林深色）配额弹出卡片专属色板：`meadow` 弹出卡底色由回退的暖黄 `#FAF8F3` 调整为介于中间主页（`#FAFBF9`）与左侧栏（`#E9EDE9`）之间的过渡冷绿白 `#F3F6F3`，内部子卡改为 `rgba(250, 252, 250, 0.84)`，`Ultra` 徽章同步去掉橙红改为草墨松绿 `#2D5A3E`；`forest-night` 同步补齐暗林绿 `#1C211D` 与浅苔绿徽章 `#8AD7A5`。
+- **Windows + Antigravity `2.38.0` 中文用户目录 Sidecar 截断回归体检与独立浏览器兜底（针对 Issue #68 by `@wannaberosy` + Windows 11 实机 `F-W633-1/2` 加固 · `install.mjs` / `plugins/chuanban-token-analytics/sidecars/token_analytics/main.mjs`）**：
+  - **`install.mjs doctor` 主动诊断**：新增 `officialPlugins.sidecarDiagnostics`，切片读取 `sidecar.log` 最近一次会话并内建逐行 UTF-8 严格解码 + Node 22 原生 `gb18030` 回退（解决简体中文 Windows `CP936/GBK` 报错乱码与超长中文名/卷标语法报错漏判），命中宿主 `cmd.exe` 命令截断（如 `'TRON_RUN_AS_NODE'` 等任意截断变体）时标注 `knownHostBug: "win32_sidecar_non_ascii_cmd_truncation"` 且明确 `isPatchFailure: false`，并复用了 `formatCliPathArg()` 生成干净无双反斜杠的一键兜底命令；
+  - **一键独立浏览器模式**：新增 `node install.mjs token-analytics [--port <port>] [--no-open]` 快捷命令（转发 `SIGINT`/`SIGTERM` 无残留孤儿进程），并在 `main.mjs --standalone` 新增 `--open` 自动唤起系统默认浏览器，在真实中文用户目录下彻底绕过 `cmd.exe` 截断即开即用；同步补齐 `README.md` 与 `SKILL.md` 排障指引。
+
+---
+
+## [v6.3.2] - 2026-12-04
+
+> **适用版本**：Antigravity **`2.38.0+`** / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+` 及 Insiders `1.0.20261101+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux）
+
+### Added & Fixed (Built-in Manual Sidebar Quota Card, GPU-Safe Hover Sheen & Streamlined Bottom Metrics Pill)
+- **正式内置左下角侧栏纯手动配额卡片（获原作者 `@ghang` 授权合入自 `ghang-antigravity-local-ui` · `src/runtime/08b-sidebar-quota.js` / `src/styles/05-sidebar-quota.css`）**：
+  - **纯手动点击刷新 + 零后台轮询安全策略**：彻底移除全部自动轮询与被动触发路径，日常静置只读本地缓存快照；仅在用户显式单击卡片或详情浮窗左下角刷新按钮时触发一次主动查询（附 15 秒冷却保护），并在 `core/daemon.mjs` 预留 `modules.quotaBar: false` 独立开关及 `window.__ag_teardown_quota_bar_fn` 外部插件无缝接管防冲突钩子；
+  - **静息褪灰 + 悬浮棱镜扫光逐帧显色**：卡片常时底色贴合 `var(--sidebar)`，绿色进度条与百分比数字自动褪成柔和浅灰，零视觉干扰；鼠标悬停时伴随 `-22deg` 棱镜微光从左向右掠过卡片，绿色进度条（第 1/2 行 `35ms` 倾角错峰 `scaleX` 扫绿）与右侧百分比数字紧贴光带前沿渐次恢复主题色彩，移出时柔和淡出复位；
+  - **根治 Windows / 核显 / 分数 DPI 悬停横条纹花屏（GPU 合成加固）**：移除扫光伪元素上的 `filter: blur(0.4px)`、`will-change` 与负边距，移除卡片 `isolation: isolate` 与悬停亚像素 `scale(1.003)`（改为整数 `translateY(-1px)` 与 `1px` 顶线），并将进度条染色动画从 `will-change: clip-path` 改为零离屏风险的 `transform: scaleX(0→1)`，彻底消除 Chromium / ANGLE 离屏纹理撕裂横纹；
+  - **加高卡片与高瘦精简排版**：卡片整体加高至约 `86px`，汉字与数字采用高瘦字形栈（`SF Compact Display` / 窄宽轴 `Google Sans Flex` `"wdth" 80` + `仓耳云黑` / `AgSarasaUI`），内外卡片百分比数字统一降至轻盈 `400` 字重；移除展开卡片内多余的红色「当前」气泡标签，完整归入 `CORE_WIDGETS` 层兼容 8 套皮肤与 `A 原版配色`（浅/深色）。
+- **精简输入框底栏指标胶囊并清理用量面板多余入口（`core/daemon.mjs` / `src/styles/04-metrics-and-ctxmenu.css` / `src/runtime/08-context-menu-and-amark.js`）**：
+  - **底栏胶囊改为 `{tok/s} · {已用}/{上限} [○]`**：移除行内缓存率文字，直接展示实时生成速度与上下文比值（如 `35tok/s · 256/512k`，同为 `k` 单位自动省略前一个 `k`），并将上下文圆环移至最右侧紧邻语音/发送区（完整模式同步调整为 `{tok/s} · {已用}/{上限} · Out ... [○]`）；
+  - **移除原生用量面板顶栏 `Token 统计 ↗` 按钮**：保持 Antigravity 原生 `[data-testid="model-quota-panel"]` 面板纯粹整洁（设置侧栏及独立入口保持不变）。
+
+---
+
+## [v6.3.1] - 2026-12-04
+
+> **适用版本**：Antigravity **`2.38.0+`** / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+` 及 Insiders `1.0.20261101+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux）
+
+### Added & Fixed (Unified Bottom-Bar Metrics & Quota Bridge + Gemini 4 Official API Rates)
+- **输入框底栏融合胶囊与上下文明细升级（`core/daemon.mjs` / `src/runtime/06-metrics-pill.js` / `src/styles/04-metrics-and-ctxmenu.css`）**：
+  - **单一融合胶囊 + 悬停明细 / 点击直达官方配额弹窗**：底栏胶囊升级为紧凑圆环占用率 + 缓存命中率（完整模式含 `tok/s` 与 `Out`）及 `step_type=23` 自动压缩后的 `已压 / Cmp` 徽标；鼠标悬停弹出全新**上下文窗口三段拆解条**（`指令与工具` / `对话上下文` / `剩余可用`，按 `gen_metadata` breakdown 精确对齐 API 已用总量）与缓存/速度/耗时/思考占比卡片；左键点击胶囊则将隐形零占位官方 `[data-testid="context-usage-indicator"]` 锚点对齐至胶囊中心并透传唤起 Antigravity 原生「上下文 + 实时模型配额」弹窗（二次点击经 `pointerdown` 状态锁干净收起、无回弹，弹窗开启时自动屏蔽自定义浮层防重叠；无官方按钮时自动退化为点击固定咱们卡片 + `Esc` 关闭）；
+  - **按输入框粒度（per-box）接管，杜绝远程 SSH / 空白对话双盲区**：仅在对应输入框实际挂载并显示胶囊时打上 `data-ag-pill-visible="1"` 接管底栏排布与官方圆环；远程 SSH 工作区、空白新对话或关闭指标模块时自动卸下属性与内联定位，100% 保留 Antigravity 原生底栏与官方上下文圆圈；
+  - **右侧底栏排布与折行精度优化**：以 `measureNaturalRightWidth` 跳过隐形官方节点、将 `permissions-selector-trigger` 置左、胶囊居中、发送区靠右，同时收紧折行阈值（`108px / 124px`）减少窄分屏误折行。
+- **更新「Token 统计」Gemini 4 2026-12-01 最新官方公开单价（参考 PR #67 by `@37chengshan` · `plugins/chuanban-token-analytics/`）**：
+  - 将 `resolveModelPricing` 更新为 2026-12-01 生效的 Google 官方标准 API 费率：`Gemini 4 Carbon / Argon` **`$4.00 / $0.20 / $20.00`**、`Gemini 4 Neon` **`$3.00 / $0.15 / $15.00`**、`Gemini 4 Hydrogen` **`$1.50 / $0.075 / $7.50`**，并细化 `Orchestrator (<Model>)` 匹配与 `approx` 标记（`user/config.json` 自定义 `tokenPricing` 依然最高优先）；
+  - 首张 KPI 卡保持原有四卡等高清爽结构，仅将右侧价签文案明确为「API 参考价 / API Estimate」，并补齐对应单测。
+
+---
+
+## [v6.3.0] - 2026-12-04
+
+> **适用版本**：Antigravity **`2.38.0+`** / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+` 及 Insiders `1.0.20261101+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux）
+
+### Added & Fixed (Antigravity `2.38.0` Full Alignment, Windows Perf/Registry Fixes & Token Analytics Upgrades)
+- **全面适配 Antigravity `2.38.0`（根治冰雪特效遮挡输入框、默认开启官方配额圆环、汉化与防误译追平）**：
+  - **修复 `2.38.0` 冬季飘雪彩蛋层遮挡输入框（#64 by `@Kanade-Tachibana2525` · `src/styles/02-composer-and-perf.css`）**：对 5 条输入框顶栏托盘与顶部控件选择器统一追加 `:not(:where([data-testid^="holiday-"], .pointer-events-none.absolute.inset-0))`（零特异性膨胀），彻底避免 `holiday-snow-overlay`（`z-[2] inset-0`）被误判为托盘涂满实色背景盖住输入框、削平卡片顶圆角或污染 `Hide snow` 胶囊样式；
+  - **默认安全开启官方右下角「上下文与配额指示器」圆环 + 预警色保护与浮窗互跳（`install.mjs` / `04-metrics-and-ctxmenu.css` / `08-context-menu-and-amark.js`）**：安装/热升级时通过 `ensureHostContextUsageIndicatorDefault()`（自动解析软链并记录 `.cache/host-config-changes.json` 留痕）仅在 `~/.gemini/config/config.json` 未设置 `userSettings.contextUsageIndicatorEnabled` 时原子开启 `true`（若用户已手动关闭 `false` 则严格尊重绝不覆写，`uninstall` 时精准回滚由补丁开启的默认值，`doctor` 汇报状态，并支持 `user/config.json` `modules.autoEnableContextUsageIndicator: false` 显式关闭）；排除 `[data-testid="context-usage-indicator"]` 保留 `>=80%` 琥珀色警告环，并在原生配额浮窗 `[data-testid="model-quota-panel"]` 顶栏轻量挂载 **`Token 统计 ↗`** 跳转按钮（位于核心控件样式区，原生主题模式下同样正常显示）；
+  - **补齐 `2.38.0` 汉化与防误译白名单（`00-bootstrap.js` / `07-i18n-engine.js` / `base-zh-CN.json`）**：针对 `[data-testid="context-usage-panel"]` 做作用域精准汉化（修正 `Conversation` 被全局译为“对话操作”的误译，精准译为 `对话上下文`、`Free` → `剩余可用`、`% used` → `% 已用`），补齐 `Seasonal touches` / `Banked Resets` / `Hide name and email` / 自动化 `Runs in` 等 18 条词条与动态正则（词典总计 **`2,410`** 条零碰撞），并将 7 个 `2.38.0` 新增用户路径/URI/命令 `data-testid` 及 `.pdf-sdk-root` 纳入免翻隔离。
+- **根治 Windows 侧边栏 PDF 严重卡顿、Win32 30s PowerShell 死循环与 UI 细节缺陷**：
+  - **根治 `v6.2.2` 非原版配色下侧边栏打开 PDF（`.pdf-sdk-root`）严重卡顿（#61 by `@isshiki615` · `01-typography-and-surfaces.css` / `01-theme-bridge.js` / `00-bootstrap.js` / `07-i18n-engine.js`）**：移除 `body` 根级 `:not(:has([data-plugin-theme-wallpaper="chat"]))` 改为由 `01-theme-bridge.js` 同步普通属性 `body[data-ag-has-chat-wallpaper="1"]`（辅以零开销 `animationstart` 哨兵与 `yield` 模式路由卸载同步，无 subtree MutationObserver），消除 Blink 全文档 `:has()` 祖先失效风暴，同时将 `.pdf-sdk-root` 纳入免翻白名单；
+  - **优化 Win32 右键注册表自愈并根治每 30 秒 PowerShell 死循环（#63 by `@rsea2z` · `core/daemon.mjs` / `install.mjs`）**：将 PowerShell `Registry` Provider 逐键查询替换为直调 .NET `[Microsoft.Win32.Registry]` API、适度放宽超时至 `30s`/`15s`，并在 `daemon.mjs` 为连续失败引入 `[60s, 300s, 900s, 3600s]` 指数退避与日志记录；
+  - **修复切后台后步骤流光标题晃动与右键复制代码带出多余换行空格（#65 by `@ghang` · `02-composer-and-perf.css` / `08-context-menu-and-amark.js`）**：在 `perfShield` 隐藏态同步暂停外层 `.shimmer-text-mask` 保证内外层同相，并在右键复制选中文本时优先走原生 `document.execCommand('copy')`（失败回退 `copyText`）；
+  - **支持 Antigravity Insiders 时间戳构建号分通道更新兼容性校验（#60 by `@linziyanleo` & 本地融合 · `core/daemon.mjs` / `install.mjs` / `05-settings-switcher.js` / `verify-insiders-update.mjs`）**：在 `core/manifest.json` / `latest.json` 中显式声明 `minInsidersBuild: "20261101000000"`，区分正式版 `2.34.0+` 与 macOS Insiders `1.0.YYYYMMDDHHMMSS` 构建号独立下限，设置页按阻塞通道精准展示最低版本/构建要求；注：macOS 仅安装 Insiders 且当前为 `v6.2.2` 及以下的老用户需先通过完整包或 `git pull` 运行一次 `node install.mjs install` 完成过渡；
+  - **加固 Amark 全屏一键新建对话工作区定向匹配（`08-context-menu-and-amark.js`）**：显式排除会话行与非新建对话的悬停菜单/置顶/折叠图标，避免误点侧栏项目折叠按钮或已有会话行。
+- **升级「Token 统计」原生 Sidecar 看板（多端统计、多日并集筛选与合规按需官方配额）**：
+  - **支持 `step_type=23` 压缩计价、持久化磁盘索引与 `All / App / Stable / Insiders / CLI` 4 桶数据源切换（#59 by `@37chengshan`）**；
+  - **每日趋势（26 周热力图 & 近 14 天柱图）支持免修饰键直接点选多日期并集联动筛选（#62 by `@37chengshan`）**，顶栏连续日期自动合并折叠并支持一键清除；
+  - **新增可选按需「官方实时模型池额度」卡片（`quota_cli.mjs` / `main.mjs` / `app.js` / `styles.css`）**：默认保持 100% 纯离线零请求、零后台轮询；仅在用户主动点击顶栏 `实时配额` 或 `查询实时配额` 时经 `execFile` 调用官方公开 CLI **`agy usage --json`**（`60s` 缓存 + `15s` 防抖），以响应式双池进度条、周期剩余时间参考竖线、周限额归零自动锁灰 `5h` 条与「筛选此池」联动展示 `Gemini` 与 `Claude & GPT` 实时余量；
+  - **文档同步（#58 by `@shixiaogaoya`）**：`README.md` 收录 `chuanban-antigravity-diag` v2.0.0 并明确离线与实时配额风险边界。
+
+---
+
 ## [v6.2.2] - 2026-12-02
 
 > **适用版本**：Antigravity `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+`（macOS `2.37.0` & Insiders × Windows 11 `2.37.0` / `2.36.0+` × Linux）
