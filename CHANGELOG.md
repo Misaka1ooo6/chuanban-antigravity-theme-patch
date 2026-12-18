@@ -4,6 +4,98 @@
 
 ---
 
+## [v6.3.17] - 2026-12-16
+
+> **适用版本**：Antigravity **`2.40.1+` / `2.40.0+` / Insiders** 及 `2.39.0+` / `2.38.0+` / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux · 打包闭环解决 Issue #90 与 Issue #97，并完成 Antigravity `2.40.1` 流式性能、右键菜单让位、汉化与多子 Agent 内存收敛加固）
+
+### Added, Improved & Fixed (Issue #90 Zero-VDOM-Mutation Single-Tilde Guard + Issue #97 Bottom-Row Alignment + Antigravity `2.40.1` Hardening)
+- **新增 CJK / 数字区间 / 路径约数单波浪号 `~` 误渲染为 `<del>` 删除线的零 VDOM 破坏还原与剪贴板无损补回（解决 Issue #90 by `@Lxxyx` · `src/runtime/03b-cjk-tilde-guard.js` / `src/styles/04-metrics-and-ctxmenu.css`）**：
+  - **100% 零 React VDOM 破坏**：针对宿主 Markdown 解析器 `singleTilde: true` 将同段两处单波浪号（如 `准备 2~3 个方案，对比 2~3 组结果`、`~/Documents 和 ~/Downloads`、`~5ms vs ~10ms`、`好的呀~下午见啦~`）吞掉并包入 `<del>` 渲染为删除线的问题，摒弃直接 `replaceChild` 拆毁 DOM 节点的危险做法（避免流式输出期 React Fiber Reconciler 抛 `NotFoundError: removeChild` 导致气泡崩溃），仅向命中 `<del>` 写入 `data-ag-tilde-restored="1"` 并通过常驻 CSS `::before / ::after { content: "~" }` 原位还原视觉与字色；
+  - **React Fiber 真值快路径 + 左右双接缝（Two-Sided Seam）高精度判定**：优先校验 HAST 偏移宽度或归属当前消息且剥离代码段后的原始 Markdown 字符串；无 Fiber 时要求左接缝 `classifyLeftSeam` 与右接缝 `classifyRightSeam` 同时独立命中合法区间/约数/路径/语气模式并豁免单值更正（如 `价格~~¥199~~¥99`、`我们统一~~一次性提交~~`、长句 `~~删除线~~` 均 100% 保留不误杀）；
+  - **真实 Chromium 首尾叶子选区对齐与剪贴板净复制**：在原生 `copy` 事件与右键菜单降级复制分支中按 `<del>` 内部首尾文本叶子精确比对选区四态边界（兼容鼠标拖选行首/行尾 `<del>` 时 Range 落在 `(#text, 0)` / `(#text, len)` 的 Blink 行为），在离屏克隆上解包补回 `~`、剥离宿主 `class`/`data-*` 并保留 `<ul><li>` / `<pre>` 语义上下文（零真实 DOM 属性写入，右键打开菜单零序列化开销）；支持 `user/config.json` 中 `modules.cjkTildeFix: false`（别名 `tildeStrikeGuard`，含 `--safe-mode` 排障保留）一键关闭。
+- **修复无权限选择器按钮时输入框底栏遥测胶囊与语音/发送按钮整体偏左的问题（解决 Issue #97 by `@cwh-forge` · `src/styles/04-metrics-and-ctxmenu.css`）**：
+  - 为 `div[data-ag-row-mode] > div:last-child` 补齐 `justify-content: flex-end !important`：有 `[data-testid="permissions-selector-trigger"]` 时其 `margin-right: auto !important` 继续占满中间弹性空间（权限按钮贴左、胶囊与操作按钮贴右不变）；无工作区或未渲染权限选择器按钮时，同时根治 `middle` 宽栏与 `bottom` 窄栏模式下胶囊及语音/发送按钮靠左贴合、右侧留空的问题。
+- **Antigravity `2.40.1` 流式观察器零回调优化、右键原生让位、新词条补齐与多子 Agent 内存收敛（`src/runtime/02-stylesheets.js` / `06-metrics-pill.js` / `07-i18n-engine.js` / `08-context-menu-and-amark.js` / `core/daemon.mjs`）**：
+  - **打字与流式刷新 `0` 托盘观察器回调**：`shelfStateObs` 对输入框宿主仅监听 `{ childList: true }` 并单独观察非 `.surface-composer-card` 的托盘子节点，彻底消除 Lexical 编辑器打字与胶囊流式跳动期间的冗余观察器回调；
+  - **右键菜单扩展原生让位**：`PASS_THROUGH_SEL` 新增 `.file-viewer-root` 与 `[data-testid="plugin-nav-items"]`，并对无文本选区的非本地 URL/书签型 `[data-testid="artifact-card"]` 无损让位给宿主原生 Base UI 菜单；
+  - **`2.40.1` 防误翻白名单与支线/子 Agent 动态词条**：同步 `side-question-tab-header-name`、`subagent-tab-header-title`、`branch-pill-label` 等 10 个新增用户数据 `excludeI18n` 选择器（含 `daemon.mjs` 迁移），新增支线提问 `Topic: <title>` 与子 Agent 侧栏 `Message <name>` 作用域动态双语往返翻译（词典扩充至 `4,394` 条）；
+  - **多子 Agent 血缘签名压缩与前端缓存封顶**：守护进程子会话复合签名改为紧凑 SHA-1 摘要（200 子 Agent 签名 `< 120B`），前端 `metricsById` 增加 `32` 条 LRU 上限（自动保护活跃监控分屏永不驱逐）。
+
+---
+
+## [v6.3.16] - 2026-12-12
+
+> **适用版本**：Antigravity **`2.40.0+` / Insiders** 及 `2.39.0+` / `2.38.0+` / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux · 完成 Antigravity `2.40.0` 全链路漂移适配，并打包闭环解决 Issue #89 与 Issue #94）
+
+### Added, Improved & Fixed (Antigravity `2.40.0` Drift Closure + Issue #89 & Issue #94 Comprehensive i18n & Diagnostic Upgrade)
+- **适配 Antigravity `2.40.0` 官方右键菜单体系，保持 `Shift + 右键` 与穿透区无损让位（`src/runtime/08-context-menu-and-amark.js`）**：
+  - 经 Electron 主进程与 `2.40.0` 渲染层核验，桌面端主窗口未挂载 `webContents` 默认原生菜单，宿主官方菜单（含 Base UI 菜单与 `window.electronNative.showContextMenu` 原生系统 IPC 菜单）以及 Monaco/xterm 编辑器菜单均由渲染层事件链触发；补丁在 `window` 捕获层检测到 `e.shiftKey` 或命中 `PASS_THROUGH_SEL`（侧栏对话行、标题栏、标签栏、Monaco/xterm）时，仅在自绘菜单已展开（`if (menuEl)`）时调用 `closeMenu()` 并直接 `return`（**不调用** `preventDefault()` 或 `stopImmediatePropagation()`），确保普通右键使用紧凑主题菜单、`Shift + 右键` 无损让位给 Antigravity `2.40.0` 官方菜单与编辑器自身菜单，避免桌面端死点击。
+- **彻底解决设置页左侧项目描述与请求授权弹框/内联权限卡漏汉化（解决 Issue #89 by `@Jonathan-Rao` · `src/runtime/07-i18n-engine.js` / `src/i18n/base-zh-CN.json`）**：
+  - **补齐全部 20 种项目/工作区设置页副标题描述（`DIc` / `EIc`）与左侧栏待批会话摘要（`kjb` / `m$c`）**：完整覆盖本地/云端项目资源、文件夹、Agent 设置与权限说明，以及 `Permission: <action>`、`Waiting for approval to <verb>: <target>`、`Managed by the <name> plugin|automation` 等动态状态行；
+  - **零 DOM 结构破坏兼容授权弹框三段式拆分按钮（`i3("__PERMISSION_TARGET_SLOT__")`）**：在 `[data-testid^="inline-permission-scope-"]` 作用域内精准翻译被 React 拆分为 `#text` + `<strong>目标</strong>` + `#text` 的全部 9 类权限范围选项（如 `是，并在当前对话中始终允许 'git status'`、`是，保存 'git *' 的全局允许规则`、`是，允许从 github.com 下载（仅本次运行）`），不增删移动任何 React 子节点且支持 `[ EN | 中文 ]` 无损双向往返；同步补齐动态请求提问（`Allow …?` / `Save rule to always allow …?` / `Requesting permission to …` / `Trust folders in …?` / `Always open <scheme> links without asking` 等）。
+- **精选合入 `2.39.0`–`2.40.0` 大规模漏译词库、修正遥测隐私提示并新增 `doctor` 汉化状态诊断（解决 Issue #94 by `@zhtak47` · `src/i18n/base-zh-CN.json` / `src/runtime/07-i18n-engine.js` / `install.mjs`）**：
+  - **严审并合入 1,950+ 条新词条（总词典由 `2,438` 扩充至 `4,391` 条，0 大小写碰撞）**：逐条交叉核验并修复候选词库中 12 条批次错位串行项（剔除品牌专名 `Google Chat` 与高风险残片，统一 `Agent` 术语规范），为 25 个通用单字动词/名词建立 `CONTROL_SCOPED_SHORT_WORDS` 控件/对话框作用域防误伤守卫；
+  - **修正遥测开关隐私说明译文**：将 `When toggled on, Antigravity collects usage data to help Google enhance performance and features.` 准确译为「开启后，Antigravity 将收集使用数据，帮助 Google 改进性能和功能。」（去除原文未承诺的“匿名”表述）；
+  - **补齐 `2.40.0` 新增 UI 词条、属性规则与防误翻白名单**：新增支线提问标题 `Side Question Conversation Log`、侧栏插件折叠 `Collapse/Expand Plugins`、动态 `More options for <name>` / `Open Subagent: <name>` 无障碍属性翻译、重抽与套餐错误提示，并将 `2.40.0` 新 `[data-testid="sidebar-agent-row-provisioning-status"]` 同步纳入三层 `excludeI18n` 与 `daemon.mjs` 配置迁移；
+  - **`node install.mjs doctor` 新增独立 `i18n` 加载状态诊断段**：显式输出 `installed` / `enabledInConfig` / `loadedInWindow` / `observerActive` / `liveDictCount` 与 `status`（精准区分 `active`、`disabled_by_user`、`english_edition`、`window_not_running`、`daemon_not_injected` 与 `dict_empty_or_observer_stopped`，在窗口已就绪但守护进程未注入时给出明确告警与修复命令）。
+
+---
+
+## [v6.3.15] - 2026-12-11
+
+> **适用版本**：Antigravity **`2.39.0+` / Insiders** 及 `2.38.0+` / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux · 响应 Issue #91 将客户端冷启动初始配额水合从「按消耗自动刷新」中独立解耦，下调冷启动缓存门槛至 `90s` 短冷却，并补齐常驻守护进程跨客户端会话生命周期感知）
+
+### Improved & Fixed (Issue #91 Session-Scoped Decoupled Cold-Boot Quota Hydration & `90s` Short Cooldown)
+- **客户端启动首次配额拉取与「按消耗自动刷新」二级开关独立解耦（回应 Issue #91 by `@GuyunLuke` · `core/daemon.mjs` / `src/runtime/08b-sidebar-quota.js` / `src/runtime/00-bootstrap.js`）**：
+  - **分层双门控设计**：拆分为 `isQuotaColdBootGateOpen()` 与 `isQuotaSmartRefreshGateOpen()`——未开启「左下角配额卡片」（默认 `false`）或处于 `--safe-mode` / `--once` 时维持 100% 零调用；只要用户主动开启了「左下角配额卡片」（包括运行期首次在设置页打开卡片开关），即便保持二级开关「按消耗自动刷新」为关闭（默认 `OFF`），也会在客户端启动且窗口可见后延迟 `2.5s` 自动执行 `1` 次官方 `agy usage --json` 初始同步（单次尝试，若离线超时静默跳过、绝不在后台轮询重试，日常使用期仍严格仅在点击/悬停时查询）；
+  - **常驻守护进程客户端会话生命周期感知与 `90s` 短冷却**：将冷启动缓存过期门槛由 `30 分钟 (1800s)` 下调为 **`90s`**（兼顾双机切换/重开软件即时刷新与改配置连续重启防抖）；修复常驻 `daemon.mjs` 在客户端完全退出后未重置 `coldBootEvaluated` 的问题——当 BrowserWS 长连接与 CDP 通道全部断开（客户端完全退出）或 macOS 关闭全部窗口留驻 Dock 达 `5s` 时自动重置会话首拉状态，同时对单拍 `450ms` HTTP 心跳偶发超时（BrowserWS 仍存活）及同一次运行期内多开项目窗口 / `Reload Window` 保持免刷保护（`0` 次多余 CLI 派生）；
+  - **前端 `document_start` 可见性补报、免重注心跳自愈与三语文案对齐**：补齐 `document.body === null` 时的 `DOMContentLoaded` 挂载与 `__ag_report_quota_visibility_fn` 心跳自愈钩子，同步更新中/日/英三语的一级卡片与二级智能刷新说明文案，并将回归套件扩充至 `38/38` 场景全绿。
+
+---
+
+## [v6.3.14] - 2026-12-11
+
+> **适用版本**：Antigravity **`2.39.0+` / Insiders** 及 `2.38.0+` / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux · 合入并加固 PR #85 根治 Issue #83 Windows 闪窗与 Clearcut 退出拖尾，并新增默认关闭的「按消耗自动刷新」蓄水池事件驱动机制以优雅回应 Issue #82）
+
+### Added & Performance (PR #85 + Issue #82 & #83 Streaming Quota CLI, Zero-Flash Auto-Update Suppression & Usage-Gated Reservoir Auto-Refresh)
+- **流式解析官方 `agy usage --json` 提前返回、透传 `AGY_CLI_DISABLE_AUTO_UPDATE=true` 与单实例收尾互斥锁（合入并加固 PR #85 by `@lingengyuan`，解决 Issue #83 by `@GuyunLuke` · `core/daemon.mjs` / `plugins/chuanban-token-analytics/sidecars/token_analytics/quota_cli.mjs`）**：
+  - **根治 Windows 11 空白终端闪窗抢焦点（Issue #83）**：在 `daemon.mjs` 与 Token 统计 Sidecar `quota_cli.mjs` 派生 `agy usage --json` 时统一透传官方内置环境变量 `AGY_CLI_DISABLE_AUTO_UPDATE=true`，从源头阻断 `--bg-updater` → `agy --version` 无隐藏控制台派生；
+  - **`spawn` + `StringDecoder` 流式解析提前返回（提速 ~57%）**：检测到顶层完整合法 JSON（`status === 'SUCCESS'` 且 `groups.length > 0`）即刻返回并广播全窗口（绕开官方 CLI 退出阶段 `clearcut.(*Client).FlushAndStop()` 5s 超时拖尾），同时 `unref()` 让子进程自然收尾；
+  - **单实例收尾互斥锁（Single-Instance Drain Guard）**：跟踪提前返回后仍在后台自然收尾的 `agy` 子进程句柄（附 `6.5s` 上限兜底回收），下一次查询在旧进程完全 `close` 前等待互斥锁释放，物理确保本机任何时刻最多仅存活 `1` 个 `agy` 进程实例。
+- **新增默认关闭的「按消耗自动刷新（Smart Auto-Refresh on Usage）」二级开关与本地 Token 消耗蓄水池状态机（回应 Issue #82 · `core/daemon.mjs` / `src/runtime/08b-sidebar-quota.js` / `05-settings-switcher.js` / `00-bootstrap.js` / `05-sidebar-quota.css`）**：
+  - **严守默认零后台动作边界**：`user/config.json` 顶层 `quotaBarSmartRefresh` 默认严格 `false`（100% 维持仅点击/悬停手势查询，零自动进程派生）；仅在用户于「设置 → 外观界面 → 左下角配额卡片」主动开启该二级开关后启用；
+  - **全局消耗蓄水池 + 停笔释放（空闲零轮询）**：基于各活跃会话（含子 Agent 树）的单调高水位差分（首次观测建基线记 $\Delta = 0$，翻看历史旧会话零误触；即使关闭实时指标胶囊亦支持无 DOM 标量采集），按 $\Delta W = \Delta\text{billedOut}\times 5 + \Delta\text{inTok}\times 1 + \Delta\text{cacheRead}\times 0.1$ 累加消耗；仅在**同时满足**① 满池（$W \ge 60,000$ 或新增调用步数 $S \ge 8$）、② 停笔静默 $\ge 8\text{s}$ 且无子索引扫描、③ 距上次刷新 $\ge 180\text{s}$、④ 至少一个窗口前台可见（后台最小化时进入 `Armed` 挂起态，切回前台瞬间释放）时触发 `1` 次查询，任意手动/自动刷新成功后双向联动清空蓄水池；
+  - **低频边界水合与故障静默退避**：开启状态下补充支持冷启动陈旧缓存（$\ge 30\text{ 分钟}$）`2.5s` 延迟水合与配额池跨过 `resetSec + 5s` 重置线单次满血刷新；自动查询遇到未安装/过旧/未登录 CLI 时立即硬锁停止自动重试且绝不弹出打扰 Toast。
+
+---
+
+## [v6.3.13] - 2026-12-11
+
+> **适用版本**：Antigravity **`2.39.0+` / Insiders** 及 `2.38.0+` / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux · 合入并加固社区 PR #88，根治常驻守护进程运行期间升级 Node 后点击「立即热升级」报 `ENOENT` 及 LaunchAgent `plist` 退化问题）
+
+### Fixed (PR #88 Hot-Upgrade Stale `process.execPath` Recovery & Cross-Formula Symlink Guard)
+- **修复常驻守护进程运行期间升级/清理 Node（如 `brew upgrade node` / `fnm` / `nvm` / `volta` / `mise` / `asdf`）后点击面板「立即热升级」报 `ENOENT` 失败的问题（合入并加固 PR #88 by `@jaredwang` · `core/daemon.mjs` / `scripts/verify-daemon-upgrade-node.mjs`）**：
+  - **Homebrew `Cellar` 同公式稳定软链优先解析与跨公式防劫持（Opus 审阅加固 `R1`）**：常驻 `daemon` 从 `Cellar/<formula>/<ver>/bin/node` 启动时，优先解析回同前缀稳定入口（普通 `node` 优先 `<brewPrefix>/bin/node`，keg-only 如 `node@22` 优先 `<brewPrefix>/opt/<formula>/bin/node`），并通过 `realpathSync` 核验候选软链确实指向同一 `Cellar/<formula>/`（兼容 `/var` → `/private/var` 软链前缀），既避免 `brew cleanup` 删除旧版本后 `spawn` 报 `ENOENT` 及 `HOMEBREW_NO_INSTALL_CLEANUP=1` 下 `LaunchAgent plist` 退化为具体版本号路径，又防止 `bin/node` 被跨公式链接（如 `node@20`）劫持降级；
+  - **多版本管理器旧目录清理后的零阻塞恢复**：当旧 `process.execPath` 已被删除时，按 `AG_STABLE_NODE_CANDIDATES` → Homebrew `Cellar` → 同源版本管理器稳定入口（`fnm` 含旧版 `~/.fnm`、`nvm` 按最高 semver 回退、`mise`、`asdf`、`volta` 跨平台推导入口）→ `PATH`（含 Windows 引号路径与 `.exe` 校验）→ 平台标准路径顺序回退解析，全程纯同步文件系统元数据检查（`<0.1 ms`，零外部子进程阻塞），发生路径切换时自动记录 `logDaemonEvent` 诊断日志；
+  - **双仓自动化回归门禁**：新增 `scripts/verify-daemon-upgrade-node.mjs`，覆盖 Homebrew 清理/保留、跨公式软链防劫持、keg-only 卸载回退、6 类版本管理器推导、真实文件系统悬空/跨公式软链及双仓隔离沙箱 `daemon.mjs --once` 子进程冒烟测试。
+
+---
+
+## [v6.3.12] - 2026-12-10
+
+> **适用版本**：Antigravity **`2.39.0+` / Insiders** 及 `2.38.0+` / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux · 合入社区 PR #87 并彻底根治 Issue #86 macOS PDF 预览滚动 JS/CSS/drawImage 全链路开销）
+
+### Performance & Refactored (Issue #86 & PR #87 True O(1) PDF Scroll Architecture & Zero-Positional/Empty CSS)
+- **重构 PDF 预览子树识别为「静态分层缓存 + 事件驱动 `pdfSentinel` 脏标记」真 O(1) 架构（合入并深化 PR #87 by `@Kagura-0001`，根治 Issue #86 JS 侧开销 · `src/runtime/00-bootstrap.js` / `05-settings-switcher.js` / `06-metrics-pill.js` / `07-i18n-engine.js` / `core/daemon.mjs`）**：
+  - **静态优先短路与双层 WeakMap 隔离**：将 `staticPdfCache`（精确匹配 `.pdf-sdk-root` / `.pdf-viewport` / `.page-container` / `.textLayer` 等 10 项静态选择器）与 `dynamicPdfCache`（无类名动态大 `<canvas>` 容器）物理解耦；`isPdfSubtree()` 优先查静态缓存与 `parentElement` 静态命中（同一 `.textLayer` 下第 2~N 个文本 `span` 零 `closest`、零 `refresh`），官方 PDF 虚拟滚动回收双缓冲 `<canvas>` 时**调用 `refreshDynamicPdfRoots()` 次数为 `0`、清空聊天侧负缓存次数为 `0`**；
+  - **最先注册 `pdfSentinel` MutationObserver 消除 `HTMLCollection` 全文档遍历税**：在 `§0.9` 首位创建轻量哨兵观察器，仅当非静态 `<canvas>` 增删或 `width`/`height` 属性变化时置 `pdfRootsDirty = true`，彻底消除每次 DOM 变更后读取 `document.getElementsByTagName('canvas').length` 引发的 Blink C++ 全文档遍历（日常对话流式输出同样受益）；
+  - **动态扫描零强制布局 + O(1) Guard 祖先集**：在 PR #87 单次 `document.querySelectorAll(PDF_NON_PREVIEW_GUARD_SEL)` + `contains()` 基础上预构建 `guardAncestors` `Set` 并按 `cv.parentElement` 去重，前置跳过已被静态容器覆盖的 `<canvas>`，彻底移除 `cv.clientWidth / cv.clientHeight` 强制同步布局读取（20 页高密度 PDF 连续滚动补丁纯 JS 耗时从 `62.3–103.8 ms` 压降至 `0.7 ms`）。
+- **彻底根治 Issue #86 非 JS 侧 `RecalcStyle` 翻倍与 PDF `drawImage` 暴涨（`src/styles/02-composer-and-perf.css` / `01-typography-and-surfaces.css` / `src/runtime/02-stylesheets.js` / `scripts/build.mjs` / `scripts/verify-pdf-perf-zero-has.mjs`）**：
+  - **根因定位**：`02-composer-and-perf.css` 顶栏托盘规则中的 `div:nth-child(1 of div:not(...)...:not(:empty))` 落入 Blink 全局 `tag_rules_["div"]` 桶，给 PDF 虚拟页列表与 `.textLayer` 打上粘性 `ChildrenAffectedByForwardPositionalRules` + `ChildrenAffectedByEmpty` 重样式标志，使滚动增删子节点触发级联样式失效，并令 `<canvas>` 在 `ctx.drawImage()` C++ 调用内被迫同步执行 `UpdateStyleAndLayoutTreeForNode`；同时跨类型祖先 `:is([id="antigravity.agentSidePanelInputBox"], .agy-floating-composer-expanded .surface-composer)` 因分支交集为空导致 Blink `SelectorFilter` Bloom 过滤器失效，迫使每个 PDF `span` 回溯整条祖先链；
+  - **修复与永久门禁**：移除 `THEME_ONLY_CSS` 全部 `:nth-*(` 与 `:empty` 伪类，改为由 `02-stylesheets.js` 仅限作曲框宿主的局部微观察器 + `@keyframes ag-composer-host-probe` 同步 `data-ag-composer-tray="1"|"extra"`（PDF 滚动与对话流式期间 0 回调）；拆开跨类型祖先 `:is()` 恢复 O(1) Bloom 快速拒绝，清理多处含组合子 `:is()` 通用桶退化并补充 PDF 视图 `text-shadow: none`；在 `scripts/build.mjs` 与 `scripts/verify-pdf-perf-zero-has.mjs` 新增零 `:nth-*/:empty`、零 `HTMLCollection` 遍历与零强制布局永久门禁（实测 `RecalcStyle` 下降 `50.8%`、`drawImage` 回落至原生区间、最大帧 `29.4 ms`、`>50ms` 卡顿帧归零）。
+
+---
+
 ## [v6.3.11] - 2026-12-10
 
 > **适用版本**：Antigravity **`2.39.0+` / Insiders** 及 `2.38.0+` / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux · 经 macOS `2.39.0` & Windows 11 `2.39.0.0` 双端全量实机验收零缺陷签收，彻底根治 Issue #84 PDF 预览假死/卡顿问题）

@@ -1,5 +1,5 @@
 /* ============================================================================
- * 墨韵暖灰 · Material Design 3 深邃乌金版 (完整对齐 v6.3.11 & Antigravity 2.39.0)
+ * 墨韵暖灰 · Material Design 3 深邃乌金版 (完整对齐 v6.3.17 & Antigravity 2.41.2+)
  *
  * 架构说明：
  * 1. 所有深色规则严格绑定在 html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) 下：
@@ -7,9 +7,9 @@
  *    - 点击设置「🌲 幽林深色」 -> 0ms 切入上游幽林深色 (forest-night)；
  *    - 点击设置「🌙 深色」     -> 0ms 无损切回上游深海冷碳 (onyx)；
  *    - 点击设置「A 原版配色」  -> 0ms 完整旁路还原 Antigravity 官方原版。
- * 2. 对齐 v6.3.11 零 `:has()` 架构、`01-theme-bridge.js` (`#ag-theme-bridge-vars`) 桥接变量与
- *    `04-preset-state.js` Sidecar 实时主题色同步：同步覆盖 `--vscode-editor-background` / `--popover` /
- *    `--sidebar-secondary` 等 2.37–2.39 桥接变量并自动透传至 Token 统计 Sidecar，全部右侧最末复合
+ * 2. 对齐 v6.3.17 零 `:has()` / 零位置伪类架构、`01-theme-bridge.js` (`#ag-theme-bridge-vars`)
+ *    桥接变量与 `04-preset-state.js` Sidecar 实时主题色同步：同步覆盖 `--vscode-editor-background` /
+ *    `--popover` / `--sidebar-secondary` 等桥接变量并自动透传至 Token 统计 Sidecar，全部右侧最末复合
  *    选择器均展开直落 Blink class / attr / tag 哈希桶，并在 `@layer base` 守护 Tailwind v4 气泡代码底色。
  * 3. 本文件位于源码仓库 ~/Projects/chuanban-antigravity-theme-patch/user/custom.css，
  *    修改后运行 `node install.mjs install --sync-user` 同步至运行时目录并热生效。

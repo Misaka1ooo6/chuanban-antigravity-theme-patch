@@ -311,10 +311,12 @@
         '.monaco-editor',
         '.monaco-diff-editor',
         '.xterm',
+        '.file-viewer-root',
         '[data-testid="conversation-list-sidebar"]',
         '[data-testid="conversation-row-sidebar"]',
         '[data-testid="conversation-row-history"]',
         '[data-testid^="sidebar-agent-row-"]',
+        '[data-testid="plugin-nav-items"]',
         '.agy-titlebar',
         'header',
         'nav',
@@ -1187,7 +1189,11 @@
             return true;
           }
         } catch (e) {}
-        return copyText(selectedText);
+        const fallbackText =
+          selectedRange && typeof window.__ag_serialize_selection_range === 'function'
+            ? window.__ag_serialize_selection_range(selectedRange, selectedText)
+            : selectedText;
+        return copyText(fallbackText);
       }
 
       async function performPaste(snap) {
@@ -1680,7 +1686,6 @@
       }
 
       function onContextMenu(e) {
-        if (e.shiftKey) return;
         const target =
           e.target instanceof Element
             ? e.target
@@ -1694,7 +1699,20 @@
           return;
         }
 
-        if (target.closest(PASS_THROUGH_SEL)) return;
+        // Antigravity 2.40.0+ Electron desktop main window has no Chromium default `webContents`
+        // context-menu handler; both official Base UI menus and native OS IPC menus
+        // (`window.electronNative.showContextMenu`) are dispatched from React `#root`.
+        // Yield Shift+Right-Click cleanly WITHOUT `stopImmediatePropagation()` so Shift+Right-Click
+        // opens the official host / Monaco / xterm context menu instead of becoming a dead click.
+        if (e.shiftKey) {
+          if (menuEl) closeMenu();
+          return;
+        }
+
+        if (target.closest(PASS_THROUGH_SEL)) {
+          if (menuEl) closeMenu();
+          return;
+        }
 
         const t = contextStrings();
         const insidePureEditor = Boolean(target.closest('[data-lexical-editor="true"], textarea, input'));
@@ -1770,6 +1788,13 @@
         const linkEl = linkRaw && /^(https?:|mailto:)/i.test(linkRaw.href || '') ? linkRaw : null;
         const imgTarget = resolveChatImageTarget(target);
         const { text: selectedText, range: selectedRange } = getSelectionInside(null);
+
+        // Non-local URL/bookmark artifact cards mount Antigravity's native Base UI context menu
+        // (local-file artifact cards are already handled by resolveFileTarget above).
+        if (!selectedText && target.closest('[data-testid="artifact-card"], .artifact-card')) {
+          if (menuEl) closeMenu();
+          return;
+        }
 
         if (!linkEl && !imgTarget && !selectedText && target.closest('video, audio, canvas, button, [role="button"], summary, select')) {
           return;
