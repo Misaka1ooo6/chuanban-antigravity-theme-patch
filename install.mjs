@@ -314,7 +314,7 @@ function buildManifest(baseDir = __dirname) {
       bytes: stat.size
     };
   }
-  const targetVersion = '6.3.17';
+  const targetVersion = '6.3.19';
   const daemonSrc = fs.readFileSync(path.join(coreDir, 'daemon.mjs'), 'utf8');
   const escapedTargetVer = targetVersion.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   if (!new RegExp(`-v${escapedTargetVer}(?:-en)?['"]`).test(daemonSrc)) {
@@ -682,6 +682,7 @@ const WIN32_HOST_EXE_NAMES = {
   stable: 'Antigravity.exe',
   insiders: 'Antigravity - Insiders.exe'
 };
+const WIN32_LOW_TRUST_EXE_CACHE_SOURCES = new Set(['path-scan', 'lnk-heuristic', 'ps-lnk']);
 
 function normalizeWin32Channel(channel) {
   return String(channel || '').toLowerCase() === 'insiders' ? 'insiders' : 'stable';
@@ -808,21 +809,27 @@ function scanWin32PathForHostExe(channel, env = process.env) {
   if (!rawPath) return '';
   const sep = rawPath.includes(';') ? ';' : path.delimiter;
   const seen = new Set();
+  let legacyFallback = '';
   for (const rawDir of rawPath.split(sep)) {
     const dir = String(rawDir || '').trim().replace(/^"(.*)"$/, '$1');
     if (!dir) continue;
     const key = dir.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
-    const direct = path.join(dir, exeName);
-    if (validateWin32HostExe(direct, ch)) return direct;
+    const candidates = [path.join(dir, exeName)];
     const base = path.win32.basename(dir).toLowerCase();
     if (base === 'bin') {
-      const parentExe = path.join(path.dirname(dir), exeName);
-      if (validateWin32HostExe(parentExe, ch)) return parentExe;
+      candidates.push(path.join(path.dirname(dir), exeName));
+    }
+    for (const cand of candidates) {
+      if (!validateWin32HostExe(cand, ch)) continue;
+      if (fs.existsSync(path.join(path.dirname(cand), 'resources', 'app.asar'))) {
+        return cand;
+      }
+      if (!legacyFallback) legacyFallback = cand;
     }
   }
-  return '';
+  return legacyFallback;
 }
 
 function extractWin32ExePathsFromLnkBuffer(buf, channel) {
@@ -942,17 +949,23 @@ function resolveWin32HostExeFast({
     }
   }
 
-  // 3. Validated cache (.cache/win32-host-exe.json); refresh size/mtime on client update without evicting
+  // 3. Validated cache (.cache/win32-host-exe.json); refresh size/mtime on client update without evicting.
+  // Low-trust heuristic cache entries (path-scan / lnk-heuristic / ps-lnk) must NOT shadow canonical default-dir installs.
+  let lowTrustCacheHit = null;
   if (targetDir) {
     const cache = readWin32HostExeCache(targetDir);
     const entry = cache.channels[ch];
     if (entry && entry.exePath) {
       const v = validateWin32HostExe(entry.exePath, ch);
       if (v) {
-        if (writeCache && (v.size !== entry.size || v.mtimeMs !== entry.mtimeMs)) {
-          writeWin32HostExeCacheEntry(targetDir, ch, v.exePath, entry.source || 'cache');
+        const src = String(entry.source || 'discovered');
+        if (!WIN32_LOW_TRUST_EXE_CACHE_SOURCES.has(src)) {
+          if (writeCache && (v.size !== entry.size || v.mtimeMs !== entry.mtimeMs)) {
+            writeWin32HostExeCacheEntry(targetDir, ch, v.exePath, src);
+          }
+          return { exePath: v.exePath, source: `cache:${src}` };
         }
-        return { exePath: v.exePath, source: `cache:${entry.source || 'discovered'}` };
+        lowTrustCacheHit = { valid: v, entry, source: src };
       }
     }
   }
@@ -960,7 +973,20 @@ function resolveWin32HostExeFast({
   // 4. Default install locations (%LOCALAPPDATA%, %ProgramFiles%, %ProgramFiles(x86)%)
   for (const cand of getWin32DefaultExeCandidates(ch, env, homeDir)) {
     const v = validateWin32HostExe(cand, ch);
-    if (v) return { exePath: v.exePath, source: 'default-dir' };
+    if (v) {
+      if (writeCache && targetDir && lowTrustCacheHit) {
+        writeWin32HostExeCacheEntry(targetDir, ch, v.exePath, 'default-dir');
+      }
+      return { exePath: v.exePath, source: 'default-dir' };
+    }
+  }
+
+  if (lowTrustCacheHit) {
+    const { valid: v, entry, source: src } = lowTrustCacheHit;
+    if (writeCache && (v.size !== entry.size || v.mtimeMs !== entry.mtimeMs)) {
+      writeWin32HostExeCacheEntry(targetDir, ch, v.exePath, src);
+    }
+    return { exePath: v.exePath, source: `cache:${src}` };
   }
 
   // 5. Pure-fs PATH scan (direct exe or bin\..\Antigravity.exe, zero `where` spawn)
@@ -978,6 +1004,53 @@ function resolveWin32HostExeFast({
   }
 
   return { exePath: '', source: null };
+}
+
+function buildWin32PebCmdHelperPs() {
+  return [
+    `function Get-AgProcCmd([int]$targetPid) {`,
+    `  if ($targetPid -le 0) { return '' }`,
+    `  if (-not ('AgPebNative' -as [type])) {`,
+    `    try {`,
+    `      $asm = [AppDomain]::CurrentDomain.DefineDynamicAssembly((New-Object Reflection.AssemblyName 'AgPebDynamic'), [Reflection.Emit.AssemblyBuilderAccess]::Run)`,
+    `      $mod = $asm.DefineDynamicModule('AgPebMod')`,
+    `      $tb = $mod.DefineType('AgPebNative', 'Public,Abstract,Sealed')`,
+    `      foreach ($spec in @(`,
+    `        @{ d = 'kernel32.dll'; n = 'OpenProcess'; r = [IntPtr]; p = @([uint32], [bool], [int]) },`,
+    `        @{ d = 'kernel32.dll'; n = 'CloseHandle'; r = [bool]; p = @([IntPtr]) },`,
+    `        @{ d = 'kernel32.dll'; n = 'ReadProcessMemory'; r = [bool]; p = @([IntPtr], [IntPtr], [byte[]], [int], [IntPtr].MakeByRefType()) },`,
+    `        @{ d = 'ntdll.dll'; n = 'NtQueryInformationProcess'; r = [int]; p = @([IntPtr], [int], [byte[]], [int], [IntPtr].MakeByRefType()) }`,
+    `      )) {`,
+    `        $mb = $tb.DefinePInvokeMethod($spec.n, $spec.d, 'Public,Static,PinvokeImpl', [Reflection.CallingConventions]::Standard, $spec.r, $spec.p, [Runtime.InteropServices.CallingConvention]::Winapi, [Runtime.InteropServices.CharSet]::Unicode)`,
+    `        $mb.SetImplementationFlags($mb.GetMethodImplementationFlags() -bor [Reflection.MethodImplAttributes]::PreserveSig)`,
+    `      }`,
+    `      [void]$tb.CreateType()`,
+    `    } catch { return '' }`,
+    `  }`,
+    `  $h = [AgPebNative]::OpenProcess(0x1010, $false, $targetPid)`,
+    `  if ($h -eq [IntPtr]::Zero) { return '' }`,
+    `  try {`,
+    `    $ps = [IntPtr]::Size`,
+    `    $pbi = New-Object byte[] ($ps * 6)`,
+    `    $rl = [IntPtr]::Zero`,
+    `    if ([AgPebNative]::NtQueryInformationProcess($h, 0, $pbi, $pbi.Length, [ref]$rl) -ne 0) { return '' }`,
+    `    $peb = if ($ps -eq 8) { [IntPtr][BitConverter]::ToInt64($pbi, 8) } else { [IntPtr][BitConverter]::ToInt32($pbi, 4) }`,
+    `    if ($peb -eq [IntPtr]::Zero) { return '' }`,
+    `    $pb = New-Object byte[] $ps; $br = [IntPtr]::Zero`,
+    `    if (-not [AgPebNative]::ReadProcessMemory($h, [IntPtr]::Add($peb, $(if ($ps -eq 8) { 0x20 } else { 0x10 })), $pb, $ps, [ref]$br)) { return '' }`,
+    `    $pp = if ($ps -eq 8) { [IntPtr][BitConverter]::ToInt64($pb, 0) } else { [IntPtr][BitConverter]::ToInt32($pb, 0) }`,
+    `    if ($pp -eq [IntPtr]::Zero) { return '' }`,
+    `    $usb = New-Object byte[] $(if ($ps -eq 8) { 16 } else { 8 })`,
+    `    if (-not [AgPebNative]::ReadProcessMemory($h, [IntPtr]::Add($pp, $(if ($ps -eq 8) { 0x70 } else { 0x40 })), $usb, $usb.Length, [ref]$br)) { return '' }`,
+    `    $bl = [BitConverter]::ToUInt16($usb, 0)`,
+    `    $sp = if ($ps -eq 8) { [IntPtr][BitConverter]::ToInt64($usb, 8) } else { [IntPtr][BitConverter]::ToInt32($usb, 4) }`,
+    `    if ($bl -eq 0 -or $sp -eq [IntPtr]::Zero) { return '' }`,
+    `    $sb = New-Object byte[] $bl`,
+    `    if (-not [AgPebNative]::ReadProcessMemory($h, $sp, $sb, $bl, [ref]$br)) { return '' }`,
+    `    return [Text.Encoding]::Unicode.GetString($sb)`,
+    `  } catch { return '' } finally { [void][AgPebNative]::CloseHandle($h) }`,
+    `}`
+  ];
 }
 // __AG_WIN32_EXE_SHARED_END__
 
@@ -1302,6 +1375,12 @@ function readHostVersionAndProcesses(channel = 'auto', opts = {}) {
       : { exePath: '', source: null };
     let stableExe = fastStable.exePath;
     let insidersExe = fastInsiders.exePath;
+    const stableExplicit = ['cli-arg', 'env', 'user-config'].includes(fastStable.source);
+    const insidersExplicit = ['cli-arg', 'env', 'user-config'].includes(fastInsiders.source);
+    const isLowTrustWin32Source = (src) => {
+      const norm = String(src || '').replace(/^cache:/, '');
+      return WIN32_LOW_TRUST_EXE_CACHE_SOURCES.has(norm);
+    };
     const psProbe = [
       `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8`,
       `$ErrorActionPreference = 'SilentlyContinue'`,
@@ -1310,8 +1389,28 @@ function readHostVersionAndProcesses(channel = 'auto', opts = {}) {
       `$stableVer = ${stableExe ? `(Get-Item -LiteralPath '${stableExe.replace(/'/g, "''")}').VersionInfo.ProductVersion` : '$null'}`,
       `$insidersVer = ${insidersExe ? `(Get-Item -LiteralPath '${insidersExe.replace(/'/g, "''")}').VersionInfo.ProductVersion` : '$null'}`,
       `$procs = @()`,
-      `try { $procs = @(Get-CimInstance Win32_Process -Filter "Name = 'Antigravity.exe' OR Name = 'Antigravity - Insiders.exe'" -ErrorAction Stop | Where-Object { $_.CommandLine -notmatch '--type=|--crashpad|--utility-sub-type=|--import=|sidecar_sdk|--ms-enable-electron-run-as-node' } | ForEach-Object { @{ pid = [int]$_.ProcessId; name = [string]$_.Name; exe = [string]$_.ExecutablePath; cmd = [string]$_.CommandLine } }) } catch {}`,
-      `if ($procs.Count -eq 0) { $byName = Get-Process -Name 'Antigravity','Antigravity - Insiders' -ErrorAction SilentlyContinue | Group-Object ProcessName; $procs = @(foreach ($g in $byName) { $p = ($g.Group | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1); if ($null -eq $p) { $p = $g.Group | Select-Object -First 1 }; if ($null -ne $p) { $exePath = ''; try { $exePath = [string]$p.Path } catch {}; @{ pid = [int]$p.Id; name = ([string]$p.ProcessName + '.exe'); exe = $exePath; cmd = '' } } }) }`,
+      `try { $procs = @(Get-CimInstance Win32_Process -Filter "Name = 'Antigravity.exe' OR Name = 'Antigravity - Insiders.exe'" -ErrorAction Stop | Where-Object { $_.CommandLine -notmatch '--type=|--crashpad|--utility-sub-type=|--import=|sidecar_sdk|--ms-enable-electron-run-as-node' } | ForEach-Object { @{ pid = [int]$_.ProcessId; name = [string]$_.Name; exe = [string]$_.ExecutablePath; cmd = [string]$_.CommandLine; cmdKnown = $true } }) } catch {}`,
+      `if ($procs.Count -eq 0) {`,
+      `  $gpList = @(Get-Process -Name 'Antigravity','Antigravity - Insiders' -ErrorAction SilentlyContinue)`,
+      `  if ($gpList.Count -gt 0) {`,
+      ...buildWin32PebCmdHelperPs(),
+      `    $pebAnyCmd = $false; $pebHosts = @()`,
+      `    foreach ($gp in $gpList) {`,
+      `      $cmd = Get-AgProcCmd ([int]$gp.Id)`,
+      `      if ($cmd) {`,
+      `        $pebAnyCmd = $true`,
+      `        if ($cmd -match '--type=|--crashpad|--utility-sub-type=|--import=|sidecar_sdk|--ms-enable-electron-run-as-node') { continue }`,
+      `        $exePath = ''; try { $exePath = [string]$gp.Path } catch {}`,
+      `        $pebHosts += @{ pid = [int]$gp.Id; name = ([string]$gp.ProcessName + '.exe'); exe = $exePath; cmd = $cmd; cmdKnown = $true }`,
+      `      }`,
+      `    }`,
+      `    if ($pebAnyCmd) { $procs = $pebHosts }`,
+      `    else {`,
+      `      $byName = $gpList | Group-Object ProcessName`,
+      `      $procs = @(foreach ($g in $byName) { $p = ($g.Group | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1); if ($null -eq $p) { $p = $g.Group | Select-Object -First 1 }; if ($null -ne $p) { $exePath = ''; try { $exePath = [string]$p.Path } catch {}; @{ pid = [int]$p.Id; name = ([string]$p.ProcessName + '.exe'); exe = $exePath; cmd = ''; cmdKnown = $false } } })`,
+      `    }`,
+      `  }`,
+      `}`,
       `$lnkOk = $false`,
       `$lnkStableExe = ''`,
       `$lnkInsidersExe = ''`,
@@ -1369,17 +1468,23 @@ function readHostVersionAndProcesses(channel = 'auto', opts = {}) {
           writeWin32HostExeCacheEntry(targetDir, ch, valid.exePath, src);
           return valid.exePath;
         };
-        if (allowStable && !stableExe) {
-          stableExe =
-            tryAcceptDiscovered('stable', info.lnkStableExe, 'ps-lnk') ||
+        if (allowStable && (!stableExe || isLowTrustWin32Source(fastStable.source))) {
+          const regOrLnkStable =
             tryAcceptDiscovered('stable', info.regStableExe, 'ps-registry') ||
-            '';
+            (!stableExe ? tryAcceptDiscovered('stable', info.lnkStableExe, 'ps-lnk') : '');
+          if (regOrLnkStable && (!stableExe || regOrLnkStable.toLowerCase() !== stableExe.toLowerCase())) {
+            stableExe = regOrLnkStable;
+            delete channelVersions.stable;
+          }
         }
-        if (allowInsiders && !insidersExe) {
-          insidersExe =
-            tryAcceptDiscovered('insiders', info.lnkInsidersExe, 'ps-lnk') ||
+        if (allowInsiders && (!insidersExe || isLowTrustWin32Source(fastInsiders.source))) {
+          const regOrLnkInsiders =
             tryAcceptDiscovered('insiders', info.regInsidersExe, 'ps-registry') ||
-            '';
+            (!insidersExe ? tryAcceptDiscovered('insiders', info.lnkInsidersExe, 'ps-lnk') : '');
+          if (regOrLnkInsiders && (!insidersExe || regOrLnkInsiders.toLowerCase() !== insidersExe.toLowerCase())) {
+            insidersExe = regOrLnkInsiders;
+            delete channelVersions.insiders;
+          }
         }
 
         const rawProcs = Array.isArray(info.procs) ? info.procs : info.procs ? [info.procs] : [];
@@ -1390,18 +1495,30 @@ function readHostVersionAndProcesses(channel = 'auto', opts = {}) {
             const procExe = String(p.exe || '').trim();
             if (procExe && validateWin32HostExe(procExe, ch)) {
               writeWin32HostExeCacheEntry(targetDir, ch, procExe, 'running-process');
-              if (ch === 'stable' && !stableExe) stableExe = procExe;
-              if (ch === 'insiders' && !insidersExe) insidersExe = procExe;
+              if (ch === 'stable' && !stableExplicit && (!stableExe || stableExe.toLowerCase() !== procExe.toLowerCase())) {
+                stableExe = procExe;
+                delete channelVersions.stable;
+              }
+              if (
+                ch === 'insiders' &&
+                !insidersExplicit &&
+                (!insidersExe || insidersExe.toLowerCase() !== procExe.toLowerCase())
+              ) {
+                insidersExe = procExe;
+                delete channelVersions.insiders;
+              }
             }
             // Strictly same-channel fallback — NEVER backfill an Insiders process with a Stable exe (or vice versa)!
             const sameChannelExe = ch === 'insiders' ? insidersExe : stableExe;
+            const cmdKnown = p.cmdKnown !== false;
             return {
               pid: Number(p.pid) || 0,
               channel: ch,
               appPath: '',
               exePath: procExe || sameChannelExe || '',
               cmd,
-              hasCdpFlag: /--remote-debugging-port(?:=|\s|$)/i.test(cmd)
+              hasCdpFlag: cmdKnown ? /--remote-debugging-port(?:=|\s|$)/i.test(cmd) : null,
+              ...(cmdKnown ? {} : { cmdProbeFallback: 'get-process' })
             };
           })
           .filter(
@@ -1989,7 +2106,13 @@ async function inspectLiveWindow(portFileOrEnv, fallbackPort = 9222) {
                   protoSafe: window.__ag_i18n_dict ? Object.getPrototypeOf(window.__ag_i18n_dict) === null : false,
                   pillMounted: pills.length > 0,
                   pillCount: pills.length,
-                  pillText: primaryPill ? (primaryPill.textContent || null) : null
+                  pillText: primaryPill ? (primaryPill.textContent || null) : null,
+                  bridgeMode: window.__ag_v620_bridge_state ? (window.__ag_v620_bridge_state.mode || null) : null,
+                  hostPluginThemeCachePresent: Boolean(
+                    (window.__ag_native_storage_mirror && window.__ag_native_storage_mirror['jetski.pluginThemePresetCache.v1']) ||
+                    (typeof localStorage !== 'undefined' && typeof Storage !== 'undefined' && Storage.prototype.getItem.call(localStorage, 'jetski.pluginThemePresetCache.v1')) ||
+                    (typeof document !== 'undefined' && document.querySelector && document.querySelector('[data-plugin-theme-wallpaper]:not([data-chuanban-bridge-wallpaper])'))
+                  )
                 };
               })()`,
               returnByValue: true
@@ -2374,10 +2497,30 @@ function inspectWindowsTaskXmlTriggers(rawXml) {
   return { taskEnabled, hasTimedRepetition, legacyLogonOnlyRepetition, triggerCount, enabledTriggerCount, noTriggers };
 }
 
+function decodeWin32CliBuffer(buf) {
+  if (buf == null) return '';
+  if (typeof buf === 'string') return buf;
+  if (!Buffer.isBuffer(buf) || buf.length === 0) return '';
+  if (buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe) {
+    return buf.toString('utf16le').replace(/^\uFEFF/, '');
+  }
+  if (buf.length >= 4 && buf.length % 2 === 0 && buf[1] === 0x00 && buf[3] === 0x00 && buf[0] !== 0x00) {
+    return buf.toString('utf16le');
+  }
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(buf);
+  } catch {}
+  try {
+    return new TextDecoder('gb18030').decode(buf);
+  } catch {}
+  return buf.toString('utf8');
+}
+
 function inspectWindowsKeepAliveTask(targetDir) {
   if (process.platform !== 'win32') return null;
   try {
     const ps = [
+      "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8;",
       "try {",
       "  $i = Get-ScheduledTaskInfo -TaskName 'AntigravityThemeDaemon' -ErrorAction Stop;",
       "  [pscustomobject]@{",
@@ -2390,7 +2533,7 @@ function inspectWindowsKeepAliveTask(targetDir) {
       "  [pscustomobject]@{ registered=$false; cimError=$_.Exception.Message } | ConvertTo-Json -Compress",
       "}"
     ].join(' ');
-    const infoRes = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', ps], {
+    const infoRes = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', ps], {
       encoding: 'utf8',
       windowsHide: true,
       timeout: 8000
@@ -2407,12 +2550,13 @@ function inspectWindowsKeepAliveTask(targetDir) {
 
     // Always verify via zero-WMI schtasks /Query /XML so transient CIM/WMI failures (e.g. 0x800700a4) never misreport an active task as missing/policy-blocked.
     const queryRes = spawnSync('schtasks', ['/Query', '/TN', 'AntigravityThemeDaemon', '/XML'], {
-      encoding: 'utf8',
       windowsHide: true,
       timeout: 4000
     });
+    const queryStdout = decodeWin32CliBuffer(queryRes.stdout);
+    const queryStderr = decodeWin32CliBuffer(queryRes.stderr);
     if (queryRes.status !== 0) {
-      const queryErrText = String(queryRes.error?.message || queryRes.stderr || queryRes.stdout || '').trim();
+      const queryErrText = String(queryRes.error?.message || queryStderr || queryStdout || '').trim();
       const isSpawnOrTimeoutErr = Boolean(queryRes.error) || queryRes.status === null;
       const isAccessDenied = /access is denied|拒绝访问|アクセスが拒否/i.test(queryErrText);
       const queryExtra = queryErrText ? { queryError: queryErrText.slice(0, 240) } : {};
@@ -2465,7 +2609,7 @@ function inspectWindowsKeepAliveTask(targetDir) {
     }
 
     const { taskEnabled, hasTimedRepetition, legacyLogonOnlyRepetition, triggerCount, enabledTriggerCount, noTriggers } =
-      inspectWindowsTaskXmlTriggers(queryRes.stdout);
+      inspectWindowsTaskXmlTriggers(queryStdout);
 
     const installScriptPath = path.join(targetDir || resolveDefaultTargetDir(), 'install.mjs');
     const warning = !taskEnabled
@@ -3004,7 +3148,7 @@ async function runDoctor() {
       modifiedFiles: integrity.modified,
       ...(sourceSync && !sourceSync.sameDirectory ? { sourceSync } : {})
     },
-    officialPlugins: inspectBundledOfficialPlugins(targetDir),
+    officialPlugins: inspectBundledOfficialPlugins(targetDir, live),
     contextUsageIndicator: inspectHostContextUsageIndicatorState(targetDir),
     i18n: buildDoctorI18nSection(targetDir, integrity, live, isCustomSandboxTarget),
     keepAliveTask,
@@ -3680,7 +3824,7 @@ function inspectTokenAnalyticsSidecarHealth(targetInstallDir) {
   };
 }
 
-function inspectBundledOfficialPlugins(targetInstallDir) {
+function inspectBundledOfficialPlugins(targetInstallDir, live = null) {
   const hostPluginsRoot = resolveHostPluginsDir();
   const items = {};
   for (const pluginName of BUNDLED_OFFICIAL_PLUGINS) {
@@ -3695,9 +3839,42 @@ function inspectBundledOfficialPlugins(targetInstallDir) {
       hostPath: hostMeta ? hostDir : null
     };
   }
+  const themesPlugin = items['chuanban-antigravity-themes'];
+  let themeDelivery;
+  if (!themesPlugin || !themesPlugin.hostInstalled) {
+    themeDelivery = {
+      status: 'not_installed',
+      hostFeatureGateOpen: null,
+      activeChannel: null,
+      note: '官方主题插件尚未部署到宿主插件目录，请运行 node install.mjs install。'
+    };
+  } else if (!live || !live.reachable || !live.state) {
+    themeDelivery = {
+      status: 'staged_window_offline',
+      hostFeatureGateOpen: null,
+      activeChannel: null,
+      note: '8 套官方主题插件文件已就绪；当前未连接活动窗口，暂未检测宿主 enable-plugin-themes 灰度状态。'
+    };
+  } else if (live.state.bridgeMode === 'yield' || live.state.hostPluginThemeCachePresent === true) {
+    themeDelivery = {
+      status: 'official_plugin_active',
+      hostFeatureGateOpen: true,
+      activeChannel: 'official-plugin-yield',
+      note: '宿主 enable-plugin-themes 灰度开关已开放，官方原生主题插件生效中（CDP Bridge 已自动礼让）。'
+    };
+  } else {
+    themeDelivery = {
+      status: 'staged_gated_by_host_using_cdp_bridge',
+      hostFeatureGateOpen: false,
+      activeChannel:
+        live.state.preset === 'native' || live.state.bridgeMode === 'native' ? 'native-passthrough' : 'cdp-bridge',
+      note: '8 套官方主题插件文件已正常部署就绪；当前宿主 enable-plugin-themes 云端灰度开关尚未开放（官方原生下拉框暂不显示船板主题属正常现象），主题已由船板 CDP Bridge 通道完整接管生效。'
+    };
+  }
   return {
     hostPluginsDir: hostPluginsRoot,
     plugins: items,
+    themeDelivery,
     sidecarDiagnostics: inspectTokenAnalyticsSidecarHealth(targetInstallDir)
   };
 }
@@ -4427,6 +4604,24 @@ async function runInstall() {
       const s = path.join(__dirname, docFile);
       const d = path.join(targetDir, docFile);
       if (fs.existsSync(s)) fs.copyFileSync(s, d);
+    }
+  }
+
+  // M1: 非沙盒默认安装或热升级时，若用户已在全局 skills 目录注册同名 Skill，则自动同步最新 SKILL.md，避免热升级后全局契约版本滞留
+  if (!isCustomSandboxTarget) {
+    const srcSkillFile = path.join(__dirname, 'SKILL.md');
+    if (fs.existsSync(srcSkillFile)) {
+      const pkgSkillName = readInstalledCoreManifest(__dirname)?.name || 'chuanban-antigravity-theme-patch';
+      for (const globalSkillPath of [
+        path.join(os.homedir(), '.gemini', 'config', 'skills', pkgSkillName, 'SKILL.md'),
+        path.join(os.homedir(), '.agents', 'skills', pkgSkillName, 'SKILL.md')
+      ]) {
+        try {
+          if (fs.existsSync(globalSkillPath) && !isSameTargetPath(path.dirname(globalSkillPath), __dirname)) {
+            fs.copyFileSync(srcSkillFile, globalSkillPath);
+          }
+        } catch {}
+      }
     }
   }
 

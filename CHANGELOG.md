@@ -4,6 +4,46 @@
 
 ---
 
+## [v6.3.19] - 2026-12-19
+
+> **适用版本**：Antigravity **`2.42.0+` / `2.41.3+` / `2.40.x` / Insiders** 及 `2.39.0+` / `2.38.0+` / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux · 完成 Antigravity `2.42.0` 与 `2.41.3` 双端漂移合流：适配 Electron `nativeStorage` 高对比度与主题礼让镜像、重构设置侧栏分组防误翻守卫与 `4,583` 条术语合规词库、收录 `Gemini Helium` `1556`/`1557` 并统一归并 `2.42.0` 模型显示名、补齐深浅双态 `.agy-sidebar-raised`/`--glass-highlight` 表面令牌及 Windows 零 WMI PEB 进程命令行回退）
+
+### Fixed, Added & Hardened (Antigravity `2.42.0` & `2.41.3` Dual-Platform Drift Closure)
+- **适配 `2.41.3+ / 2.42.0` 宿主 Electron `window.nativeStorage` 存储迁移与深浅双态表面令牌（`src/runtime/01-theme-bridge.js` / `00-bootstrap.js` / `src/styles/01-typography-and-surfaces.css` / `02-composer-and-perf.css` / `install.mjs`）**：
+  - **6 键 `nativeStorage` 实时镜像与高对比度恢复（`D1`）**：针对桌面端 `jetski.contrast`、`jetski.pluginThemePresetCache.v1`、`theme-preset-light/dark`、`theme-mode`、`jetski.typeface` 迁入 `app_storage.json` 且移除 `body[data-agy-contrast="strong"]` 的架构变更，新增 `getItems()` + `onChanged()` 轻量镜像（支持热重载自动解绑），高对比度下自动同步 `html[data-ag-contrast="strong"]` 并退去主画布/右栏内凹阴影高光；
+  - **深浅双态 `--glass-highlight`、`.agy-sidebar-raised` 与编辑器选区令牌合入内核（`D2`）**：消除浅色暖纸皮肤下冷白顶边高光与冷蓝代码选区渗漏，同时为暖纸深色/幽林深色/深海石青补齐暗色 `.agy-sidebar-raised(:hover)` 边框与高光令牌；
+  - **官方主题插件灰度门控只读诊断（`D3`）**：保持宿主 `enable-plugin-themes` 云端灰度开关原样不越权改写，在 `install.mjs doctor` 中新增四态 `officialPlugins.themeDelivery` 状态说明；并将季节飘雪画布 `[data-testid="holiday-snow-overlay"]` 纳入 PDF 哨兵白名单（`D6`）。
+- **适配 `2.42.0` 新版系统设置侧栏架构、修复用户同名工作区防误翻并扩充词典至 `4,583` 条（`src/runtime/07-i18n-engine.js` / `00-bootstrap.js` / `core/daemon.mjs` / `src/i18n/base-zh-CN.json`）**：
+  - **上下文精准消歧与分组结构防误翻守卫（`242-1` / `242-2`）**：设置侧栏分组 `<h2>` 精准渲染 `偏好设置 / Agent / 系统`，顶层 `Voice` 导航与主标题渲染为 `语音设置`（保留内部「音色」与外观「跟随系统」）；基于 `2.42.0` 真实 DOM 分组头（`Workspaces / 工作区`、`Projects / 项目管理`）识别用户工作区与项目导航项，即便项目真名为 `Browser` / `Voice` / `Models` 亦 100% 不误翻，且不阻塞未来官方新增内置设置页；
+  - **新增 25 项 `2.41.3 / 2.42.0` 用户数据 `excludeI18n` 选择器与 `daemon.mjs` 自动迁移（`242-3` & `M-New-2`）**：覆盖远程配对码/设备行、自定义 MCP 名称/URL/Client ID/Secret、应用策略路径/签名、上传文件信息、输入框附加/压缩目录、权限目录参数与外部链接确认 URI；
+  - **扩充 98 条 macOS & Windows `2.42.0` 高频 UI 词条并全量对齐 6 条全局术语铁律（`242-4` & `M-New-1/3`）**：补齐 `多 Agent`、`工作区文件夹 / 项目文件夹`、macOS 终端沙盒、访达、Computer Use、原生音频听写、远程控制与自定义 MCP 文案，并清洗全库 `Agent / 子 Agent / 沙盒 / Worktree / Hooks` 规范译名（`4,583` 条零大小写碰撞）。
+- **Token 统计 Sidecar 收录 `Gemini Helium`（`1556` High / `1557` Medium）并统一归并 `2.42.0` 去 `"4"` 模型标签（`plugins/chuanban-token-analytics/sidecars/token_analytics/sqlite_reader.mjs`）**：
+  - 实机补齐 Protobuf `enumId: 1556`（`Gemini Helium (High)`）、`1557`（`Gemini Helium (Medium)`）、`gemini-4-neon-control` 及历史漏录 `1403`/`1427`/`1537`，对齐 Helium 官方费率（`$1.50 / $0.075 / $7.50` 每百万 Token）；
+  - 将 `2.42.0` 新版不带 `4` 的 `Gemini Carbon / Neon / Hydrogen / Argon` 标签与历史 `Gemini 4 ...` 自动归一化为同一模型行（`SIDECAR_TA_CACHE_REV = 3`），同时兼容 `Orchestrator` 标签提取与双向 `tokenPricing` 自定义单价匹配。
+- **Windows 零 WMI PEB 命令行读取、CLI 多编码解码、缩放快捷键去重与热升级全局 `SKILL.md` 同步（`W1` / `W2` / `W3` / `M1`）**：
+  - 在 `install.mjs` 与 `core/daemon.mjs` 共享块新增 `buildWin32PebCmdHelperPs()`，在 WMI `0x800700a4` 故障时直读进程 PEB 命令行保障 M2 冷启动接力与 `doctor` 准确识别；补齐 `decodeWin32CliBuffer()` UTF-16LE/UTF-8/GB18030 解码、Windows `Ctrl+=/Ctrl+-/Ctrl+0` `60ms` 防双倍缩放窗口，以及非沙盒 `install`/`upgrade` 自动同步全局已注册 `SKILL.md`。
+
+---
+
+## [v6.3.18] - 2026-12-18
+
+> **适用版本**：Antigravity **`2.41.3+` / `2.40.x` / Insiders** 及 `2.39.0+` / `2.38.0+` / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux · 合入 PR #99 根治 Windows 低置信度缓存锁死旧版版本号并闭环 Issue #103，新增 `ctx.injectStyle` 与 `ctx.onAppearanceBoxReady` 修复 Issue #100 并收敛 Issue #102 观察器开销，同步完成 Antigravity `2.41.3` 漂移核验与词典补全）
+
+### Fixed & Added (PR #99 + Issue #103 Win32 Version Detection Self-Healing, Issue #100/#102 Plugin Hooks & Antigravity `2.41.3` Drift Closure)
+- **合入 PR #99（by `@Kanade-Tachibana2525`）并补强 PATH 扫描优选，彻底解决 Windows 多版本共存下毒化缓存永久锁死旧版客户端版本号的问题（Fixes #103 by `@guyishuo` · `core/daemon.mjs` / `install.mjs` / `scripts/verify-win32-host-exe.mjs`）**：
+  - **低置信度缓存不再遮蔽规范默认安装目录**：区分高置信度来源（`running-process` / `default-dir` / `ps-registry`）与低置信度启发式来源（`path-scan` / `lnk-heuristic` / `ps-lnk`）；一旦规范 `default-dir` 存在，自动命中并洗掉毒化缓存，同时保留无默认安装目录时对纯便携版的回退兼容；
+  - **运行中进程优先与即时自愈**：`daemon.mjs` `resolveHostAppVersionsAsync()` 与 `install.mjs` `readHostVersionAndProcesses()` 优先采用存活宿主主进程的 `ExecutablePath` 与 `ProductVersion`，覆写旧缓存版本号并回写 `running-process`；
+  - **Antigravity 2.x `resources/app.asar` 优选加固**：`scanWin32PathForHostExe()` 在 PATH 同时存在旧版 1.x（仅 `resources/app`）与新版 2.x（含 `resources/app.asar`）时优先命中 `app.asar`，无 `app.asar` 候选时平滑回退至 `legacyFallback`（Tests 1–5 全通过）。
+- **新增 `ctx.injectStyle` 与 `ctx.onAppearanceBoxReady`，修复 `native` 原版配色下社区插件 UI 样式丢失并消除插件全子树观察器开销（Fixes #100 & 收敛 #102 讨论点 2 by `@GuyunLuke` · `src/runtime/00-bootstrap.js` / `02-stylesheets.js` / `05-settings-switcher.js` / `09-user-hooks.js`）**：
+  - **`ctx.injectStyle(id, css, { persistInNative = true, autoCleanup = true })`**：为社区插件提供独立受管的 `<style id="ag-plugin-style-<id>" data-ag-plugin-style="...">` 注入接口，默认在 `A 原版配色`（`native`）模式下保持启用（不随 `antigravity-user-custom-style` 皮肤层一刀切禁用），自动接入 `ctx.onCleanup` 回收且不触发 `ensureStylesAtEndOfHead()` 重复搬移；
+  - **`ctx.onAppearanceBoxReady(fn)`**：复用主仓既有设置页挂载时机，在 `[data-ag-plugin-settings-box="1"]` 就绪或重新创建时通过 `WeakSet` 去重微任务通知社区插件（热重载已打开设置页时立即触发一次，返回 `unsubscribe` 并自动回收），零新增 `MutationObserver`。
+- **Antigravity `2.41.3` 静态漂移审计与增量适配（`src/runtime/00-bootstrap.js` / `07-i18n-engine.js` / `core/daemon.mjs` / `src/i18n/base-zh-CN.json`）**：
+  - 验证全部 `22` 个宿主核心类名在 `2.41.3` 中 `0` 丢失；
+  - 同步新增 `6` 个动态用户/资源名称 `excludeI18n` 白名单（`custom-view-pane-title`、`plugin-view-title-bar-title`、`voice-picker-name`、`voice-settings-name`、`bottom-terminal-panel-title`、`url-security-host`，含 `daemon.mjs` 自动迁移）；
+  - 从 `2.41.3` 官方 `/i18n/en.json` 精选补齐 `92` 条高频无歧义多词 UI 词条（覆盖插件市场、Skills & MCP、实施计划审批、浏览器/电脑操作状态、搜索占位符与思考强度/储备重置库，词典扩充至 `4,486` 条，0 大小写冲突）。
+
+---
+
 ## [v6.3.17] - 2026-12-16
 
 > **适用版本**：Antigravity **`2.40.1+` / `2.40.0+` / Insiders** 及 `2.39.0+` / `2.38.0+` / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux · 打包闭环解决 Issue #90 与 Issue #97，并完成 Antigravity `2.40.1` 流式性能、右键菜单让位、汉化与多子 Agent 内存收敛加固）
