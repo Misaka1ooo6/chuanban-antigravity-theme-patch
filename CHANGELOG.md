@@ -4,6 +4,51 @@
 
 ---
 
+## [v6.4.0] - 2026-12-24
+
+> **适用版本**：Antigravity **`2.43.0+` / `2.42.0+` / `2.41.3+` / `2.40.x` / Insiders** 及 `2.39.0+` ~ `2.34.0+`（macOS × Windows 11 × Linux · 官方原生 `chrome.i18n` 汉化与「高级主题 × 官方基础主题」双层架构下的 `v6.4` 稳定里程碑版：新增社区插件轻量元数据登记与受控 GitHub Release 只读更新检查/提醒能力 [Fixes #101]，并完成 Opus 5.5 High 对抗式代码审查与双端稳定性加固）
+
+### Added & Hardened (Official Native `chrome.i18n` Era Stable Milestone & Community Plugin Read-Only Update Check)
+- **新增社区插件轻量元数据登记与受控只读更新检查/提醒能力（Fixes [#101](https://github.com/Anarcadia/chuanban-antigravity-theme-patch/issues/101) by `@GuyunLuke` · `core/daemon.mjs` / `install.mjs` / `src/runtime/00-bootstrap.js` / `04-preset-state.js` / `05-settings-switcher.js` / `07-i18n-engine.js` / `09-user-hooks.js` / `src/styles/03-settings-widgets.css`）**：
+  - **严格安全边界与未装插件真零开销**：以 `user/plugins.json` 为唯一显式登记真值源，无该文件时冷启动与稳态 `0` 目录扫描、`0` 缓存落盘与 `0` 网络请求；有登记时仅允许严格的 GitHub `<owner>/<repo>` 白名单（拒绝任意第三方域名、非空端口/账密、路径穿越、原型污染键及主仓自引用，独立严格行首行尾 SemVer 校验，单行 `updateHint` 严格拦截全部 C0/C1 控制字符、ANSI 转义、零宽字符与 Bidi 双向覆盖符并在 UI 代码框中明文可见展示防盲复制），仅只读请求 `https://github.com/<owner>/<repo>/releases/latest` 的 `302 Location` 标签（兼容带 `v`、无 `v` 及 `<id>-vX.Y.Z` 前缀 SemVer Tag 与尚无 Release 仓库，HTTP 404/429 精准分流不重复请求，零 GitHub REST API 配额消耗、绝不自动下载或执行外部代码）；
+  - **守护进程低频串行代查、防竞态合并与 CLI 保形原子登记**：支持新登记 `1.5s` 防抖自动首查、跟随外观页手动点击「检查更新」或 `24h` 低频周期串行检查（写盘前临界区实时合并 `dismissedVersion` 消除后台检查期间忽略状态丢失竞态，且插件检查期间不阻塞主补丁自身一键热升级；支持 `modules.pluginUpdateCheck: false` 独立关闭）；`install.mjs` 新增 `register-plugin` / `unregister-plugin` 原子 CLI 子命令（完整保留对象/数组/`{plugins}` 外壳与 `_comment` 元键，遇语法损坏 JSON 严格报错拒写绝不误删，兼容 UTF-8 BOM）及同源 `doctor` `update.communityPlugins` 诊断段；
+  - **外观设置页克制提醒与深冻结 `ctx.pluginUpdates` 钩子**：仅当存在未忽略新版时在外观版本行下方展开 `[data-ag-plugin-update-row="1"]` 只读更新卡片并点亮侧栏 `Appearance` 提示红点（支持按插件独立隔离复制反馈、安全锁死域名的发布页跳转与逐项忽略/恢复；全部最新时自动收拢为单句状态摘要，零多余高度膨胀），同时向 `user/custom.js` 暴露深冻结只读快照 `ctx.pluginUpdates` 与 `ctx.onPluginUpdatesChange(fn)` 微任务订阅。
+
+---
+
+## [v6.3.21] - 2026-12-23
+
+> **适用版本**：Antigravity **`2.43.0+` / `2.42.0+` / `2.41.3+` / `2.40.x` / Insiders** 及 `2.39.0+` ~ `2.34.0+`（macOS × Windows 11 × Linux · 全面适配 Antigravity `2.43.0`：确立「船板高级主题 × 官方基础主题 (`/theme`)」双层解耦架构并自动清理旧宿主主题插件残留、打通官方原生 `chrome.i18n` `agy.locale` 零闪烁中英桥接与 DOM 汉化观察器智能休眠、修复侧栏配额卡跳转至新拆分的 `Settings > Agent > Usage` 页并在其底部嵌入「本地 Token 深度统计大盘 ↗」快捷卡片、扩充 `2.43.0` 新增词条至 `4,613` 条）
+
+### Added, Changed & Fixed (Antigravity `2.43.0` Compatibility, Two-Tier Theme Architecture & Native `chrome.i18n` Bridge)
+- **「船板高级主题 × 官方基础主题 (`/theme`)」双层彻底解耦架构（`src/runtime/01-theme-bridge.js` / `05-settings-switcher.js` / `src/styles/01-typography-and-surfaces.css` / `03-settings-widgets.css` / `install.mjs`）**：
+  - **开关与菜单分层纯净**：将 `chuanban-antigravity-themes` 移入 `RETIRED_OFFICIAL_PLUGINS`，升级/安装时自动清理 `~/.gemini/config/plugins/chuanban-antigravity-themes` 并平滑归位残留的 `Chuanban ·` 官方预设键，使官方 `Settings > Appearance > Preset` 下拉菜单**仅展示官方内置 15 套基础主题与用户通过 `/theme` 创建的自定义壁纸主题**；船板 6 套高级主题（含衬线排版、6 级凹陷空间层次、单层 `2px` 火漆输入框）专走顶栏 7 格胶囊全栈引擎。
+  - **界面双层说明与防呆自动切「Antigravity 基础主题」**：在顶栏标注 `高级主题` / `Antigravity 基础主题` 双态徽标与分层说明，在下方官方 `Light/Dark Theme` 区域挂载 `官方基础主题` 状态引导栏；当用户在设置页主动改动官方 `Preset` 或三色取色器时，自动将顶栏切至 `A`（`Antigravity 基础主题`）使其即刻生效；高级主题激活期间通过 CSS 自动隔离隐藏非船板的官方基础壁纸防串色，并对齐 `2.43.0` `title-menu-bar` `--menu-border` 令牌及 CSV 表格预览器（`[data-testid="csv-scroll-viewport"]` / `[data-testid="csv-file-viewer"]`）免误翻与右键透传保护。
+- **官方原生 `chrome.i18n` (`7,577` 条内置 `zh-CN`) 零闪烁桥接与 DOM 观察器智能挂起（`src/runtime/00-bootstrap.js` / `05-settings-switcher.js` / `07-i18n-engine.js`）**：
+  - 点击外观框 `[ EN | 中文 ]` 时，若宿主具备 `2.43.0+` 官方 `chrome.i18n` 与 `nativeStorage`，直接联动写入 `agy.locale` 驱动官方原生多语言引擎零闪烁切换；当宿主处于原生非英语（如 `<html lang="zh-CN">`）时，自动挂起补丁全页 DOM `TreeWalker` 与 `MutationObserver`（**零扫描 CPU 开销**），并通过 `<html lang>` 属性监听与官方 `#appearance-language` 下拉框保持双向实时同步；对未开启 `enable-i18n` 的宿主无缝回退 `4,613` 条 `core/i18n.json` 兜底词库。
+- **配额卡重路由至 `2.43.0` 新 `Usage` 页并嵌入「本地 Token 深度统计大盘 ↗」入口卡片（`src/runtime/08b-sidebar-quota.js` / `05-settings-switcher.js`）**：
+  - 适配 `2.43.0` 将 `Models & Usage` 拆分为 `Models` 与 `Usage` 的变更，侧栏配额详卡底部按钮自适应升级为 `用量与配额`（`Usage`）并优先导航至 `settings-nav-item-Usage`（向下兼容旧版 `Models`），同时修复详卡 `Token 统计` 按钮与 `__ag_open_token_analytics_sidecar` 的联动并在官方 `Usage` 页底部挂载原生风格「本地 Token 深度统计大盘 ↗」快捷卡片。
+
+---
+
+## [v6.3.20] - 2026-12-22
+
+> **适用版本**：Antigravity **`2.42.0+` / `2.41.3+` / `2.40.x` / Insiders** 及 `2.39.0+` / `2.38.0+` / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux · 根治 Windows 外部编辑器隐藏窗口常驻后台 [#106 / PR #107]、修复 `2.42.0` 斜杠菜单长描述 Skill 鼠标单点失效并摘除常驻观察器 [#108]、补齐 Windows 右侧内置 xterm 终端字体美化与双层 `rAF` PTY 行列同步 [#104]，以及修正 Windows 输入框等宽字体回退错序 [#105]）
+
+### Fixed & Hardened (Windows External Editor Detached Launch, `2.42.0` Slash Menu Click Reliability & Built-in Terminal Typography)
+- **修复 Windows 外部编辑器桥接冷启动隐藏窗口常驻后台并升级为 `spawn` 脱离进程启动（Fixes [#106](https://github.com/Anarcadia/chuanban-antigravity-theme-patch/issues/106) by `@WangziQAQ`, Integrates & Hardens [PR #107](https://github.com/Anarcadia/chuanban-antigravity-theme-patch/pull/107) by `@BalderSKY` · `core/daemon.mjs`）**：
+  - 将 `launchSafeFileInDetectedEditor()` 由 `execFile(..., { windowsHide: true })` 升级为 `spawn(..., { env: cleanEnv, detached: true, stdio: 'ignore', windowsHide: false })` + `child.once('error', ...)` + `child.unref()`（Win32 入口显式门禁 `.exe` 规避 Node 22+ `CVE-2024-27980` 同步 `EINVAL`），彻底解决 VS Code 等单实例 Electron 编辑器首次冷启动被 `SW_HIDE` 隐藏、后续双击 `.md` 关联文件“无反应”的缺陷，同时消除 `execFile` 1 MB `maxBuffer` 误杀长驻 IDE 及守护进程重启连带杀进程隐患。
+- **修复 Antigravity `2.42.0` 开启非原版皮肤后斜杠菜单长描述 Skill 项鼠标单点失效，并摘除聚焦输入框观察器与 Fiber 遍历（Fixes [#108](https://github.com/Anarcadia/chuanban-antigravity-theme-patch/issues/108) by `@minhao4068-art` · `src/styles/02-composer-and-perf.css` / `src/runtime/02-stylesheets.js` / `00-bootstrap.js`）**：
+  - 移除 `02-composer-and-perf.css` 中改变 `[role="option"]` 行高的多行折行样式，恢复宿主原生单行几何高度，确保长描述 Skill 鼠标单点 100% 一次落框；
+  - 摘除 `02-stylesheets.js` 中常驻聚焦输入框的 `menuObserver` 与 `__reactFiber$` 遍历，改用零布局侵入的 `mouseover` 事件委托为无原生 hoverCard（跳过 `[data-hover-option-key]`）的超宽截断描述按需动态设置/刷新原生 `title` 提示，并在切换 `A 原版配色 (native)` 或卸载时自动清零。
+- **补齐内置 xterm 终端字体美化与双层 `rAF` PTY 行列同步，根治 Windows 右侧终端回退中易宋体（Fixes [#104](https://github.com/Anarcadia/chuanban-antigravity-theme-patch/issues/104) by `@necan` · `src/styles/01-typography-and-surfaces.css` / `src/runtime/02-stylesheets.js`）**：
+  - 针对宿主创建 xterm DOM 渲染器实例时未传 `fontFamily`（默认 `courier-new` 在 Windows 上中文回落宋体）的机制，补充 `--terminal-font-family` / `--vscode-editor-font-family`、受 `[data-ag-xterm-font="1"]` 门控的 `.xterm-rows` 样式（未命中实例时绝不强盖避免光标错位）及零开销 `@keyframes ag-xterm-probe` 挂载哨兵；
+  - 运行时通过 `WeakMap` 零泄漏同步 `term.options.fontFamily`，并以 `calc(100% - 1px)` + 双层 `requestAnimationFrame`（跨过 HTML §8.1.7.3 同帧 step 14 `ResizeObserver` 采样点）驱动宿主 `useAutoResize` 即时重算 `cols × rows` 与 PTY 窗口尺寸，切换 `native` 或卸载时精确还原。
+- **修复 Windows 输入框与占位提示字体栈回退错序（Addresses [#105](https://github.com/Anarcadia/chuanban-antigravity-theme-patch/issues/105) by `@necan` · `src/styles/01-typography-and-surfaces.css`）**：
+  - 在保留输入框等宽排版基线的前提下，将 Windows 输入框字体栈修正为 `'Sarasa Mono Slab SC', 'Anthropic Mono', 'Anthropic Mono Web', 'Cascadia Mono', Consolas, 'Microsoft YaHei UI', 'Microsoft YaHei', ui-monospace, monospace !important`，防止未安装更纱黑体时中文被 `ui-monospace` 截胡回落至中易宋体。
+
+---
+
 ## [v6.3.19] - 2026-12-19
 
 > **适用版本**：Antigravity **`2.42.0+` / `2.41.3+` / `2.40.x` / Insiders** 及 `2.39.0+` / `2.38.0+` / `2.37.0+` / `2.36.0+` / `2.35.x` / `2.34.0+`（`minInsidersBuild: 20261101000000`，macOS × Windows 11 × Linux · 完成 Antigravity `2.42.0` 与 `2.41.3` 双端漂移合流：适配 Electron `nativeStorage` 高对比度与主题礼让镜像、重构设置侧栏分组防误翻守卫与 `4,583` 条术语合规词库、收录 `Gemini Helium` `1556`/`1557` 并统一归并 `2.42.0` 模型显示名、补齐深浅双态 `.agy-sidebar-raised`/`--glass-highlight` 表面令牌及 Windows 零 WMI PEB 进程命令行回退）
